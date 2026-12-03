@@ -1,5 +1,6 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:super_simple_accountant/data_sources/entry_local_data_source.dart';
 import 'package:super_simple_accountant/data_sources/entry_remote_data_source.dart';
@@ -29,16 +30,25 @@ class EntryRepository {
       for (final entry in localEntries) {
         if (entry.isSynced) continue;
 
+        final entryWithUser = _ensureUserId(entry, userId);
+
         try {
-          await entryRemoteDataSource.createEntry(entry);
-          await entryLocalDataSource.markEntrySynced(entry);
+          await entryRemoteDataSource.createEntry(entryWithUser);
+
+          if (entry.userId != entryWithUser.userId) {
+            await entryLocalDataSource.saveEntry(
+              entryWithUser.copyWith(isSynced: true),
+            );
+          } else {
+            await entryLocalDataSource.markEntrySynced(entryWithUser);
+          }
         } catch (e) {
           continue;
         }
       }
     } catch (e, stack) {
       debugPrint('Error syncing local entries to remote: $e');
-      FirebaseCrashlytics.instance.recordError(e, stack);
+      _recordError(e, stack);
     }
   }
 
@@ -46,16 +56,14 @@ class EntryRepository {
     required Entry entry,
     required bool isPlusUser,
   }) async {
-    // Save locally first
     await entryLocalDataSource.saveEntry(entry.copyWith(isSynced: false));
 
     if (await connectivityService.hasInternetConnection() && isPlusUser) {
       try {
         await entryRemoteDataSource.createEntry(entry);
-        // Just mark as synced instead of full save
         await entryLocalDataSource.markEntrySynced(entry);
       } catch (e) {
-        // Handle error but don't rethrow since local save succeeded
+        // Local save succeeded; entry stays marked unsynced for later retry.
       }
     }
   }
@@ -70,7 +78,7 @@ class EntryRepository {
       try {
         await entryRemoteDataSource.deleteEntry(entry);
       } catch (e) {
-        // Handle error but don't rethrow since local delete succeeded
+        // Local delete succeeded.
       }
     }
   }
@@ -83,29 +91,42 @@ class EntryRepository {
       final hasInternetConnection =
           await connectivityService.hasInternetConnection();
 
-      final getRemoteEntries =
+      final shouldFetchRemote =
           hasInternetConnection && userId != null && isPlusUser;
 
-      if (getRemoteEntries) {
+      if (shouldFetchRemote) {
         try {
           final remoteEntries =
               await entryRemoteDataSource.getAllEntries(userId: userId);
-          // Update local storage with remote data
-          await entryLocalDataSource.syncWithRemote(remoteEntries);
-          return remoteEntries;
+
+          await entryLocalDataSource.mergeRemoteEntries(remoteEntries);
+
+          return await entryLocalDataSource.getEntries();
         } catch (e) {
           return await entryLocalDataSource.getEntries();
         }
       }
 
       return await entryLocalDataSource.getEntries();
-    } catch (err) {
-      FirebaseCrashlytics.instance.recordError(
-        'Error getting entries: $err',
-        StackTrace.current,
-      );
-
+    } catch (err, stack) {
+      _recordError('Error getting entries: $err', stack);
       rethrow;
+    }
+  }
+
+  Entry _ensureUserId(Entry entry, String userId) {
+    final existingUserId = entry.userId;
+
+    if (existingUserId != null && existingUserId.isNotEmpty) {
+      return entry;
+    }
+
+    return entry.copyWith(userId: userId);
+  }
+
+  void _recordError(Object error, StackTrace stack) {
+    if (Firebase.apps.isNotEmpty) {
+      FirebaseCrashlytics.instance.recordError(error, stack);
     }
   }
 }

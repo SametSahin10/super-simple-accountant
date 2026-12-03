@@ -15,15 +15,15 @@ final entriesStateProvider = EntriesStateNotifierProvider._();
 final class EntriesStateNotifierProvider
     extends $NotifierProvider<EntriesStateNotifier, EntriesStateModel> {
   EntriesStateNotifierProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'entriesStateProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'entriesStateProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$entriesStateNotifierHash();
@@ -42,7 +42,7 @@ final class EntriesStateNotifierProvider
 }
 
 String _$entriesStateNotifierHash() =>
-    r'e9acc11858a6f6f85f65df0455c68c592c4ed62f';
+    r'43a09764012c213d046cb9b81bce7c3376c00c86';
 
 abstract class _$EntriesStateNotifier extends $Notifier<EntriesStateModel> {
   EntriesStateModel build();
@@ -50,11 +50,14 @@ abstract class _$EntriesStateNotifier extends $Notifier<EntriesStateModel> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<EntriesStateModel, EntriesStateModel>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<EntriesStateModel, EntriesStateModel>,
-        EntriesStateModel,
-        Object?,
-        Object?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<EntriesStateModel, EntriesStateModel>,
+              EntriesStateModel,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }

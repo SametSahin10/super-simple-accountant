@@ -15,15 +15,15 @@ final entitlementProvider = EntitlementNotifierProvider._();
 final class EntitlementNotifierProvider
     extends $NotifierProvider<EntitlementNotifier, Entitlement> {
   EntitlementNotifierProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'entitlementProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'entitlementProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$entitlementNotifierHash();
@@ -42,7 +42,7 @@ final class EntitlementNotifierProvider
 }
 
 String _$entitlementNotifierHash() =>
-    r'e8ca675b05312780b3e9779e6b3bf2d92ea60ce0';
+    r'b4920761fd7ca06e2b255b66198150fc568cd8d4';
 
 abstract class _$EntitlementNotifier extends $Notifier<Entitlement> {
   Entitlement build();
@@ -50,8 +50,14 @@ abstract class _$EntitlementNotifier extends $Notifier<Entitlement> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<Entitlement, Entitlement>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<Entitlement, Entitlement>, Entitlement, Object?, Object?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<Entitlement, Entitlement>,
+              Entitlement,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }

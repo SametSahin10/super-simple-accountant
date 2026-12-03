@@ -12,20 +12,24 @@ part of 'providers.dart';
 @ProviderFor(currencyFormatter)
 final currencyFormatterProvider = CurrencyFormatterProvider._();
 
-final class CurrencyFormatterProvider extends $FunctionalProvider<
-    CurrencyFormatter?,
-    CurrencyFormatter?,
-    CurrencyFormatter?> with $Provider<CurrencyFormatter?> {
+final class CurrencyFormatterProvider
+    extends
+        $FunctionalProvider<
+          CurrencyFormatter?,
+          CurrencyFormatter?,
+          CurrencyFormatter?
+        >
+    with $Provider<CurrencyFormatter?> {
   CurrencyFormatterProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'currencyFormatterProvider',
-          isAutoDispose: true,
-          dependencies: <ProviderOrFamily>[],
-          $allTransitiveDependencies: <ProviderOrFamily>[],
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'currencyFormatterProvider',
+        isAutoDispose: true,
+        dependencies: <ProviderOrFamily>[],
+        $allTransitiveDependencies: <ProviderOrFamily>[],
+      );
 
   @override
   String debugGetCreateSourceHash() => _$currencyFormatterHash();
@@ -33,8 +37,8 @@ final class CurrencyFormatterProvider extends $FunctionalProvider<
   @$internal
   @override
   $ProviderElement<CurrencyFormatter?> $createElement(
-          $ProviderPointer pointer) =>
-      $ProviderElement(pointer);
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
 
   @override
   CurrencyFormatter? create(Ref ref) {
@@ -55,20 +59,24 @@ String _$currencyFormatterHash() => r'46414e6c17a9b80f9fc4e3f3eba58a959ca436ac';
 @ProviderFor(addEntryScreenModel)
 final addEntryScreenModelProvider = AddEntryScreenModelProvider._();
 
-final class AddEntryScreenModelProvider extends $FunctionalProvider<
-    AddEntryScreenModel,
-    AddEntryScreenModel,
-    AddEntryScreenModel> with $Provider<AddEntryScreenModel> {
+final class AddEntryScreenModelProvider
+    extends
+        $FunctionalProvider<
+          AddEntryScreenModel,
+          AddEntryScreenModel,
+          AddEntryScreenModel
+        >
+    with $Provider<AddEntryScreenModel> {
   AddEntryScreenModelProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'addEntryScreenModelProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'addEntryScreenModelProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$addEntryScreenModelHash();
@@ -76,8 +84,8 @@ final class AddEntryScreenModelProvider extends $FunctionalProvider<
   @$internal
   @override
   $ProviderElement<AddEntryScreenModel> $createElement(
-          $ProviderPointer pointer) =>
-      $ProviderElement(pointer);
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
 
   @override
   AddEntryScreenModel create(Ref ref) {
@@ -102,15 +110,15 @@ final selectedCategoryProvider = SelectedCategoryNotifierProvider._();
 final class SelectedCategoryNotifierProvider
     extends $NotifierProvider<SelectedCategoryNotifier, Category?> {
   SelectedCategoryNotifierProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'selectedCategoryProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'selectedCategoryProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$selectedCategoryNotifierHash();
@@ -137,8 +145,14 @@ abstract class _$SelectedCategoryNotifier extends $Notifier<Category?> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<Category?, Category?>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<Category?, Category?>, Category?, Object?, Object?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<Category?, Category?>,
+              Category?,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }
@@ -150,15 +164,15 @@ final class UserStreamProvider
     extends $FunctionalProvider<AsyncValue<User?>, User?, Stream<User?>>
     with $FutureModifier<User?>, $StreamProvider<User?> {
   UserStreamProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'userStreamProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'userStreamProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$userStreamHash();

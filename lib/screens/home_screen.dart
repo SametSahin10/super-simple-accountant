@@ -86,7 +86,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       // Launch the in-app purchase flow
       final paywallResult = await RevenueCatUI.presentPaywall();
 
-      if (paywallResult != PaywallResult.purchased) return;
+      final hasAccess = paywallResult == PaywallResult.purchased ||
+          paywallResult == PaywallResult.restored;
+
+      if (!hasAccess) return;
+
+      await ref.read(entitlementProvider.notifier).refreshEntitlement();
 
       await pushAuthScreen(navigator);
     }

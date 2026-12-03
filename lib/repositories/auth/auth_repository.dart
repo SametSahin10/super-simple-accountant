@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -132,11 +133,17 @@ class AuthRepository {
       );
       rethrow;
     } on SignInWithAppleAuthorizationException catch (e, s) {
-      FirebaseCrashlytics.instance.recordError(
-        e,
-        s,
-        reason: 'Apple sign in was cancelled or failed',
-      );
+      if (e.code == AuthorizationErrorCode.canceled) {
+        return null;
+      }
+
+      if (Firebase.apps.isNotEmpty) {
+        FirebaseCrashlytics.instance.recordError(
+          e,
+          s,
+          reason: 'Apple sign in failed',
+        );
+      }
       rethrow;
     }
   }
@@ -145,8 +152,11 @@ class AuthRepository {
     const charset =
         '0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._';
     final random = Random.secure();
-    final randomNumber = random.nextInt(charset.length);
-    return List.generate(length, (_) => charset[randomNumber]).join();
+
+    return List.generate(
+      length,
+      (_) => charset[random.nextInt(charset.length)],
+    ).join();
   }
 
   String sha256OfString(String input) {

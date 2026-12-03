@@ -7,40 +7,36 @@ part of 'entry.dart';
 // **************************************************************************
 
 _Entry _$EntryFromJson(Map<String, dynamic> json) => _Entry(
-      id: json['id'] as String?,
-      amount: (json['amount'] as num).toDouble(),
-      createdAt: DateTime.parse(json['createdAt'] as String),
-      description: json['description'] as String?,
-      category: json['category'] == null
-          ? null
-          : Category.fromJson(json['category'] as Map<String, dynamic>),
-      source: json['source'] == null
-          ? null
-          : EntrySource.fromJson(json['source'] as Map<String, dynamic>),
-      userId: json['userId'] as String?,
-      isSynced: json['isSynced'] as bool? ?? false,
-    );
+  id: json['id'] as String?,
+  amount: (json['amount'] as num).toDouble(),
+  createdAt: DateTime.parse(json['createdAt'] as String),
+  description: json['description'] as String?,
+  category: json['category'] == null
+      ? null
+      : Category.fromJson(json['category'] as Map<String, dynamic>),
+  source: json['source'] == null
+      ? null
+      : EntrySource.fromJson(json['source'] as Map<String, dynamic>),
+  userId: json['userId'] as String?,
+  isSynced: json['isSynced'] as bool? ?? false,
+);
 
 Map<String, dynamic> _$EntryToJson(_Entry instance) => <String, dynamic>{
-      'id': instance.id,
-      'amount': instance.amount,
-      'createdAt': instance.createdAt.toIso8601String(),
-      'description': instance.description,
-      'category': instance.category?.toJson(),
-      'source': instance.source?.toJson(),
-      'userId': instance.userId,
-      'isSynced': instance.isSynced,
-    };
+  'id': instance.id,
+  'amount': instance.amount,
+  'createdAt': instance.createdAt.toIso8601String(),
+  'description': instance.description,
+  'category': instance.category?.toJson(),
+  'source': instance.source?.toJson(),
+  'userId': instance.userId,
+  'isSynced': instance.isSynced,
+};
 
 BasicEntrySource _$BasicEntrySourceFromJson(Map<String, dynamic> json) =>
-    BasicEntrySource(
-      $type: json['runtimeType'] as String?,
-    );
+    BasicEntrySource($type: json['runtimeType'] as String?);
 
 Map<String, dynamic> _$BasicEntrySourceToJson(BasicEntrySource instance) =>
-    <String, dynamic>{
-      'runtimeType': instance.$type,
-    };
+    <String, dynamic>{'runtimeType': instance.$type};
 
 ReceiptEntrySource _$ReceiptEntrySourceFromJson(Map<String, dynamic> json) =>
     ReceiptEntrySource(

@@ -192,8 +192,19 @@ void main() {
     });
 
     test(
-      'returns remote entries and syncs locally when online and plus user',
+      'merges remote entries while preserving unsynced local entries when online and plus user',
       () async {
+        final localUnsynced = Entry(
+          id: 'offline-1',
+          amount: -15.5,
+          description: 'Offline coffee',
+          createdAt: DateTime.now(),
+          userId: 'user1',
+          isSynced: false,
+        );
+
+        final mergedEntries = [...testEntries, localUnsynced];
+
         when(() {
           return mockConnectivityService.hasInternetConnection();
         }).thenAnswer((_) async => true);
@@ -203,15 +214,19 @@ void main() {
         }).thenAnswer((_) async => testEntries);
 
         when(() {
-          return mockLocalDataSource.syncWithRemote(testEntries);
-        }).thenAnswer((_) async => true);
+          return mockLocalDataSource.mergeRemoteEntries(testEntries);
+        }).thenAnswer((_) async {});
+
+        when(() {
+          return mockLocalDataSource.getEntries();
+        }).thenAnswer((_) async => mergedEntries);
 
         final result = await repository.getEntries(
           userId: 'user1',
           isPlusUser: true,
         );
 
-        expect(result, equals(testEntries));
+        expect(result, equals(mergedEntries));
 
         verify(() {
           return mockRemoteDataSource.getAllEntries(
@@ -219,7 +234,11 @@ void main() {
           );
         }).called(1);
 
-        verify(() => mockLocalDataSource.syncWithRemote(testEntries)).called(1);
+        verify(
+          () => mockLocalDataSource.mergeRemoteEntries(testEntries),
+        ).called(1);
+
+        verify(() => mockLocalDataSource.getEntries()).called(1);
       },
     );
 
