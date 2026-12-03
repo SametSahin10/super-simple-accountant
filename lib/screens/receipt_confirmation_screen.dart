@@ -173,7 +173,7 @@ class _ReceiptConfirmationScreenState
       ),
     );
 
-    ref.read(entriesStateNotifierProvider.notifier).addEntry(entry);
+    ref.read(entriesStateProvider.notifier).addEntry(entry);
 
     // Hide progress dialog
     navigator.pop();

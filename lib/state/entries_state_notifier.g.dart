@@ -6,22 +6,55 @@ part of 'entries_state_notifier.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$entriesStateNotifierHash() =>
-    r'3e8c074f2ea37c1de8b0f09a5e352625cc1aa0e8';
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
 
-/// See also [EntriesStateNotifier].
 @ProviderFor(EntriesStateNotifier)
-final entriesStateNotifierProvider = AutoDisposeNotifierProvider<
-    EntriesStateNotifier, EntriesStateModel>.internal(
-  EntriesStateNotifier.new,
-  name: r'entriesStateNotifierProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$entriesStateNotifierHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+final entriesStateProvider = EntriesStateNotifierProvider._();
 
-typedef _$EntriesStateNotifier = AutoDisposeNotifier<EntriesStateModel>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+final class EntriesStateNotifierProvider
+    extends $NotifierProvider<EntriesStateNotifier, EntriesStateModel> {
+  EntriesStateNotifierProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'entriesStateProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$entriesStateNotifierHash();
+
+  @$internal
+  @override
+  EntriesStateNotifier create() => EntriesStateNotifier();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(EntriesStateModel value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<EntriesStateModel>(value),
+    );
+  }
+}
+
+String _$entriesStateNotifierHash() =>
+    r'e9acc11858a6f6f85f65df0455c68c592c4ed62f';
+
+abstract class _$EntriesStateNotifier extends $Notifier<EntriesStateModel> {
+  EntriesStateModel build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<EntriesStateModel, EntriesStateModel>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<EntriesStateModel, EntriesStateModel>,
+        EntriesStateModel,
+        Object?,
+        Object?>;
+    return element.handleCreate(ref, build);
+  }
+}

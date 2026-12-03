@@ -1,4 +1,5 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format width=80
 
 // **************************************************************************
 // InjectableConfigGenerator
@@ -8,6 +9,7 @@
 // coverage:ignore-file
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:super_simple_accountant/data_sources/entry_local_data_source.dart'
@@ -30,10 +32,10 @@ extension GetItInjectableX on _i174.GetIt {
       environment,
       environmentFilter,
     );
-    gh.lazySingleton<_i164.EntryRemoteDataSource>(
-        () => _i164.EntryRemoteDataSource());
     gh.lazySingleton<_i555.EntryLocalDataSource>(
         () => _i555.EntryLocalDataSource());
+    gh.lazySingleton<_i164.EntryRemoteDataSource>(
+        () => _i164.EntryRemoteDataSource());
     gh.lazySingleton<_i844.ConnectivityService>(
         () => _i844.ConnectivityService());
     gh.lazySingleton<_i181.EntryRepository>(() => _i181.EntryRepository(

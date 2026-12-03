@@ -28,7 +28,7 @@ class DeleteEntryButton extends ConsumerWidget {
         final confirmed = await showConfirmDeletingEntryDialog(context);
 
         if (confirmed == true) {
-          ref.read(entriesStateNotifierProvider.notifier).deleteEntry(entry);
+          ref.read(entriesStateProvider.notifier).deleteEntry(entry);
           onDelete();
         }
       },

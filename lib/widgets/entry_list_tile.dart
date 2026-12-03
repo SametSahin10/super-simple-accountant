@@ -46,7 +46,7 @@ class EntryListTile extends ConsumerWidget {
       onDismissed: (direction) {
         if (direction == DismissDirection.endToStart) {
           final entriesStateNotifier =
-              ref.read(entriesStateNotifierProvider.notifier);
+              ref.read(entriesStateProvider.notifier);
 
           entriesStateNotifier.deleteEntry(entry);
         }

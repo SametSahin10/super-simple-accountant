@@ -6,7 +6,7 @@ part of 'entry.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$EntryImpl _$$EntryImplFromJson(Map<String, dynamic> json) => _$EntryImpl(
+_Entry _$EntryFromJson(Map<String, dynamic> json) => _Entry(
       id: json['id'] as String?,
       amount: (json['amount'] as num).toDouble(),
       createdAt: DateTime.parse(json['createdAt'] as String),
@@ -21,8 +21,7 @@ _$EntryImpl _$$EntryImplFromJson(Map<String, dynamic> json) => _$EntryImpl(
       isSynced: json['isSynced'] as bool? ?? false,
     );
 
-Map<String, dynamic> _$$EntryImplToJson(_$EntryImpl instance) =>
-    <String, dynamic>{
+Map<String, dynamic> _$EntryToJson(_Entry instance) => <String, dynamic>{
       'id': instance.id,
       'amount': instance.amount,
       'createdAt': instance.createdAt.toIso8601String(),
@@ -33,21 +32,18 @@ Map<String, dynamic> _$$EntryImplToJson(_$EntryImpl instance) =>
       'isSynced': instance.isSynced,
     };
 
-_$BasicEntrySourceImpl _$$BasicEntrySourceImplFromJson(
-        Map<String, dynamic> json) =>
-    _$BasicEntrySourceImpl(
+BasicEntrySource _$BasicEntrySourceFromJson(Map<String, dynamic> json) =>
+    BasicEntrySource(
       $type: json['runtimeType'] as String?,
     );
 
-Map<String, dynamic> _$$BasicEntrySourceImplToJson(
-        _$BasicEntrySourceImpl instance) =>
+Map<String, dynamic> _$BasicEntrySourceToJson(BasicEntrySource instance) =>
     <String, dynamic>{
       'runtimeType': instance.$type,
     };
 
-_$ReceiptEntrySourceImpl _$$ReceiptEntrySourceImplFromJson(
-        Map<String, dynamic> json) =>
-    _$ReceiptEntrySourceImpl(
+ReceiptEntrySource _$ReceiptEntrySourceFromJson(Map<String, dynamic> json) =>
+    ReceiptEntrySource(
       imagePath: json['imagePath'] as String,
       imageUrl: json['imageUrl'] as String?,
       merchantName: json['merchantName'] as String,
@@ -55,8 +51,7 @@ _$ReceiptEntrySourceImpl _$$ReceiptEntrySourceImplFromJson(
       $type: json['runtimeType'] as String?,
     );
 
-Map<String, dynamic> _$$ReceiptEntrySourceImplToJson(
-        _$ReceiptEntrySourceImpl instance) =>
+Map<String, dynamic> _$ReceiptEntrySourceToJson(ReceiptEntrySource instance) =>
     <String, dynamic>{
       'imagePath': instance.imagePath,
       'imageUrl': instance.imageUrl,

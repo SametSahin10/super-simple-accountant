@@ -28,7 +28,7 @@ class EntriesStateNotifier extends _$EntriesStateNotifier {
     _connectivitySubscription ??= syncEntriesWhenConnected();
 
     // Watch entitlement changes and sync when becoming Plus
-    ref.listen(entitlementNotifierProvider, (previous, next) {
+    ref.listen(entitlementProvider, (previous, next) {
       if (previous != Entitlement.plus && next == Entitlement.plus) {
         _syncEntries();
       }
@@ -103,12 +103,12 @@ class EntriesStateNotifier extends _$EntriesStateNotifier {
   }
 
   bool isPlusUser() {
-    final entitlement = ref.watch(entitlementNotifierProvider);
+    final entitlement = ref.watch(entitlementProvider);
     return entitlement == Entitlement.plus;
   }
 
   StreamSubscription<List<ConnectivityResult>> syncEntriesWhenConnected() {
-    final entitlement = ref.watch(entitlementNotifierProvider);
+    final entitlement = ref.watch(entitlementProvider);
 
     final onConnectivityChanged = Connectivity().onConnectivityChanged;
 

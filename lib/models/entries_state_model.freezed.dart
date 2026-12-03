@@ -1,6 +1,6 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// ignore_for_file: type=lint
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'entries_state_model.dart';
@@ -9,94 +9,75 @@ part of 'entries_state_model.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
-
-EntriesStateModel _$EntriesStateModelFromJson(Map<String, dynamic> json) {
-  return _EntriesStateModel.fromJson(json);
-}
 
 /// @nodoc
 mixin _$EntriesStateModel {
-  List<Entry> get entries => throw _privateConstructorUsedError;
-  WidgetState get widgetState => throw _privateConstructorUsedError;
-  bool get isSyncing => throw _privateConstructorUsedError;
-
-  /// Serializes this EntriesStateModel to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  List<Entry> get entries;
+  WidgetState get widgetState;
+  bool get isSyncing;
 
   /// Create a copy of EntriesStateModel
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
-  $EntriesStateModelCopyWith<EntriesStateModel> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $EntriesStateModelCopyWith<$Res> {
-  factory $EntriesStateModelCopyWith(
-          EntriesStateModel value, $Res Function(EntriesStateModel) then) =
-      _$EntriesStateModelCopyWithImpl<$Res, EntriesStateModel>;
-  @useResult
-  $Res call({List<Entry> entries, WidgetState widgetState, bool isSyncing});
-}
-
-/// @nodoc
-class _$EntriesStateModelCopyWithImpl<$Res, $Val extends EntriesStateModel>
-    implements $EntriesStateModelCopyWith<$Res> {
-  _$EntriesStateModelCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
-  /// Create a copy of EntriesStateModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
+  $EntriesStateModelCopyWith<EntriesStateModel> get copyWith =>
+      _$EntriesStateModelCopyWithImpl<EntriesStateModel>(
+          this as EntriesStateModel, _$identity);
+
+  /// Serializes this EntriesStateModel to a JSON map.
+  Map<String, dynamic> toJson();
+
   @override
-  $Res call({
-    Object? entries = null,
-    Object? widgetState = null,
-    Object? isSyncing = null,
-  }) {
-    return _then(_value.copyWith(
-      entries: null == entries
-          ? _value.entries
-          : entries // ignore: cast_nullable_to_non_nullable
-              as List<Entry>,
-      widgetState: null == widgetState
-          ? _value.widgetState
-          : widgetState // ignore: cast_nullable_to_non_nullable
-              as WidgetState,
-      isSyncing: null == isSyncing
-          ? _value.isSyncing
-          : isSyncing // ignore: cast_nullable_to_non_nullable
-              as bool,
-    ) as $Val);
+  bool operator ==(Object other) {
+    final _this = this as EntriesStateModel;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is EntriesStateModel &&
+            const DeepCollectionEquality()
+                .equals(other.entries, _this.entries) &&
+            (identical(other.widgetState, _this.widgetState) ||
+                other.widgetState == _this.widgetState) &&
+            (identical(other.isSyncing, _this.isSyncing) ||
+                other.isSyncing == _this.isSyncing));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as EntriesStateModel;
+    return Object.hash(
+        runtimeType,
+        const DeepCollectionEquality().hash(_this.entries),
+        _this.widgetState,
+        _this.isSyncing);
+  }
+
+  @override
+  String toString() {
+    final _this = this as EntriesStateModel;
+    return 'EntriesStateModel(entries: ${_this.entries}, widgetState: ${_this.widgetState}, isSyncing: ${_this.isSyncing})';
   }
 }
 
 /// @nodoc
-abstract class _$$EntriesStateModelImplCopyWith<$Res>
-    implements $EntriesStateModelCopyWith<$Res> {
-  factory _$$EntriesStateModelImplCopyWith(_$EntriesStateModelImpl value,
-          $Res Function(_$EntriesStateModelImpl) then) =
-      __$$EntriesStateModelImplCopyWithImpl<$Res>;
-  @override
+abstract mixin class $EntriesStateModelCopyWith<$Res> {
+  factory $EntriesStateModelCopyWith(
+          EntriesStateModel value, $Res Function(EntriesStateModel) _then) =
+      _$EntriesStateModelCopyWithImpl;
   @useResult
   $Res call({List<Entry> entries, WidgetState widgetState, bool isSyncing});
 }
 
 /// @nodoc
-class __$$EntriesStateModelImplCopyWithImpl<$Res>
-    extends _$EntriesStateModelCopyWithImpl<$Res, _$EntriesStateModelImpl>
-    implements _$$EntriesStateModelImplCopyWith<$Res> {
-  __$$EntriesStateModelImplCopyWithImpl(_$EntriesStateModelImpl _value,
-      $Res Function(_$EntriesStateModelImpl) _then)
-      : super(_value, _then);
+class _$EntriesStateModelCopyWithImpl<$Res>
+    implements $EntriesStateModelCopyWith<$Res> {
+  _$EntriesStateModelCopyWithImpl(this._self, this._then);
+
+  final EntriesStateModel _self;
+  final $Res Function(EntriesStateModel) _then;
 
   /// Create a copy of EntriesStateModel
   /// with the given fields replaced by the non-null parameter values.
@@ -107,34 +88,196 @@ class __$$EntriesStateModelImplCopyWithImpl<$Res>
     Object? widgetState = null,
     Object? isSyncing = null,
   }) {
-    return _then(_$EntriesStateModelImpl(
+    return _then(EntriesStateModel(
       entries: null == entries
-          ? _value._entries
+          ? _self.entries
           : entries // ignore: cast_nullable_to_non_nullable
               as List<Entry>,
       widgetState: null == widgetState
-          ? _value.widgetState
+          ? _self.widgetState
           : widgetState // ignore: cast_nullable_to_non_nullable
               as WidgetState,
       isSyncing: null == isSyncing
-          ? _value.isSyncing
+          ? _self.isSyncing
           : isSyncing // ignore: cast_nullable_to_non_nullable
               as bool,
     ));
   }
 }
 
+/// Adds pattern-matching-related methods to [EntriesStateModel].
+extension EntriesStateModelPatterns on EntriesStateModel {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_EntriesStateModel value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _EntriesStateModel() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_EntriesStateModel value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _EntriesStateModel():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_EntriesStateModel value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _EntriesStateModel() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(
+            List<Entry> entries, WidgetState widgetState, bool isSyncing)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _EntriesStateModel() when $default != null:
+        return $default(_that.entries, _that.widgetState, _that.isSyncing);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(
+            List<Entry> entries, WidgetState widgetState, bool isSyncing)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _EntriesStateModel():
+        return $default(_that.entries, _that.widgetState, _that.isSyncing);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(
+            List<Entry> entries, WidgetState widgetState, bool isSyncing)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _EntriesStateModel() when $default != null:
+        return $default(_that.entries, _that.widgetState, _that.isSyncing);
+      case _:
+        return null;
+    }
+  }
+}
+
 /// @nodoc
 @JsonSerializable()
-class _$EntriesStateModelImpl implements _EntriesStateModel {
-  _$EntriesStateModelImpl(
-      {required final List<Entry> entries,
+class _EntriesStateModel implements EntriesStateModel {
+  _EntriesStateModel(
+      {required List<Entry> entries,
       required this.widgetState,
       required this.isSyncing})
       : _entries = entries;
-
-  factory _$EntriesStateModelImpl.fromJson(Map<String, dynamic> json) =>
-      _$$EntriesStateModelImplFromJson(json);
+  factory _EntriesStateModel.fromJson(Map<String, dynamic> json) =>
+      _$EntriesStateModelFromJson(json);
 
   final List<Entry> _entries;
   @override
@@ -149,17 +292,27 @@ class _$EntriesStateModelImpl implements _EntriesStateModel {
   @override
   final bool isSyncing;
 
+  /// Create a copy of EntriesStateModel
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'EntriesStateModel(entries: $entries, widgetState: $widgetState, isSyncing: $isSyncing)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$EntriesStateModelCopyWith<_EntriesStateModel> get copyWith =>
+      __$EntriesStateModelCopyWithImpl<_EntriesStateModel>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$EntriesStateModelToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$EntriesStateModelImpl &&
-            const DeepCollectionEquality().equals(other._entries, _entries) &&
+            other is _EntriesStateModel &&
+            const DeepCollectionEquality().equals(other.entries, _entries) &&
             (identical(other.widgetState, widgetState) ||
                 other.widgetState == widgetState) &&
             (identical(other.isSyncing, isSyncing) ||
@@ -168,46 +321,60 @@ class _$EntriesStateModelImpl implements _EntriesStateModel {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType,
-      const DeepCollectionEquality().hash(_entries), widgetState, isSyncing);
-
-  /// Create a copy of EntriesStateModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$EntriesStateModelImplCopyWith<_$EntriesStateModelImpl> get copyWith =>
-      __$$EntriesStateModelImplCopyWithImpl<_$EntriesStateModelImpl>(
-          this, _$identity);
+  int get hashCode {
+    return Object.hash(runtimeType,
+        const DeepCollectionEquality().hash(_entries), widgetState, isSyncing);
+  }
 
   @override
-  Map<String, dynamic> toJson() {
-    return _$$EntriesStateModelImplToJson(
-      this,
-    );
+  String toString() {
+    return 'EntriesStateModel(entries: $entries, widgetState: $widgetState, isSyncing: $isSyncing)';
   }
 }
 
-abstract class _EntriesStateModel implements EntriesStateModel {
-  factory _EntriesStateModel(
-      {required final List<Entry> entries,
-      required final WidgetState widgetState,
-      required final bool isSyncing}) = _$EntriesStateModelImpl;
+/// @nodoc
+abstract mixin class _$EntriesStateModelCopyWith<$Res>
+    implements $EntriesStateModelCopyWith<$Res> {
+  factory _$EntriesStateModelCopyWith(
+          _EntriesStateModel value, $Res Function(_EntriesStateModel) _then) =
+      __$EntriesStateModelCopyWithImpl;
+  @override
+  @useResult
+  $Res call({List<Entry> entries, WidgetState widgetState, bool isSyncing});
+}
 
-  factory _EntriesStateModel.fromJson(Map<String, dynamic> json) =
-      _$EntriesStateModelImpl.fromJson;
+/// @nodoc
+class __$EntriesStateModelCopyWithImpl<$Res>
+    implements _$EntriesStateModelCopyWith<$Res> {
+  __$EntriesStateModelCopyWithImpl(this._self, this._then);
 
-  @override
-  List<Entry> get entries;
-  @override
-  WidgetState get widgetState;
-  @override
-  bool get isSyncing;
+  final _EntriesStateModel _self;
+  final $Res Function(_EntriesStateModel) _then;
 
   /// Create a copy of EntriesStateModel
   /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$EntriesStateModelImplCopyWith<_$EntriesStateModelImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? entries = null,
+    Object? widgetState = null,
+    Object? isSyncing = null,
+  }) {
+    return _then(_EntriesStateModel(
+      entries: null == entries
+          ? _self._entries
+          : entries // ignore: cast_nullable_to_non_nullable
+              as List<Entry>,
+      widgetState: null == widgetState
+          ? _self.widgetState
+          : widgetState // ignore: cast_nullable_to_non_nullable
+              as WidgetState,
+      isSyncing: null == isSyncing
+          ? _self.isSyncing
+          : isSyncing // ignore: cast_nullable_to_non_nullable
+              as bool,
+    ));
+  }
 }
+
+// dart format on

@@ -13,7 +13,7 @@ class AllEntriesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final entriesStateModel = ref.watch(entriesStateNotifierProvider);
+    final entriesStateModel = ref.watch(entriesStateProvider);
     final allEntries = entriesStateModel.entries;
 
     final copyOfAllEntries = List<Entry>.from(allEntries);

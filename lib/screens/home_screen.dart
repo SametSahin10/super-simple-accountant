@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
-import 'package:super_simple_accountant/admob_config.dart';
 import 'package:super_simple_accountant/analytics_events.dart';
 import 'package:super_simple_accountant/assets.dart';
 import 'package:super_simple_accountant/colors.dart';
@@ -21,7 +20,6 @@ import 'package:super_simple_accountant/state/entitlement_notifier.dart';
 import 'package:super_simple_accountant/state/entries_state_notifier.dart';
 import 'package:super_simple_accountant/state/providers.dart';
 import 'package:super_simple_accountant/widgets/add_entry_fab.dart';
-import 'package:super_simple_accountant/widgets/banner_ad_widget.dart';
 import 'package:super_simple_accountant/widgets/bottom_sheets/choose_image_source_bottom_sheet.dart';
 import 'package:super_simple_accountant/widgets/brief_entries_widget.dart';
 import 'package:super_simple_accountant/widgets/responsive_app_bar.dart';
@@ -37,7 +35,7 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   Widget build(BuildContext context) {
-    final entitlement = ref.watch(entitlementNotifierProvider);
+    final entitlement = ref.watch(entitlementProvider);
 
     return Scaffold(
       appBar: ResponsiveAppBar(
@@ -82,7 +80,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final navigator = Navigator.of(context);
     final scaffoldMessenger = ScaffoldMessenger.of(context);
 
-    final entitlement = ref.read(entitlementNotifierProvider);
+    final entitlement = ref.read(entitlementProvider);
 
     if (entitlement == Entitlement.standard) {
       // Launch the in-app purchase flow
@@ -174,14 +172,14 @@ class _HomeScreenBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final entriesStateModel = ref.watch(entriesStateNotifierProvider);
+    final entriesStateModel = ref.watch(entriesStateProvider);
 
     if (entriesStateModel.widgetState == WidgetState.loading) {
       return const Center(child: CircularProgressIndicator());
     }
 
     final entriesStateNotifier =
-        ref.watch(entriesStateNotifierProvider.notifier);
+        ref.watch(entriesStateProvider.notifier);
 
     final netAmount = entriesStateNotifier.getNetAmount();
 
@@ -194,9 +192,6 @@ class _HomeScreenBody extends ConsumerWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            BannerAdWidget(
-              adUnitId: getAdUnitId(AdUnit.homeScreenBanner),
-            ),
             const SizedBox(height: 32),
             const SyncingEntriesWidget(),
             Expanded(

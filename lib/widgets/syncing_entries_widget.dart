@@ -8,7 +8,7 @@ class SyncingEntriesWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isSyncing = ref.watch(entriesStateNotifierProvider).isSyncing;
+    final isSyncing = ref.watch(entriesStateProvider).isSyncing;
     if (!isSyncing) return const SizedBox.shrink();
 
     return Row(

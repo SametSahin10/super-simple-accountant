@@ -1,1 +1,46 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"super-simple-accountant","appId":"1:955905474794:android:21ebaca9dd5e97bc4c1793","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"super-simple-accountant","configurations":{"ios":"1:955905474794:ios:6a548d6da1bb105e4c1793"}}},"ios":{"default":{"projectId":"super-simple-accountant","appId":"1:955905474794:ios:6a548d6da1bb105e4c1793","uploadDebugSymbols":true,"fileOutput":"ios/Runner/GoogleService-Info.plist"}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "super-simple-accountant",
+          "appId": "1:955905474794:android:21ebaca9dd5e97bc4c1793",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "super-simple-accountant",
+          "configurations": {
+            "ios": "1:955905474794:ios:6a548d6da1bb105e4c1793"
+          }
+        }
+      },
+      "ios": {
+        "default": {
+          "projectId": "super-simple-accountant",
+          "appId": "1:955905474794:ios:6a548d6da1bb105e4c1793",
+          "uploadDebugSymbols": true,
+          "fileOutput": "ios/Runner/GoogleService-Info.plist"
+        }
+      }
+    }
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        "*.local"
+      ],
+      "predeploy": [
+        "npm --prefix \"$RESOURCE_DIR\" run lint",
+        "npm --prefix \"$RESOURCE_DIR\" run build"
+      ]
+    }
+  ]
+}

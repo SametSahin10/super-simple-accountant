@@ -1,6 +1,6 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// ignore_for_file: type=lint
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'entry.dart';
@@ -9,39 +9,81 @@ part of 'entry.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
-
-Entry _$EntryFromJson(Map<String, dynamic> json) {
-  return _Entry.fromJson(json);
-}
 
 /// @nodoc
 mixin _$Entry {
-  String? get id => throw _privateConstructorUsedError;
-  double get amount => throw _privateConstructorUsedError;
-  DateTime get createdAt => throw _privateConstructorUsedError;
-  String? get description => throw _privateConstructorUsedError;
-  Category? get category => throw _privateConstructorUsedError;
-  EntrySource? get source => throw _privateConstructorUsedError;
-  String? get userId => throw _privateConstructorUsedError;
-  bool get isSynced => throw _privateConstructorUsedError;
-
-  /// Serializes this Entry to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  String? get id;
+  double get amount;
+  DateTime get createdAt;
+  String? get description;
+  Category? get category;
+  EntrySource? get source;
+  String? get userId;
+  bool get isSynced;
 
   /// Create a copy of Entry
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
-  $EntryCopyWith<Entry> get copyWith => throw _privateConstructorUsedError;
+  @pragma('vm:prefer-inline')
+  $EntryCopyWith<Entry> get copyWith =>
+      _$EntryCopyWithImpl<Entry>(this as Entry, _$identity);
+
+  /// Serializes this Entry to a JSON map.
+  Map<String, dynamic> toJson();
+
+  @override
+  bool operator ==(Object other) {
+    final _this = this as Entry;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is Entry &&
+            (identical(other.id, _this.id) || other.id == _this.id) &&
+            (identical(other.amount, _this.amount) ||
+                other.amount == _this.amount) &&
+            (identical(other.createdAt, _this.createdAt) ||
+                other.createdAt == _this.createdAt) &&
+            (identical(other.description, _this.description) ||
+                other.description == _this.description) &&
+            (identical(other.category, _this.category) ||
+                other.category == _this.category) &&
+            (identical(other.source, _this.source) ||
+                other.source == _this.source) &&
+            (identical(other.userId, _this.userId) ||
+                other.userId == _this.userId) &&
+            (identical(other.isSynced, _this.isSynced) ||
+                other.isSynced == _this.isSynced));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as Entry;
+    return Object.hash(
+        runtimeType,
+        _this.id,
+        _this.amount,
+        _this.createdAt,
+        _this.description,
+        _this.category,
+        _this.source,
+        _this.userId,
+        _this.isSynced);
+  }
+
+  @override
+  String toString() {
+    final _this = this as Entry;
+    return 'Entry(id: ${_this.id}, amount: ${_this.amount}, createdAt: ${_this.createdAt}, description: ${_this.description}, category: ${_this.category}, source: ${_this.source}, userId: ${_this.userId}, isSynced: ${_this.isSynced})';
+  }
 }
 
 /// @nodoc
-abstract class $EntryCopyWith<$Res> {
-  factory $EntryCopyWith(Entry value, $Res Function(Entry) then) =
-      _$EntryCopyWithImpl<$Res, Entry>;
+abstract mixin class $EntryCopyWith<$Res> {
+  factory $EntryCopyWith(Entry value, $Res Function(Entry) _then) =
+      _$EntryCopyWithImpl;
   @useResult
   $Res call(
       {String? id,
@@ -58,14 +100,11 @@ abstract class $EntryCopyWith<$Res> {
 }
 
 /// @nodoc
-class _$EntryCopyWithImpl<$Res, $Val extends Entry>
-    implements $EntryCopyWith<$Res> {
-  _$EntryCopyWithImpl(this._value, this._then);
+class _$EntryCopyWithImpl<$Res> implements $EntryCopyWith<$Res> {
+  _$EntryCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final Entry _self;
+  final $Res Function(Entry) _then;
 
   /// Create a copy of Entry
   /// with the given fields replaced by the non-null parameter values.
@@ -81,40 +120,40 @@ class _$EntryCopyWithImpl<$Res, $Val extends Entry>
     Object? userId = freezed,
     Object? isSynced = null,
   }) {
-    return _then(_value.copyWith(
+    return _then(Entry(
       id: freezed == id
-          ? _value.id
+          ? _self.id
           : id // ignore: cast_nullable_to_non_nullable
               as String?,
       amount: null == amount
-          ? _value.amount
+          ? _self.amount
           : amount // ignore: cast_nullable_to_non_nullable
               as double,
       createdAt: null == createdAt
-          ? _value.createdAt
+          ? _self.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
               as DateTime,
       description: freezed == description
-          ? _value.description
+          ? _self.description
           : description // ignore: cast_nullable_to_non_nullable
               as String?,
       category: freezed == category
-          ? _value.category
+          ? _self.category
           : category // ignore: cast_nullable_to_non_nullable
               as Category?,
       source: freezed == source
-          ? _value.source
+          ? _self.source
           : source // ignore: cast_nullable_to_non_nullable
               as EntrySource?,
       userId: freezed == userId
-          ? _value.userId
+          ? _self.userId
           : userId // ignore: cast_nullable_to_non_nullable
               as String?,
       isSynced: null == isSynced
-          ? _value.isSynced
+          ? _self.isSynced
           : isSynced // ignore: cast_nullable_to_non_nullable
               as bool,
-    ) as $Val);
+    ));
   }
 
   /// Create a copy of Entry
@@ -122,12 +161,12 @@ class _$EntryCopyWithImpl<$Res, $Val extends Entry>
   @override
   @pragma('vm:prefer-inline')
   $CategoryCopyWith<$Res>? get category {
-    if (_value.category == null) {
+    if (_self.category == null) {
       return null;
     }
 
-    return $CategoryCopyWith<$Res>(_value.category!, (value) {
-      return _then(_value.copyWith(category: value) as $Val);
+    return $CategoryCopyWith<$Res>(_self.category!, (value) {
+      return _then(_self.copyWith(category: value));
     });
   }
 
@@ -136,102 +175,228 @@ class _$EntryCopyWithImpl<$Res, $Val extends Entry>
   @override
   @pragma('vm:prefer-inline')
   $EntrySourceCopyWith<$Res>? get source {
-    if (_value.source == null) {
+    if (_self.source == null) {
       return null;
     }
 
-    return $EntrySourceCopyWith<$Res>(_value.source!, (value) {
-      return _then(_value.copyWith(source: value) as $Val);
+    return $EntrySourceCopyWith<$Res>(_self.source!, (value) {
+      return _then(_self.copyWith(source: value));
     });
   }
 }
 
-/// @nodoc
-abstract class _$$EntryImplCopyWith<$Res> implements $EntryCopyWith<$Res> {
-  factory _$$EntryImplCopyWith(
-          _$EntryImpl value, $Res Function(_$EntryImpl) then) =
-      __$$EntryImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call(
-      {String? id,
-      double amount,
-      DateTime createdAt,
-      String? description,
-      Category? category,
-      EntrySource? source,
-      String? userId,
-      bool isSynced});
+/// Adds pattern-matching-related methods to [Entry].
+extension EntryPatterns on Entry {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
 
-  @override
-  $CategoryCopyWith<$Res>? get category;
-  @override
-  $EntrySourceCopyWith<$Res>? get source;
-}
-
-/// @nodoc
-class __$$EntryImplCopyWithImpl<$Res>
-    extends _$EntryCopyWithImpl<$Res, _$EntryImpl>
-    implements _$$EntryImplCopyWith<$Res> {
-  __$$EntryImplCopyWithImpl(
-      _$EntryImpl _value, $Res Function(_$EntryImpl) _then)
-      : super(_value, _then);
-
-  /// Create a copy of Entry
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? id = freezed,
-    Object? amount = null,
-    Object? createdAt = null,
-    Object? description = freezed,
-    Object? category = freezed,
-    Object? source = freezed,
-    Object? userId = freezed,
-    Object? isSynced = null,
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_Entry value)? $default, {
+    required TResult orElse(),
   }) {
-    return _then(_$EntryImpl(
-      id: freezed == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as String?,
-      amount: null == amount
-          ? _value.amount
-          : amount // ignore: cast_nullable_to_non_nullable
-              as double,
-      createdAt: null == createdAt
-          ? _value.createdAt
-          : createdAt // ignore: cast_nullable_to_non_nullable
-              as DateTime,
-      description: freezed == description
-          ? _value.description
-          : description // ignore: cast_nullable_to_non_nullable
-              as String?,
-      category: freezed == category
-          ? _value.category
-          : category // ignore: cast_nullable_to_non_nullable
-              as Category?,
-      source: freezed == source
-          ? _value.source
-          : source // ignore: cast_nullable_to_non_nullable
-              as EntrySource?,
-      userId: freezed == userId
-          ? _value.userId
-          : userId // ignore: cast_nullable_to_non_nullable
-              as String?,
-      isSynced: null == isSynced
-          ? _value.isSynced
-          : isSynced // ignore: cast_nullable_to_non_nullable
-              as bool,
-    ));
+    final _that = this;
+    switch (_that) {
+      case _Entry() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_Entry value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _Entry():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_Entry value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _Entry() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(
+            String? id,
+            double amount,
+            DateTime createdAt,
+            String? description,
+            Category? category,
+            EntrySource? source,
+            String? userId,
+            bool isSynced)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _Entry() when $default != null:
+        return $default(
+            _that.id,
+            _that.amount,
+            _that.createdAt,
+            _that.description,
+            _that.category,
+            _that.source,
+            _that.userId,
+            _that.isSynced);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(
+            String? id,
+            double amount,
+            DateTime createdAt,
+            String? description,
+            Category? category,
+            EntrySource? source,
+            String? userId,
+            bool isSynced)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _Entry():
+        return $default(
+            _that.id,
+            _that.amount,
+            _that.createdAt,
+            _that.description,
+            _that.category,
+            _that.source,
+            _that.userId,
+            _that.isSynced);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(
+            String? id,
+            double amount,
+            DateTime createdAt,
+            String? description,
+            Category? category,
+            EntrySource? source,
+            String? userId,
+            bool isSynced)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _Entry() when $default != null:
+        return $default(
+            _that.id,
+            _that.amount,
+            _that.createdAt,
+            _that.description,
+            _that.category,
+            _that.source,
+            _that.userId,
+            _that.isSynced);
+      case _:
+        return null;
+    }
   }
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$EntryImpl implements _Entry {
-  const _$EntryImpl(
+class _Entry implements Entry {
+  const _Entry(
       {this.id,
       required this.amount,
       required this.createdAt,
@@ -240,9 +405,7 @@ class _$EntryImpl implements _Entry {
       this.source,
       this.userId,
       this.isSynced = false});
-
-  factory _$EntryImpl.fromJson(Map<String, dynamic> json) =>
-      _$$EntryImplFromJson(json);
+  factory _Entry.fromJson(Map<String, dynamic> json) => _$EntryFromJson(json);
 
   @override
   final String? id;
@@ -262,16 +425,26 @@ class _$EntryImpl implements _Entry {
   @JsonKey()
   final bool isSynced;
 
+  /// Create a copy of Entry
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'Entry(id: $id, amount: $amount, createdAt: $createdAt, description: $description, category: $category, source: $source, userId: $userId, isSynced: $isSynced)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$EntryCopyWith<_Entry> get copyWith =>
+      __$EntryCopyWithImpl<_Entry>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$EntryToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$EntryImpl &&
+            other is _Entry &&
             (identical(other.id, id) || other.id == id) &&
             (identical(other.amount, amount) || other.amount == amount) &&
             (identical(other.createdAt, createdAt) ||
@@ -288,61 +461,123 @@ class _$EntryImpl implements _Entry {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, id, amount, createdAt,
-      description, category, source, userId, isSynced);
-
-  /// Create a copy of Entry
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$EntryImplCopyWith<_$EntryImpl> get copyWith =>
-      __$$EntryImplCopyWithImpl<_$EntryImpl>(this, _$identity);
+  int get hashCode {
+    return Object.hash(runtimeType, id, amount, createdAt, description,
+        category, source, userId, isSynced);
+  }
 
   @override
-  Map<String, dynamic> toJson() {
-    return _$$EntryImplToJson(
-      this,
-    );
+  String toString() {
+    return 'Entry(id: $id, amount: $amount, createdAt: $createdAt, description: $description, category: $category, source: $source, userId: $userId, isSynced: $isSynced)';
   }
 }
 
-abstract class _Entry implements Entry {
-  const factory _Entry(
-      {final String? id,
-      required final double amount,
-      required final DateTime createdAt,
-      final String? description,
-      final Category? category,
-      final EntrySource? source,
-      final String? userId,
-      final bool isSynced}) = _$EntryImpl;
+/// @nodoc
+abstract mixin class _$EntryCopyWith<$Res> implements $EntryCopyWith<$Res> {
+  factory _$EntryCopyWith(_Entry value, $Res Function(_Entry) _then) =
+      __$EntryCopyWithImpl;
+  @override
+  @useResult
+  $Res call(
+      {String? id,
+      double amount,
+      DateTime createdAt,
+      String? description,
+      Category? category,
+      EntrySource? source,
+      String? userId,
+      bool isSynced});
 
-  factory _Entry.fromJson(Map<String, dynamic> json) = _$EntryImpl.fromJson;
+  @override
+  $CategoryCopyWith<$Res>? get category;
+  @override
+  $EntrySourceCopyWith<$Res>? get source;
+}
 
-  @override
-  String? get id;
-  @override
-  double get amount;
-  @override
-  DateTime get createdAt;
-  @override
-  String? get description;
-  @override
-  Category? get category;
-  @override
-  EntrySource? get source;
-  @override
-  String? get userId;
-  @override
-  bool get isSynced;
+/// @nodoc
+class __$EntryCopyWithImpl<$Res> implements _$EntryCopyWith<$Res> {
+  __$EntryCopyWithImpl(this._self, this._then);
+
+  final _Entry _self;
+  final $Res Function(_Entry) _then;
 
   /// Create a copy of Entry
   /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$EntryImplCopyWith<_$EntryImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? id = freezed,
+    Object? amount = null,
+    Object? createdAt = null,
+    Object? description = freezed,
+    Object? category = freezed,
+    Object? source = freezed,
+    Object? userId = freezed,
+    Object? isSynced = null,
+  }) {
+    return _then(_Entry(
+      id: freezed == id
+          ? _self.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String?,
+      amount: null == amount
+          ? _self.amount
+          : amount // ignore: cast_nullable_to_non_nullable
+              as double,
+      createdAt: null == createdAt
+          ? _self.createdAt
+          : createdAt // ignore: cast_nullable_to_non_nullable
+              as DateTime,
+      description: freezed == description
+          ? _self.description
+          : description // ignore: cast_nullable_to_non_nullable
+              as String?,
+      category: freezed == category
+          ? _self.category
+          : category // ignore: cast_nullable_to_non_nullable
+              as Category?,
+      source: freezed == source
+          ? _self.source
+          : source // ignore: cast_nullable_to_non_nullable
+              as EntrySource?,
+      userId: freezed == userId
+          ? _self.userId
+          : userId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      isSynced: null == isSynced
+          ? _self.isSynced
+          : isSynced // ignore: cast_nullable_to_non_nullable
+              as bool,
+    ));
+  }
+
+  /// Create a copy of Entry
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $CategoryCopyWith<$Res>? get category {
+    if (_self.category == null) {
+      return null;
+    }
+
+    return $CategoryCopyWith<$Res>(_self.category!, (value) {
+      return _then(_self.copyWith(category: value));
+    });
+  }
+
+  /// Create a copy of Entry
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $EntrySourceCopyWith<$Res>? get source {
+    if (_self.source == null) {
+      return null;
+    }
+
+    return $EntrySourceCopyWith<$Res>(_self.source!, (value) {
+      return _then(_self.copyWith(source: value));
+    });
+  }
 }
 
 EntrySource _$EntrySourceFromJson(Map<String, dynamic> json) {
@@ -360,116 +595,13 @@ EntrySource _$EntrySourceFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$EntrySource {
-  @optionalTypeArgs
-  TResult when<TResult extends Object?>({
-    required TResult Function() basic,
-    required TResult Function(String imagePath, String? imageUrl,
-            String merchantName, String? rawText)
-        receipt,
-  }) =>
-      throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function()? basic,
-    TResult? Function(String imagePath, String? imageUrl, String merchantName,
-            String? rawText)?
-        receipt,
-  }) =>
-      throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult maybeWhen<TResult extends Object?>({
-    TResult Function()? basic,
-    TResult Function(String imagePath, String? imageUrl, String merchantName,
-            String? rawText)?
-        receipt,
-    required TResult orElse(),
-  }) =>
-      throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>({
-    required TResult Function(BasicEntrySource value) basic,
-    required TResult Function(ReceiptEntrySource value) receipt,
-  }) =>
-      throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(BasicEntrySource value)? basic,
-    TResult? Function(ReceiptEntrySource value)? receipt,
-  }) =>
-      throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>({
-    TResult Function(BasicEntrySource value)? basic,
-    TResult Function(ReceiptEntrySource value)? receipt,
-    required TResult orElse(),
-  }) =>
-      throw _privateConstructorUsedError;
-
   /// Serializes this EntrySource to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $EntrySourceCopyWith<$Res> {
-  factory $EntrySourceCopyWith(
-          EntrySource value, $Res Function(EntrySource) then) =
-      _$EntrySourceCopyWithImpl<$Res, EntrySource>;
-}
-
-/// @nodoc
-class _$EntrySourceCopyWithImpl<$Res, $Val extends EntrySource>
-    implements $EntrySourceCopyWith<$Res> {
-  _$EntrySourceCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
-  /// Create a copy of EntrySource
-  /// with the given fields replaced by the non-null parameter values.
-}
-
-/// @nodoc
-abstract class _$$BasicEntrySourceImplCopyWith<$Res> {
-  factory _$$BasicEntrySourceImplCopyWith(_$BasicEntrySourceImpl value,
-          $Res Function(_$BasicEntrySourceImpl) then) =
-      __$$BasicEntrySourceImplCopyWithImpl<$Res>;
-}
-
-/// @nodoc
-class __$$BasicEntrySourceImplCopyWithImpl<$Res>
-    extends _$EntrySourceCopyWithImpl<$Res, _$BasicEntrySourceImpl>
-    implements _$$BasicEntrySourceImplCopyWith<$Res> {
-  __$$BasicEntrySourceImplCopyWithImpl(_$BasicEntrySourceImpl _value,
-      $Res Function(_$BasicEntrySourceImpl) _then)
-      : super(_value, _then);
-
-  /// Create a copy of EntrySource
-  /// with the given fields replaced by the non-null parameter values.
-}
-
-/// @nodoc
-@JsonSerializable()
-class _$BasicEntrySourceImpl implements BasicEntrySource {
-  const _$BasicEntrySourceImpl({final String? $type})
-      : $type = $type ?? 'basic';
-
-  factory _$BasicEntrySourceImpl.fromJson(Map<String, dynamic> json) =>
-      _$$BasicEntrySourceImplFromJson(json);
-
-  @JsonKey(name: 'runtimeType')
-  final String $type;
-
-  @override
-  String toString() {
-    return 'EntrySource.basic()';
-  }
+  Map<String, dynamic> toJson();
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        (other.runtimeType == runtimeType && other is _$BasicEntrySourceImpl);
+        (other.runtimeType == runtimeType && other is EntrySource);
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -477,28 +609,114 @@ class _$BasicEntrySourceImpl implements BasicEntrySource {
   int get hashCode => runtimeType.hashCode;
 
   @override
+  String toString() {
+    return 'EntrySource()';
+  }
+}
+
+/// @nodoc
+class $EntrySourceCopyWith<$Res> {
+  $EntrySourceCopyWith(EntrySource _, $Res Function(EntrySource) __);
+}
+
+/// Adds pattern-matching-related methods to [EntrySource].
+extension EntrySourcePatterns on EntrySource {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
   @optionalTypeArgs
-  TResult when<TResult extends Object?>({
-    required TResult Function() basic,
-    required TResult Function(String imagePath, String? imageUrl,
-            String merchantName, String? rawText)
-        receipt,
+  TResult maybeMap<TResult extends Object?>({
+    TResult Function(BasicEntrySource value)? basic,
+    TResult Function(ReceiptEntrySource value)? receipt,
+    required TResult orElse(),
   }) {
-    return basic();
+    final _that = this;
+    switch (_that) {
+      case BasicEntrySource() when basic != null:
+        return basic(_that);
+      case ReceiptEntrySource() when receipt != null:
+        return receipt(_that);
+      case _:
+        return orElse();
+    }
   }
 
-  @override
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
   @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function()? basic,
-    TResult? Function(String imagePath, String? imageUrl, String merchantName,
-            String? rawText)?
-        receipt,
+  TResult map<TResult extends Object?>({
+    required TResult Function(BasicEntrySource value) basic,
+    required TResult Function(ReceiptEntrySource value) receipt,
   }) {
-    return basic?.call();
+    final _that = this;
+    switch (_that) {
+      case BasicEntrySource():
+        return basic(_that);
+      case ReceiptEntrySource():
+        return receipt(_that);
+    }
   }
 
-  @override
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>({
+    TResult? Function(BasicEntrySource value)? basic,
+    TResult? Function(ReceiptEntrySource value)? receipt,
+  }) {
+    final _that = this;
+    switch (_that) {
+      case BasicEntrySource() when basic != null:
+        return basic(_that);
+      case ReceiptEntrySource() when receipt != null:
+        return receipt(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? basic,
@@ -507,146 +725,153 @@ class _$BasicEntrySourceImpl implements BasicEntrySource {
         receipt,
     required TResult orElse(),
   }) {
-    if (basic != null) {
-      return basic();
+    final _that = this;
+    switch (_that) {
+      case BasicEntrySource() when basic != null:
+        return basic();
+      case ReceiptEntrySource() when receipt != null:
+        return receipt(
+            _that.imagePath, _that.imageUrl, _that.merchantName, _that.rawText);
+      case _:
+        return orElse();
     }
-    return orElse();
   }
 
-  @override
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>({
-    required TResult Function(BasicEntrySource value) basic,
-    required TResult Function(ReceiptEntrySource value) receipt,
-  }) {
-    return basic(this);
-  }
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
 
-  @override
   @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(BasicEntrySource value)? basic,
-    TResult? Function(ReceiptEntrySource value)? receipt,
+  TResult when<TResult extends Object?>({
+    required TResult Function() basic,
+    required TResult Function(String imagePath, String? imageUrl,
+            String merchantName, String? rawText)
+        receipt,
   }) {
-    return basic?.call(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>({
-    TResult Function(BasicEntrySource value)? basic,
-    TResult Function(ReceiptEntrySource value)? receipt,
-    required TResult orElse(),
-  }) {
-    if (basic != null) {
-      return basic(this);
+    final _that = this;
+    switch (_that) {
+      case BasicEntrySource():
+        return basic();
+      case ReceiptEntrySource():
+        return receipt(
+            _that.imagePath, _that.imageUrl, _that.merchantName, _that.rawText);
     }
-    return orElse();
   }
 
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$BasicEntrySourceImplToJson(
-      this,
-    );
-  }
-}
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
 
-abstract class BasicEntrySource implements EntrySource {
-  const factory BasicEntrySource() = _$BasicEntrySourceImpl;
-
-  factory BasicEntrySource.fromJson(Map<String, dynamic> json) =
-      _$BasicEntrySourceImpl.fromJson;
-}
-
-/// @nodoc
-abstract class _$$ReceiptEntrySourceImplCopyWith<$Res> {
-  factory _$$ReceiptEntrySourceImplCopyWith(_$ReceiptEntrySourceImpl value,
-          $Res Function(_$ReceiptEntrySourceImpl) then) =
-      __$$ReceiptEntrySourceImplCopyWithImpl<$Res>;
-  @useResult
-  $Res call(
-      {String imagePath,
-      String? imageUrl,
-      String merchantName,
-      String? rawText});
-}
-
-/// @nodoc
-class __$$ReceiptEntrySourceImplCopyWithImpl<$Res>
-    extends _$EntrySourceCopyWithImpl<$Res, _$ReceiptEntrySourceImpl>
-    implements _$$ReceiptEntrySourceImplCopyWith<$Res> {
-  __$$ReceiptEntrySourceImplCopyWithImpl(_$ReceiptEntrySourceImpl _value,
-      $Res Function(_$ReceiptEntrySourceImpl) _then)
-      : super(_value, _then);
-
-  /// Create a copy of EntrySource
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? imagePath = null,
-    Object? imageUrl = freezed,
-    Object? merchantName = null,
-    Object? rawText = freezed,
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>({
+    TResult? Function()? basic,
+    TResult? Function(String imagePath, String? imageUrl, String merchantName,
+            String? rawText)?
+        receipt,
   }) {
-    return _then(_$ReceiptEntrySourceImpl(
-      imagePath: null == imagePath
-          ? _value.imagePath
-          : imagePath // ignore: cast_nullable_to_non_nullable
-              as String,
-      imageUrl: freezed == imageUrl
-          ? _value.imageUrl
-          : imageUrl // ignore: cast_nullable_to_non_nullable
-              as String?,
-      merchantName: null == merchantName
-          ? _value.merchantName
-          : merchantName // ignore: cast_nullable_to_non_nullable
-              as String,
-      rawText: freezed == rawText
-          ? _value.rawText
-          : rawText // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ));
+    final _that = this;
+    switch (_that) {
+      case BasicEntrySource() when basic != null:
+        return basic();
+      case ReceiptEntrySource() when receipt != null:
+        return receipt(
+            _that.imagePath, _that.imageUrl, _that.merchantName, _that.rawText);
+      case _:
+        return null;
+    }
   }
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$ReceiptEntrySourceImpl implements ReceiptEntrySource {
-  const _$ReceiptEntrySourceImpl(
-      {required this.imagePath,
-      this.imageUrl,
-      required this.merchantName,
-      this.rawText,
-      final String? $type})
-      : $type = $type ?? 'receipt';
-
-  factory _$ReceiptEntrySourceImpl.fromJson(Map<String, dynamic> json) =>
-      _$$ReceiptEntrySourceImplFromJson(json);
-
-  @override
-  final String imagePath;
-  @override
-  final String? imageUrl;
-  @override
-  final String merchantName;
-  @override
-  final String? rawText;
+class BasicEntrySource implements EntrySource {
+  const BasicEntrySource({String? $type}) : $type = $type ?? 'basic';
+  factory BasicEntrySource.fromJson(Map<String, dynamic> json) =>
+      _$BasicEntrySourceFromJson(json);
 
   @JsonKey(name: 'runtimeType')
   final String $type;
 
   @override
+  Map<String, dynamic> toJson() {
+    return _$BasicEntrySourceToJson(
+      this,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType && other is BasicEntrySource);
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode => runtimeType.hashCode;
+
+  @override
   String toString() {
-    return 'EntrySource.receipt(imagePath: $imagePath, imageUrl: $imageUrl, merchantName: $merchantName, rawText: $rawText)';
+    return 'EntrySource.basic()';
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class ReceiptEntrySource implements EntrySource {
+  const ReceiptEntrySource(
+      {required this.imagePath,
+      this.imageUrl,
+      required this.merchantName,
+      this.rawText,
+      String? $type})
+      : $type = $type ?? 'receipt';
+  factory ReceiptEntrySource.fromJson(Map<String, dynamic> json) =>
+      _$ReceiptEntrySourceFromJson(json);
+
+  final String imagePath;
+  final String? imageUrl;
+  final String merchantName;
+  final String? rawText;
+
+  @JsonKey(name: 'runtimeType')
+  final String $type;
+
+  /// Create a copy of EntrySource
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  $ReceiptEntrySourceCopyWith<ReceiptEntrySource> get copyWith =>
+      _$ReceiptEntrySourceCopyWithImpl<ReceiptEntrySource>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$ReceiptEntrySourceToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$ReceiptEntrySourceImpl &&
+            other is ReceiptEntrySource &&
             (identical(other.imagePath, imagePath) ||
                 other.imagePath == imagePath) &&
             (identical(other.imageUrl, imageUrl) ||
@@ -658,112 +883,66 @@ class _$ReceiptEntrySourceImpl implements ReceiptEntrySource {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, imagePath, imageUrl, merchantName, rawText);
+  int get hashCode {
+    return Object.hash(runtimeType, imagePath, imageUrl, merchantName, rawText);
+  }
+
+  @override
+  String toString() {
+    return 'EntrySource.receipt(imagePath: $imagePath, imageUrl: $imageUrl, merchantName: $merchantName, rawText: $rawText)';
+  }
+}
+
+/// @nodoc
+abstract mixin class $ReceiptEntrySourceCopyWith<$Res>
+    implements $EntrySourceCopyWith<$Res> {
+  factory $ReceiptEntrySourceCopyWith(
+          ReceiptEntrySource value, $Res Function(ReceiptEntrySource) _then) =
+      _$ReceiptEntrySourceCopyWithImpl;
+  @useResult
+  $Res call(
+      {String imagePath,
+      String? imageUrl,
+      String merchantName,
+      String? rawText});
+}
+
+/// @nodoc
+class _$ReceiptEntrySourceCopyWithImpl<$Res>
+    implements $ReceiptEntrySourceCopyWith<$Res> {
+  _$ReceiptEntrySourceCopyWithImpl(this._self, this._then);
+
+  final ReceiptEntrySource _self;
+  final $Res Function(ReceiptEntrySource) _then;
 
   /// Create a copy of EntrySource
   /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
   @pragma('vm:prefer-inline')
-  _$$ReceiptEntrySourceImplCopyWith<_$ReceiptEntrySourceImpl> get copyWith =>
-      __$$ReceiptEntrySourceImplCopyWithImpl<_$ReceiptEntrySourceImpl>(
-          this, _$identity);
-
-  @override
-  @optionalTypeArgs
-  TResult when<TResult extends Object?>({
-    required TResult Function() basic,
-    required TResult Function(String imagePath, String? imageUrl,
-            String merchantName, String? rawText)
-        receipt,
+  $Res call({
+    Object? imagePath = null,
+    Object? imageUrl = freezed,
+    Object? merchantName = null,
+    Object? rawText = freezed,
   }) {
-    return receipt(imagePath, imageUrl, merchantName, rawText);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function()? basic,
-    TResult? Function(String imagePath, String? imageUrl, String merchantName,
-            String? rawText)?
-        receipt,
-  }) {
-    return receipt?.call(imagePath, imageUrl, merchantName, rawText);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeWhen<TResult extends Object?>({
-    TResult Function()? basic,
-    TResult Function(String imagePath, String? imageUrl, String merchantName,
-            String? rawText)?
-        receipt,
-    required TResult orElse(),
-  }) {
-    if (receipt != null) {
-      return receipt(imagePath, imageUrl, merchantName, rawText);
-    }
-    return orElse();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>({
-    required TResult Function(BasicEntrySource value) basic,
-    required TResult Function(ReceiptEntrySource value) receipt,
-  }) {
-    return receipt(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(BasicEntrySource value)? basic,
-    TResult? Function(ReceiptEntrySource value)? receipt,
-  }) {
-    return receipt?.call(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>({
-    TResult Function(BasicEntrySource value)? basic,
-    TResult Function(ReceiptEntrySource value)? receipt,
-    required TResult orElse(),
-  }) {
-    if (receipt != null) {
-      return receipt(this);
-    }
-    return orElse();
-  }
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$ReceiptEntrySourceImplToJson(
-      this,
-    );
+    return _then(ReceiptEntrySource(
+      imagePath: null == imagePath
+          ? _self.imagePath
+          : imagePath // ignore: cast_nullable_to_non_nullable
+              as String,
+      imageUrl: freezed == imageUrl
+          ? _self.imageUrl
+          : imageUrl // ignore: cast_nullable_to_non_nullable
+              as String?,
+      merchantName: null == merchantName
+          ? _self.merchantName
+          : merchantName // ignore: cast_nullable_to_non_nullable
+              as String,
+      rawText: freezed == rawText
+          ? _self.rawText
+          : rawText // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ));
   }
 }
 
-abstract class ReceiptEntrySource implements EntrySource {
-  const factory ReceiptEntrySource(
-      {required final String imagePath,
-      final String? imageUrl,
-      required final String merchantName,
-      final String? rawText}) = _$ReceiptEntrySourceImpl;
-
-  factory ReceiptEntrySource.fromJson(Map<String, dynamic> json) =
-      _$ReceiptEntrySourceImpl.fromJson;
-
-  String get imagePath;
-  String? get imageUrl;
-  String get merchantName;
-  String? get rawText;
-
-  /// Create a copy of EntrySource
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$ReceiptEntrySourceImplCopyWith<_$ReceiptEntrySourceImpl> get copyWith =>
-      throw _privateConstructorUsedError;
-}
+// dart format on

@@ -6,75 +6,172 @@ part of 'providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+
+@ProviderFor(currencyFormatter)
+final currencyFormatterProvider = CurrencyFormatterProvider._();
+
+final class CurrencyFormatterProvider extends $FunctionalProvider<
+    CurrencyFormatter?,
+    CurrencyFormatter?,
+    CurrencyFormatter?> with $Provider<CurrencyFormatter?> {
+  CurrencyFormatterProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'currencyFormatterProvider',
+          isAutoDispose: true,
+          dependencies: <ProviderOrFamily>[],
+          $allTransitiveDependencies: <ProviderOrFamily>[],
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$currencyFormatterHash();
+
+  @$internal
+  @override
+  $ProviderElement<CurrencyFormatter?> $createElement(
+          $ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  CurrencyFormatter? create(Ref ref) {
+    return currencyFormatter(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(CurrencyFormatter? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<CurrencyFormatter?>(value),
+    );
+  }
+}
+
 String _$currencyFormatterHash() => r'46414e6c17a9b80f9fc4e3f3eba58a959ca436ac';
 
-/// See also [currencyFormatter].
-@ProviderFor(currencyFormatter)
-final currencyFormatterProvider =
-    AutoDisposeProvider<CurrencyFormatter?>.internal(
-  currencyFormatter,
-  name: r'currencyFormatterProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$currencyFormatterHash,
-  dependencies: const <ProviderOrFamily>[],
-  allTransitiveDependencies: const <ProviderOrFamily>{},
-);
+@ProviderFor(addEntryScreenModel)
+final addEntryScreenModelProvider = AddEntryScreenModelProvider._();
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef CurrencyFormatterRef = AutoDisposeProviderRef<CurrencyFormatter?>;
+final class AddEntryScreenModelProvider extends $FunctionalProvider<
+    AddEntryScreenModel,
+    AddEntryScreenModel,
+    AddEntryScreenModel> with $Provider<AddEntryScreenModel> {
+  AddEntryScreenModelProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'addEntryScreenModelProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$addEntryScreenModelHash();
+
+  @$internal
+  @override
+  $ProviderElement<AddEntryScreenModel> $createElement(
+          $ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  AddEntryScreenModel create(Ref ref) {
+    return addEntryScreenModel(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AddEntryScreenModel value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AddEntryScreenModel>(value),
+    );
+  }
+}
+
 String _$addEntryScreenModelHash() =>
     r'e143cd6459b16e772dfe7a6e18620af2af5ab9d9';
 
-/// See also [addEntryScreenModel].
-@ProviderFor(addEntryScreenModel)
-final addEntryScreenModelProvider =
-    AutoDisposeProvider<AddEntryScreenModel>.internal(
-  addEntryScreenModel,
-  name: r'addEntryScreenModelProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$addEntryScreenModelHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+@ProviderFor(SelectedCategoryNotifier)
+final selectedCategoryProvider = SelectedCategoryNotifierProvider._();
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef AddEntryScreenModelRef = AutoDisposeProviderRef<AddEntryScreenModel>;
-String _$userStreamHash() => r'51ccce2319acc79ad0fbf0f8824dfef709fa94b7';
+final class SelectedCategoryNotifierProvider
+    extends $NotifierProvider<SelectedCategoryNotifier, Category?> {
+  SelectedCategoryNotifierProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'selectedCategoryProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
 
-/// See also [userStream].
-@ProviderFor(userStream)
-final userStreamProvider = AutoDisposeStreamProvider<User?>.internal(
-  userStream,
-  name: r'userStreamProvider',
-  debugGetCreateSourceHash:
-      const bool.fromEnvironment('dart.vm.product') ? null : _$userStreamHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+  @override
+  String debugGetCreateSourceHash() => _$selectedCategoryNotifierHash();
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef UserStreamRef = AutoDisposeStreamProviderRef<User?>;
+  @$internal
+  @override
+  SelectedCategoryNotifier create() => SelectedCategoryNotifier();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Category? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Category?>(value),
+    );
+  }
+}
+
 String _$selectedCategoryNotifierHash() =>
     r'54eb168307fe5e94caf7c0e950e51e6341e090ae';
 
-/// See also [SelectedCategoryNotifier].
-@ProviderFor(SelectedCategoryNotifier)
-final selectedCategoryNotifierProvider =
-    AutoDisposeNotifierProvider<SelectedCategoryNotifier, Category?>.internal(
-  SelectedCategoryNotifier.new,
-  name: r'selectedCategoryNotifierProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$selectedCategoryNotifierHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+abstract class _$SelectedCategoryNotifier extends $Notifier<Category?> {
+  Category? build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<Category?, Category?>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<Category?, Category?>, Category?, Object?, Object?>;
+    return element.handleCreate(ref, build);
+  }
+}
 
-typedef _$SelectedCategoryNotifier = AutoDisposeNotifier<Category?>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+@ProviderFor(userStream)
+final userStreamProvider = UserStreamProvider._();
+
+final class UserStreamProvider
+    extends $FunctionalProvider<AsyncValue<User?>, User?, Stream<User?>>
+    with $FutureModifier<User?>, $StreamProvider<User?> {
+  UserStreamProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'userStreamProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$userStreamHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<User?> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<User?> create(Ref ref) {
+    return userStream(ref);
+  }
+}
+
+String _$userStreamHash() => r'51ccce2319acc79ad0fbf0f8824dfef709fa94b7';

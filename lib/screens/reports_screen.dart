@@ -6,7 +6,6 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart' hide WidgetState;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:super_simple_accountant/admob_config.dart';
 import 'package:super_simple_accountant/analytics_events.dart';
 import 'package:super_simple_accountant/currency_formatter.dart';
 import 'package:super_simple_accountant/enums.dart';
@@ -14,7 +13,6 @@ import 'package:super_simple_accountant/extensions.dart';
 import 'package:super_simple_accountant/models/entry.dart';
 import 'package:super_simple_accountant/state/entries_state_notifier.dart';
 import 'package:super_simple_accountant/state/providers.dart';
-import 'package:super_simple_accountant/widgets/banner_ad_widget.dart';
 import 'package:super_simple_accountant/widgets/responsive_app_bar.dart';
 import 'package:lottie/lottie.dart';
 
@@ -25,7 +23,7 @@ class ReportsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final entriesStateModel = ref.watch(entriesStateNotifierProvider);
+    final entriesStateModel = ref.watch(entriesStateProvider);
 
     if (entriesStateModel.widgetState == WidgetState.loading) {
       return const CircularProgressIndicator();
@@ -64,9 +62,6 @@ class ReportsScreen extends ConsumerWidget {
       ),
       body: Column(
         children: [
-          BannerAdWidget(
-            adUnitId: getAdUnitId(AdUnit.reportsScreenBanner),
-          ),
           Expanded(child: EntriesBarChart(entries: entries)),
         ],
       ),
@@ -299,7 +294,7 @@ class _ChartContainer extends StatelessWidget {
             final rotateLabels = labels.length > 5;
 
             return SideTitleWidget(
-              axisSide: meta.axisSide,
+              meta: meta,
               space: 32,
               child: Transform.rotate(
                 angle: rotateLabels ? -30 * math.pi / 180 : 0,

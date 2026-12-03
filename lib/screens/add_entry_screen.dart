@@ -2,17 +2,14 @@ import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_review/in_app_review.dart';
-import 'package:super_simple_accountant/admob_config.dart';
 import 'package:super_simple_accountant/analytics_events.dart';
 import 'package:super_simple_accountant/assets.dart';
 import 'package:super_simple_accountant/constants.dart';
-import 'package:super_simple_accountant/enums.dart';
 import 'package:super_simple_accountant/extensions.dart';
 import 'package:super_simple_accountant/models/category.dart';
 import 'package:super_simple_accountant/models/entry.dart';
 import 'package:super_simple_accountant/state/entries_state_notifier.dart';
 import 'package:super_simple_accountant/state/providers.dart';
-import 'package:super_simple_accountant/widgets/banner_ad_widget.dart';
 import 'package:super_simple_accountant/widgets/category_dropdown.dart';
 import 'package:super_simple_accountant/widgets/entry_action_button.dart';
 import 'package:super_simple_accountant/widgets/responsive_app_bar.dart';
@@ -46,9 +43,6 @@ class AddEntryScreen extends ConsumerWidget {
               child: ListView(
                 key: const ValueKey('add_entry_screen_list_view'),
                 children: [
-                  BannerAdWidget(
-                    adUnitId: getAdUnitId(AdUnit.addEntryScreenBanner),
-                  ),
                   const SizedBox(height: 70),
                   Column(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -82,7 +76,7 @@ class AddEntryScreen extends ConsumerWidget {
                         key: const ValueKey('category_dropdown'),
                         onCategorySelected: (selectedCategory) {
                           final notifier = ref
-                              .read(selectedCategoryNotifierProvider.notifier);
+                              .read(selectedCategoryProvider.notifier);
 
                           notifier.setSelectedCategory(selectedCategory);
                         },
@@ -108,7 +102,7 @@ class _IncreaseAndDecreaseButtons extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final selectedCategory = ref.watch(selectedCategoryNotifierProvider);
+    final selectedCategory = ref.watch(selectedCategoryProvider);
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -157,7 +151,7 @@ class _IncreaseAndDecreaseButtons extends ConsumerWidget {
 
     if (amountController.text.isEmpty) return;
 
-    final entriesStateModel = ref.read(entriesStateNotifierProvider);
+    final entriesStateModel = ref.read(entriesStateProvider);
 
     // The next entry will exceed the threshold.
     // Ask for review after adding the new entry.
@@ -180,7 +174,7 @@ class _IncreaseAndDecreaseButtons extends ConsumerWidget {
       createdAt: DateTime.now(),
     );
 
-    ref.read(entriesStateNotifierProvider.notifier).addEntry(entry);
+    ref.read(entriesStateProvider.notifier).addEntry(entry);
 
     Navigator.of(context).pop();
 
@@ -203,7 +197,7 @@ class _IncreaseAndDecreaseButtons extends ConsumerWidget {
 
     if (amountController.text.isEmpty) return;
 
-    final entriesStateModel = ref.read(entriesStateNotifierProvider);
+    final entriesStateModel = ref.read(entriesStateProvider);
 
     // The next entry will exceed the threshold.
     // Ask for review after adding the new entry.
@@ -226,7 +220,7 @@ class _IncreaseAndDecreaseButtons extends ConsumerWidget {
       createdAt: DateTime.now(),
     );
 
-    ref.read(entriesStateNotifierProvider.notifier).addEntry(entry);
+    ref.read(entriesStateProvider.notifier).addEntry(entry);
     Navigator.of(context).pop();
 
     if (askForInAppReview) _requestInAppReviewAfterDelay();

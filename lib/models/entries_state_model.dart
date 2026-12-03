@@ -6,7 +6,7 @@ part 'entries_state_model.freezed.dart';
 part 'entries_state_model.g.dart';
 
 @freezed
-class EntriesStateModel with _$EntriesStateModel {
+abstract class EntriesStateModel with _$EntriesStateModel {
   factory EntriesStateModel({
     required List<Entry> entries,
     required WidgetState widgetState,

@@ -6,9 +6,8 @@ part of 'entries_state_model.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$EntriesStateModelImpl _$$EntriesStateModelImplFromJson(
-        Map<String, dynamic> json) =>
-    _$EntriesStateModelImpl(
+_EntriesStateModel _$EntriesStateModelFromJson(Map<String, dynamic> json) =>
+    _EntriesStateModel(
       entries: (json['entries'] as List<dynamic>)
           .map((e) => Entry.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -16,8 +15,7 @@ _$EntriesStateModelImpl _$$EntriesStateModelImplFromJson(
       isSyncing: json['isSyncing'] as bool,
     );
 
-Map<String, dynamic> _$$EntriesStateModelImplToJson(
-        _$EntriesStateModelImpl instance) =>
+Map<String, dynamic> _$EntriesStateModelToJson(_EntriesStateModel instance) =>
     <String, dynamic>{
       'entries': instance.entries.map((e) => e.toJson()).toList(),
       'widgetState': _$WidgetStateEnumMap[instance.widgetState]!,

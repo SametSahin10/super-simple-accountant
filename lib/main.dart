@@ -6,13 +6,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:intl/intl.dart';
 import 'package:super_simple_accountant/colors.dart';
 import 'package:super_simple_accountant/currency_formatter.dart';
 import 'package:super_simple_accountant/di/di.dart';
 import 'package:super_simple_accountant/firebase_options.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:super_simple_accountant/l10n/generated/app_localizations.dart';
 import 'package:super_simple_accountant/repositories/auth/auth_repository.dart';
 import 'package:super_simple_accountant/revenue_cat_config.dart';
 import 'package:super_simple_accountant/screens/main_screen.dart';
@@ -44,8 +43,6 @@ Future<void> main() async {
 
   final userId = await AuthRepository().signIn();
   await configureRevenueCat(userId: userId);
-
-  if (!kIsWeb) MobileAds.instance.initialize();
 
   runApp(
     const ProviderScope(

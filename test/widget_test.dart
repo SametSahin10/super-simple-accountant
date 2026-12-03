@@ -1,30 +1,52 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:super_simple_accountant/main.dart';
+import 'package:intl/intl.dart';
+import 'package:super_simple_accountant/currency_formatter.dart';
+import 'package:super_simple_accountant/l10n/generated/app_localizations.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  group('CurrencyFormatter', () {
+    test('formats USD amount cleanly', () {
+      const locale = Locale('en', 'US');
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+      final formatter = CurrencyFormatter(
+        locale: locale,
+        currencyFormatter: NumberFormat.simpleCurrency(
+          locale: locale.toString(),
+        ),
+      );
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+      expect(formatter.format(42.5), '\$42.50');
+    });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    test('replaces TL with Turkish lira symbol when enabled', () {
+      const locale = Locale('tr', 'TR');
+
+      final formatter = CurrencyFormatter(
+        locale: locale,
+        currencyFormatter: NumberFormat.simpleCurrency(
+          locale: locale.toString(),
+          name: 'TL',
+        ),
+      );
+
+      expect(formatter.format(100), contains('₺'));
+    });
+  });
+
+  testWidgets('AppLocalizations loads English title', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) {
+            return Text(AppLocalizations.of(context)!.appTitle);
+          },
+        ),
+      ),
+    );
+
+    expect(find.text('Super Simple Accountant'), findsOneWidget);
   });
 }

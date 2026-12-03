@@ -5,7 +5,7 @@ part 'entry.freezed.dart';
 part 'entry.g.dart';
 
 @freezed
-class Entry with _$Entry {
+abstract class Entry with _$Entry {
   const factory Entry({
     String? id,
     required double amount,
@@ -21,7 +21,7 @@ class Entry with _$Entry {
 }
 
 @freezed
-class EntrySource with _$EntrySource {
+sealed class EntrySource with _$EntrySource {
   const factory EntrySource.basic() = BasicEntrySource;
 
   const factory EntrySource.receipt({

@@ -1,0 +1,33 @@
+Analyze this receipt and provide the following information in valid JSON format by taking into account the predefined categories:
+
+Predefined categories:
+
+[
+  {"id": 1, "name": "Food & Drinks"},
+  {"id": 2, "name": "Shopping"}, 
+  {"id": 3, "name": "Transport"},
+  {"id": 4, "name": "Home"},
+  {"id": 5, "name": "Entertainment"},
+  {"id": 6, "name": "Health"},
+  {"id": 7, "name": "Other"}
+]
+
+Output format:
+
+{
+  "merchant": "Store name",
+  "location": "Place of purchase", 
+  "date": "Date of purchase in milliseconds since epoch",
+  "category": "One of the predefined categories. Include as a JSON object with id and name.",
+  "categoryTextRaw": "The raw category text from the receipt. Be general. For example, if the receipt is for a grocery store, the categoryTextRaw should be 'groceries'.",
+  "currencyCode": "Currency code (e.g., USD, EUR, GBP)",
+  "items": [
+    {
+      "name": "Item name",
+      "price": "Price as number"
+    }
+  ],
+  "total": "Total amount as number"
+}
+
+Ensure all prices are numbers without currency symbols. If the purchase category doesn't clearly match one of the predefined categories (Food & Drinks, Shopping, Transport, Home, Entertainment, Health), use 'Other' for category and provide the specific category in categoryTextRaw. You should always provide a value for categoryTextRaw. Currency should be a standard 3-letter code.
