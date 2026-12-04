@@ -427,7 +427,12 @@ class _EditableVoiceEntryCard extends StatelessWidget {
               ),
               ActionChip(
                 avatar: const Icon(Icons.calendar_today_rounded, size: 15),
-                label: Text(DateFormat('MMM d').format(draft.date)),
+                label: Text(
+                  DateFormat(
+                    'MMM d',
+                    Localizations.localeOf(context).toString(),
+                  ).format(draft.date),
+                ),
                 onPressed: onPickDate,
               ),
             ],

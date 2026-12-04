@@ -110,13 +110,14 @@ class _IncomeExpenseTrendCardState extends State<IncomeExpenseTrendCard> {
 
   List<_TrendBucket> _buildBuckets(BuildContext context) {
     final now = DateTime.now();
+    final localeTag = Localizations.localeOf(context).toString();
 
     if (_grouping == ChartGrouping.daily) {
       final start = DateTime(now.year, now.month, now.day)
           .subtract(const Duration(days: 6));
       final buckets = List.generate(7, (index) {
         final day = start.add(Duration(days: index));
-        return _TrendBucket(DateFormat('EEE').format(day));
+        return _TrendBucket(DateFormat('EEE', localeTag).format(day));
       });
 
       for (final entry in widget.entries) {
@@ -167,7 +168,7 @@ class _IncomeExpenseTrendCardState extends State<IncomeExpenseTrendCard> {
     final buckets = List.generate(6, (index) {
       final offset = 5 - index;
       final monthDate = DateTime(now.year, now.month - offset);
-      return _TrendBucket(DateFormat('MMM').format(monthDate));
+      return _TrendBucket(DateFormat('MMM', localeTag).format(monthDate));
     });
 
     final startMonth = DateTime(now.year, now.month - 5);

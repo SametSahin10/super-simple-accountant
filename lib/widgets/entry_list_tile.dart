@@ -40,7 +40,8 @@ class EntryListTile extends ConsumerWidget {
         ? getTranslatedCategoryName(context, categoryId)
         : context.l10n.categoryOther;
 
-    final timeLabel = DateFormat('h:mm a').format(entry.createdAt);
+    final localeTag = Localizations.localeOf(context).toString();
+    final timeLabel = DateFormat.jm(localeTag).format(entry.createdAt);
 
     return Dismissible(
       key: ValueKey(entry.id ?? entry.createdAt.toIso8601String()),

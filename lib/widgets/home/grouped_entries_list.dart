@@ -60,7 +60,9 @@ class GroupedEntriesList extends StatelessWidget {
 
     if (date == yesterday) return context.l10n.yesterdayLabel;
 
-    return DateFormat('EEE, MMM d').format(date);
+    final localeTag = Localizations.localeOf(context).toString();
+
+    return DateFormat('EEE, MMM d', localeTag).format(date);
   }
 }
 

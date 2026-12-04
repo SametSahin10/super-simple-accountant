@@ -93,6 +93,15 @@ class AppTheme {
         backgroundColor: AppColors.surfaceLight,
         surfaceTintColor: Colors.transparent,
         indicatorColor: AppColors.primarySoftLight,
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final isSelected = states.contains(WidgetState.selected);
+
+          return IconThemeData(
+            color: isSelected
+                ? AppColors.primaryLight
+                : AppColors.textSecondaryLight,
+          );
+        }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final isSelected = states.contains(WidgetState.selected);
 
@@ -202,6 +211,15 @@ class AppTheme {
         backgroundColor: AppColors.surfaceDark,
         surfaceTintColor: Colors.transparent,
         indicatorColor: AppColors.primarySoftDark,
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final isSelected = states.contains(WidgetState.selected);
+
+          return IconThemeData(
+            color: isSelected
+                ? AppColors.primaryDark
+                : AppColors.textSecondaryDark,
+          );
+        }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final isSelected = states.contains(WidgetState.selected);
 

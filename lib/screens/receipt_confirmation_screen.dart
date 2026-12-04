@@ -351,7 +351,10 @@ class _ReceiptDateRow extends StatelessWidget {
             ),
             const Spacer(),
             Text(
-              DateFormat('EEE, MMM d, yyyy').format(selectedDate),
+              DateFormat(
+                'EEE, MMM d, yyyy',
+                Localizations.localeOf(context).toString(),
+              ).format(selectedDate),
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ],

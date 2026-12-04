@@ -27,7 +27,8 @@ class MonthlySummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final theme = Theme.of(context);
-    final monthLabel = DateFormat('MMMM yyyy').format(selectedMonth);
+    final localeTag = Localizations.localeOf(context).toString();
+    final monthLabel = DateFormat('MMMM yyyy', localeTag).format(selectedMonth);
 
     return Container(
       padding: const EdgeInsets.all(20),
