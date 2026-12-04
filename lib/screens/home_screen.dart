@@ -1,28 +1,27 @@
 import 'dart:io';
 
 import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart' hide WidgetState;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
 import 'package:super_simple_accountant/analytics_events.dart';
-import 'package:super_simple_accountant/assets.dart';
-import 'package:super_simple_accountant/colors.dart';
 import 'package:super_simple_accountant/enums.dart';
 import 'package:super_simple_accountant/extensions.dart';
-import 'package:super_simple_accountant/navigation.dart';
+import 'package:super_simple_accountant/screens/add_entry_screen.dart';
+import 'package:super_simple_accountant/screens/all_entries_screen.dart';
 import 'package:super_simple_accountant/screens/receipt_confirmation_screen.dart';
 import 'package:super_simple_accountant/services/image_compressor_service.dart';
 import 'package:super_simple_accountant/services/receipt_scanner_service.dart';
 import 'package:super_simple_accountant/state/entitlement_notifier.dart';
 import 'package:super_simple_accountant/state/entries_state_notifier.dart';
 import 'package:super_simple_accountant/state/providers.dart';
-import 'package:super_simple_accountant/widgets/add_entry_fab.dart';
 import 'package:super_simple_accountant/widgets/bottom_sheets/choose_image_source_bottom_sheet.dart';
-import 'package:super_simple_accountant/widgets/brief_entries_widget.dart';
-import 'package:super_simple_accountant/widgets/responsive_app_bar.dart';
+import 'package:super_simple_accountant/widgets/home/grouped_entries_list.dart';
+import 'package:super_simple_accountant/widgets/home/monthly_summary_card.dart';
+import 'package:super_simple_accountant/widgets/home/quick_capture_dock.dart';
 import 'package:super_simple_accountant/widgets/syncing_entries_widget.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -33,45 +32,124 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
+  late DateTime _selectedMonth;
+
+  @override
+  void initState() {
+    super.initState();
+    final now = DateTime.now();
+    _selectedMonth = DateTime(now.year, now.month);
+  }
+
   @override
   Widget build(BuildContext context) {
     final entitlement = ref.watch(entitlementProvider);
+    final entriesState = ref.watch(entriesStateProvider);
+    final colors = context.appColors;
 
     return Scaffold(
-      appBar: ResponsiveAppBar(
-        context: context,
-        title: entitlement == Entitlement.plus
-            ? '${context.l10n.appTitle} Plus'
-            : context.l10n.appTitle,
-        showAppIcon: context.largerThanMobile ? true : false,
+      appBar: AppBar(
+        title: Row(
+          children: [
+            Flexible(
+              child: Text(
+                context.l10n.appTitle,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            if (entitlement == Entitlement.plus) ...[
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: colors.primarySoft,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  'PLUS',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+        actions: [
+          if (entriesState.entries.isNotEmpty)
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const AllEntriesScreen(),
+                  ),
+                );
+              },
+              child: Text(context.l10n.allEntries),
+            ),
+        ],
       ),
-      body: const _HomeScreenBody(),
-      floatingActionButton: SpeedDial(
-        icon: Icons.add,
-        activeIcon: Icons.close,
-        backgroundColor: primaryColor,
-        foregroundColor: Colors.white,
+      body: Column(
         children: [
-          SpeedDialChild(
-            key: const ValueKey('add_basic_entry_speed_dial_child'),
-            child: const Icon(Icons.edit),
-            label: 'Add Basic Entry',
-            onTap: () {
-              FirebaseAnalytics.instance.logEvent(
-                name: AnalyticsEvents.addEntryButtonPressed,
-              );
-
-              pushAddEntryScreen(context);
-            },
+          Expanded(
+            child: _HomeDashboardBody(
+              selectedMonth: _selectedMonth,
+              onPreviousMonth: _goToPreviousMonth,
+              onNextMonth: _goToNextMonth,
+              canGoNext: _canGoToNextMonth(),
+              onAddEntry: _openManualEntry,
+            ),
           ),
-          SpeedDialChild(
-            key: const ValueKey('scan_receipt_speed_dial_child'),
-            child: const Icon(Icons.receipt),
-            label: 'Scan Receipt',
-            onTap: () => _handleReceiptScan(context),
+          QuickCaptureDock(
+            onVoiceTap: _handleVoiceCapture,
+            onScanTap: () => _handleReceiptScan(context),
+            onManualAddTap: _openManualEntry,
           ),
         ],
-        child: Image.asset(Assets.fountainPen, scale: 4.2),
+      ),
+    );
+  }
+
+  void _goToPreviousMonth() {
+    setState(() {
+      _selectedMonth = DateTime(_selectedMonth.year, _selectedMonth.month - 1);
+    });
+  }
+
+  void _goToNextMonth() {
+    if (!_canGoToNextMonth()) return;
+
+    setState(() {
+      _selectedMonth = DateTime(_selectedMonth.year, _selectedMonth.month + 1);
+    });
+  }
+
+  bool _canGoToNextMonth() {
+    final now = DateTime.now();
+    final currentMonth = DateTime(now.year, now.month);
+    return _selectedMonth.isBefore(currentMonth);
+  }
+
+  void _openManualEntry() {
+    if (Firebase.apps.isNotEmpty) {
+      FirebaseAnalytics.instance.logEvent(
+        name: AnalyticsEvents.addEntryButtonPressed,
+      );
+    }
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => const AddEntryScreen(),
+      ),
+    );
+  }
+
+  void _handleVoiceCapture() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Voice-to-Entry AI is coming right up in the next step.'),
       ),
     );
   }
@@ -83,7 +161,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final entitlement = ref.read(entitlementProvider);
 
     if (entitlement == Entitlement.standard) {
-      // Launch the in-app purchase flow
       final paywallResult = await RevenueCatUI.presentPaywall();
 
       final hasAccess = paywallResult == PaywallResult.purchased ||
@@ -92,13 +169,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       if (!hasAccess) return;
 
       await ref.read(entitlementProvider.notifier).refreshEntitlement();
-
-      await pushAuthScreen(navigator);
     }
 
-    FirebaseAnalytics.instance.logEvent(
-      name: AnalyticsEvents.scanReceiptButtonPressed,
-    );
+    if (Firebase.apps.isNotEmpty) {
+      FirebaseAnalytics.instance.logEvent(
+        name: AnalyticsEvents.scanReceiptButtonPressed,
+      );
+    }
+
+    if (!context.mounted) return;
 
     try {
       final imageSource = await showModalBottomSheet<ImageSource>(
@@ -111,14 +190,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       final scanner = ReceiptScannerService();
       final image = await scanner.captureReceipt(imageSource);
 
-      if (image == null) return;
-      if (!context.mounted) return;
+      if (image == null || !context.mounted) return;
 
-      final file = File(image.path);
-      final fileBytes = await file.readAsBytes();
-
+      final fileBytes = await File(image.path).readAsBytes();
       final compressedImage =
           await ImageCompressorService().compressFile(fileBytes);
+
+      if (!context.mounted) return;
 
       context.showProgressDialog(text: 'Analyzing receipt...');
       final receiptData = await scanner.processReceipt(compressedImage);
@@ -128,52 +206,50 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         scaffoldMessenger.showSnackBar(
           const SnackBar(content: Text('Failed to analyze receipt')),
         );
-
         return;
       }
 
       if (!context.mounted) {
-        scaffoldMessenger.showSnackBar(
-          const SnackBar(
-            content: Text("An error occurred."),
-          ),
-        );
-
         FirebaseCrashlytics.instance.recordError(
           Exception(
-            "Receipt has been analyzed but the results cannot be shown "
-            "because the context is not mounted.",
+            'Receipt analyzed but context was unmounted before confirmation.',
           ),
           StackTrace.current,
         );
-
         return;
       }
 
-      Navigator.push(
-        context,
+      navigator.push(
         MaterialPageRoute(
-          builder: (_) {
-            return ReceiptConfirmationScreen(
-              receiptAnalysisResult: receiptData,
-              imagePath: image.path,
-              imageInBytes: compressedImage,
-            );
-          },
+          builder: (_) => ReceiptConfirmationScreen(
+            receiptAnalysisResult: receiptData,
+            imagePath: image.path,
+            imageInBytes: compressedImage,
+          ),
         ),
       );
     } catch (err) {
       scaffoldMessenger.showSnackBar(
-        const SnackBar(
-          content: Text('Failed to scan receipt'),
-        ),
+        const SnackBar(content: Text('Failed to scan receipt')),
       );
     }
   }
 }
 
-class _HomeScreenBody extends ConsumerWidget {
-  const _HomeScreenBody();
+class _HomeDashboardBody extends ConsumerWidget {
+  final DateTime selectedMonth;
+  final VoidCallback onPreviousMonth;
+  final VoidCallback onNextMonth;
+  final bool canGoNext;
+  final VoidCallback onAddEntry;
+
+  const _HomeDashboardBody({
+    required this.selectedMonth,
+    required this.onPreviousMonth,
+    required this.onNextMonth,
+    required this.canGoNext,
+    required this.onAddEntry,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -183,41 +259,31 @@ class _HomeScreenBody extends ConsumerWidget {
       return const Center(child: CircularProgressIndicator());
     }
 
-    final entriesStateNotifier =
-        ref.watch(entriesStateProvider.notifier);
+    final notifier = ref.read(entriesStateProvider.notifier);
+    final monthEntries = notifier.entriesForMonth(selectedMonth);
+    final summary = notifier.monthlySummary(selectedMonth);
+    final currencyFormatter = ref.watch(currencyFormatterProvider)!;
 
-    final netAmount = entriesStateNotifier.getNetAmount();
-
-    final currencyFormatter = ref.watch(currencyFormatterProvider);
-    final formattedCurrency = currencyFormatter!.format(netAmount);
-
-    return Center(
-      child: SizedBox(
-        width: context.largerThanMobile ? context.width * 0.3 : context.width,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 640),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            const SizedBox(height: 32),
             const SyncingEntriesWidget(),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: context.largerThanMobile
-                    ? MainAxisAlignment.spaceAround
-                    : MainAxisAlignment.center,
-                children: <Widget>[
-                  Text(
-                    formattedCurrency,
-                    style: TextStyle(
-                      fontSize: context.largerThanMobile ? 64 : 48,
-                    ),
-                  ),
-                  if (entriesStateModel.entries.isNotEmpty)
-                    const Padding(
-                      padding: EdgeInsets.only(top: 12),
-                      child: BriefEntriesWidget(),
-                    ),
-                ],
-              ),
+            MonthlySummaryCard(
+              selectedMonth: selectedMonth,
+              summary: summary,
+              currencyFormatter: currencyFormatter,
+              onPreviousMonth: onPreviousMonth,
+              onNextMonth: onNextMonth,
+              canGoNext: canGoNext,
+            ),
+            const SizedBox(height: 20),
+            GroupedEntriesList(
+              entries: monthEntries,
+              onAddFirstEntry: onAddEntry,
             ),
           ],
         ),

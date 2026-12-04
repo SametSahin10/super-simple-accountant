@@ -1,4 +1,5 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:super_simple_accountant/analytics_events.dart';
@@ -23,70 +24,60 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     final userAsyncValue = ref.watch(userStreamProvider);
 
     if (userAsyncValue.isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(),
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
       );
     }
 
     if (userAsyncValue.hasError) {
-      return const Center(
-        child: Text('An error occurred.'),
+      return const Scaffold(
+        body: Center(child: Text('An error occurred.')),
       );
     }
 
-    final screens = [
-      const HomeScreen(),
-      const ReportsScreen(),
-      const AboutScreen(),
+    const screens = [
+      HomeScreen(),
+      ReportsScreen(),
+      AboutScreen(),
     ];
 
     return Scaffold(
       body: screens[_selectedIndex],
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _selectedIndex,
-        onTap: _onBottomNavBarItemTap,
-        items: [
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.home),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: _onDestinationSelected,
+        destinations: [
+          NavigationDestination(
+            icon: const Icon(Icons.home_outlined),
+            selectedIcon: const Icon(Icons.home_rounded),
             label: context.l10n.home_bottom_navigation_label,
           ),
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.bar_chart),
+          NavigationDestination(
+            icon: const Icon(Icons.bar_chart_outlined),
+            selectedIcon: const Icon(Icons.bar_chart_rounded),
             label: context.l10n.reports_bottom_navigation_label,
           ),
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.info),
-            label: context.l10n.about_bottom_navigation_label,
+          const NavigationDestination(
+            icon: Icon(Icons.settings_outlined),
+            selectedIcon: Icon(Icons.settings_rounded),
+            label: 'Settings',
           ),
         ],
       ),
     );
   }
 
-  void _onBottomNavBarItemTap(index) {
+  void _onDestinationSelected(int index) {
     _logBottomNavBarItemTap(index);
-
-    setState(() {
-      _selectedIndex = index;
-    });
+    setState(() => _selectedIndex = index);
   }
 
-  void _logBottomNavBarItemTap(index) {
-    String bottomTabName;
+  void _logBottomNavBarItemTap(int index) {
+    if (Firebase.apps.isEmpty) return;
 
-    switch (index) {
-      case 0:
-        bottomTabName = "home";
-        break;
-      case 1:
-        bottomTabName = "reports";
-        break;
-      case 2:
-        bottomTabName = "about";
-        break;
-      default:
-        bottomTabName = "unknown";
-    }
+    final tabNames = ['home', 'reports', 'settings'];
+    final bottomTabName =
+        (index >= 0 && index < tabNames.length) ? tabNames[index] : 'unknown';
 
     FirebaseAnalytics.instance.logEvent(
       name: AnalyticsEvents.bottomNavigationBarItemTapped,

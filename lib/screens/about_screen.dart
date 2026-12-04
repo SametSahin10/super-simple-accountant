@@ -1,124 +1,425 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
 import 'package:super_simple_accountant/analytics_events.dart';
 import 'package:super_simple_accountant/assets.dart';
+import 'package:super_simple_accountant/enums.dart';
 import 'package:super_simple_accountant/extensions.dart';
+import 'package:super_simple_accountant/models/app_preferences.dart';
+import 'package:super_simple_accountant/navigation.dart';
 import 'package:super_simple_accountant/screens/attributions_screen.dart';
+import 'package:super_simple_accountant/state/app_preferences_notifier.dart';
+import 'package:super_simple_accountant/state/entitlement_notifier.dart';
+import 'package:super_simple_accountant/state/providers.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 
-class AboutScreen extends StatelessWidget {
+class AboutScreen extends ConsumerWidget {
   const AboutScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final preferences = ref.watch(appPreferencesProvider);
+    final entitlement = ref.watch(entitlementProvider);
+    final userAsync = ref.watch(userStreamProvider);
+    final user = userAsync.value;
+    final colors = context.appColors;
+
     return Scaffold(
-      appBar: AppBar(
-        title: Text(context.l10n.about_screen_title),
-      ),
+      appBar: AppBar(title: const Text('Settings')),
       body: FutureBuilder<PackageInfo>(
         future: PackageInfo.fromPlatform(),
         builder: (context, snapshot) {
           final version = snapshot.hasData ? snapshot.data!.version : '';
 
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              CircleAvatar(
-                radius: 50,
-                child: Image.asset(Assets.appIconRounded, scale: 2),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                context.l10n.app_name,
-                style: Theme.of(context).textTheme.headlineMedium,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Version $version',
-                style: Theme.of(context).textTheme.bodyMedium,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 20),
-              Text(
-                context.l10n.social_media_title,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              ListTile(
-                leading: const Icon(Icons.flutter_dash),
-                title: Text(context.l10n.twitter_title),
-                subtitle: Text(context.l10n.twitter_handle),
-                onTap: () {
-                  FirebaseAnalytics.instance.logEvent(
-                    name: AnalyticsEvents.aboutScreenTwitterTapped,
-                  );
-                  launchUrl(Uri.parse('https://twitter.com/accountantapp'));
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.photo_camera),
-                title: Text(context.l10n.instagram_title),
-                subtitle: Text(context.l10n.instagram_handle),
-                onTap: () {
-                  FirebaseAnalytics.instance.logEvent(
-                    name: AnalyticsEvents.aboutScreenInstagramTapped,
-                  );
-                  launchUrl(
-                      Uri.parse('https://instagram.com/supersimpleaccountant'));
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.email),
-                title: Text(context.l10n.contact_title),
-                subtitle: Text(context.l10n.contact_subtitle),
-                onTap: () {
-                  FirebaseAnalytics.instance.logEvent(
-                    name: AnalyticsEvents.aboutScreenEmailTapped,
-                  );
-                  launchUrl(Uri.parse('mailto:supersimpleacc10@gmail.com'));
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.attribution),
-                title: Text(context.l10n.attributions_title),
-                subtitle: Text(context.l10n.attributions_subtitle),
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => const AttributionsScreen(),
+          return Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                children: [
+                  _BrandHeaderCard(
+                    appName: context.l10n.app_name,
+                    version: version,
+                    isPlus: entitlement == Entitlement.plus,
+                  ),
+                  const SizedBox(height: 20),
+                  const _SectionLabel(label: 'Preferences'),
+                  const SizedBox(height: 8),
+                  _SettingsCard(
+                    children: [
+                      ListTile(
+                        key: const ValueKey('currency_setting_tile'),
+                        leading: const Icon(Icons.payments_outlined),
+                        title: const Text('Currency'),
+                        subtitle: Text(_currencyDisplayLabel(preferences)),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => _showCurrencyPicker(context, ref, preferences),
+                      ),
+                      Divider(height: 1, indent: 56, color: colors.border),
+                      ListTile(
+                        key: const ValueKey('theme_setting_tile'),
+                        leading: const Icon(Icons.palette_outlined),
+                        title: const Text('Appearance'),
+                        subtitle: Text(_themeDisplayLabel(preferences.themeMode)),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => _showThemePicker(context, ref, preferences),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  const _SectionLabel(label: 'Account & Plus'),
+                  const SizedBox(height: 8),
+                  _SettingsCard(
+                    children: [
+                      ListTile(
+                        leading: const Icon(Icons.workspace_premium_outlined),
+                        title: const Text('Super Simple Plus'),
+                        subtitle: Text(
+                          entitlement == Entitlement.plus
+                              ? 'Active — Unlimited AI & Cloud Sync'
+                              : 'Unlock unlimited AI voice, receipts & sync',
+                        ),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => _openPaywall(ref),
+                      ),
+                      Divider(height: 1, indent: 56, color: colors.border),
+                      ListTile(
+                        leading: const Icon(Icons.cloud_done_outlined),
+                        title: const Text('Cloud Sync Account'),
+                        subtitle: Text(
+                          (user != null && !user.isAnonymous)
+                              ? (user.email ?? 'Signed in')
+                              : 'Optional — Sign in for multi-device backup',
+                        ),
+                        trailing: (user != null && !user.isAnonymous)
+                            ? TextButton(
+                                onPressed: () => FirebaseAuth.instance.signOut(),
+                                child: const Text('Sign out'),
+                              )
+                            : const Icon(Icons.chevron_right_rounded),
+                        onTap: (user != null && !user.isAnonymous)
+                            ? null
+                            : () => pushAuthScreen(Navigator.of(context)),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  _SectionLabel(label: context.l10n.about_screen_title),
+                  const SizedBox(height: 8),
+                  _SettingsCard(
+                    children: [
+                      ListTile(
+                        leading: const Icon(Icons.email_outlined),
+                        title: Text(context.l10n.contact_title),
+                        subtitle: Text(context.l10n.contact_subtitle),
+                        onTap: () {
+                          _logEvent(AnalyticsEvents.aboutScreenEmailTapped);
+                          launchUrl(Uri.parse('mailto:supersimpleacc10@gmail.com'));
+                        },
+                      ),
+                      Divider(height: 1, indent: 56, color: colors.border),
+                      ListTile(
+                        leading: const Icon(Icons.alternate_email_rounded),
+                        title: Text(context.l10n.twitter_title),
+                        subtitle: Text(context.l10n.twitter_handle),
+                        onTap: () {
+                          _logEvent(AnalyticsEvents.aboutScreenTwitterTapped);
+                          launchUrl(Uri.parse('https://twitter.com/accountantapp'));
+                        },
+                      ),
+                      Divider(height: 1, indent: 56, color: colors.border),
+                      ListTile(
+                        leading: const Icon(Icons.photo_camera_outlined),
+                        title: Text(context.l10n.instagram_title),
+                        subtitle: Text(context.l10n.instagram_handle),
+                        onTap: () {
+                          _logEvent(AnalyticsEvents.aboutScreenInstagramTapped);
+                          launchUrl(
+                            Uri.parse('https://instagram.com/supersimpleaccountant'),
+                          );
+                        },
+                      ),
+                      Divider(height: 1, indent: 56, color: colors.border),
+                      ListTile(
+                        leading: const Icon(Icons.attribution_outlined),
+                        title: Text(context.l10n.attributions_title),
+                        subtitle: Text(context.l10n.attributions_subtitle),
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const AttributionsScreen(),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  GestureDetector(
+                    onTap: () {
+                      _logEvent(AnalyticsEvents.aboutScreenWebsiteTapped);
+                      launchUrl(Uri.parse('https://simpleaccountant.app'));
+                    },
+                    child: Text(
+                      'simpleaccountant.app · ${context.l10n.copyright_text.replaceAll('\n', ' ')}',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: colors.textSecondary,
+                          ),
                     ),
-                  );
-                },
+                  ),
+                ],
               ),
-              const SizedBox(height: 8),
-              Text(
-                context.l10n.copyright_text,
-                style: const TextStyle(color: Colors.grey),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 4),
-              GestureDetector(
-                onTap: () {
-                  FirebaseAnalytics.instance.logEvent(
-                    name: AnalyticsEvents.aboutScreenWebsiteTapped,
-                  );
-                  launchUrl(Uri.parse('https://simpleaccountant.app'));
-                },
-                child: const Text(
-                  'simpleaccountant.app',
-                  style: TextStyle(color: Colors.grey),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            ],
+            ),
           );
         },
+      ),
+    );
+  }
+
+  String _currencyDisplayLabel(AppPreferences preferences) {
+    if (preferences.currencyCode == null) {
+      return 'Auto (Device Locale)';
+    }
+
+    for (final option in supportedCurrencies) {
+      if (option.code == preferences.currencyCode) {
+        return option.label;
+      }
+    }
+
+    return preferences.currencyCode!;
+  }
+
+  String _themeDisplayLabel(ThemeMode mode) {
+    switch (mode) {
+      case ThemeMode.light:
+        return 'Light';
+      case ThemeMode.dark:
+        return 'Dark';
+      case ThemeMode.system:
+        return 'System default';
+    }
+  }
+
+  Future<void> _openPaywall(WidgetRef ref) async {
+    final result = await RevenueCatUI.presentPaywall();
+
+    if (result == PaywallResult.purchased || result == PaywallResult.restored) {
+      await ref.read(entitlementProvider.notifier).refreshEntitlement();
+    }
+  }
+
+  void _logEvent(String eventName) {
+    if (Firebase.apps.isNotEmpty) {
+      FirebaseAnalytics.instance.logEvent(name: eventName);
+    }
+  }
+
+  Future<void> _showCurrencyPicker(
+    BuildContext context,
+    WidgetRef ref,
+    AppPreferences preferences,
+  ) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      builder: (sheetContext) {
+        return SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              const Padding(
+                padding: EdgeInsets.fromLTRB(20, 16, 20, 8),
+                child: Text(
+                  'Select Currency',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                ),
+              ),
+              ListTile(
+                title: const Text('Auto (Device Locale)'),
+                trailing: preferences.currencyCode == null
+                    ? const Icon(Icons.check_rounded)
+                    : null,
+                onTap: () {
+                  ref
+                      .read(appPreferencesProvider.notifier)
+                      .setCurrencyCode(null);
+                  Navigator.of(sheetContext).pop();
+                },
+              ),
+              for (final option in supportedCurrencies)
+                ListTile(
+                  leading: Text(
+                    option.symbol,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  title: Text(option.label),
+                  trailing: preferences.currencyCode == option.code
+                      ? const Icon(Icons.check_rounded)
+                      : null,
+                  onTap: () {
+                    ref
+                        .read(appPreferencesProvider.notifier)
+                        .setCurrencyCode(option.code);
+                    Navigator.of(sheetContext).pop();
+                  },
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _showThemePicker(
+    BuildContext context,
+    WidgetRef ref,
+    AppPreferences preferences,
+  ) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Padding(
+                padding: EdgeInsets.fromLTRB(20, 16, 20, 8),
+                child: Text(
+                  'Appearance',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                ),
+              ),
+              for (final mode in ThemeMode.values)
+                ListTile(
+                  title: Text(_themeDisplayLabel(mode)),
+                  trailing: preferences.themeMode == mode
+                      ? const Icon(Icons.check_rounded)
+                      : null,
+                  onTap: () {
+                    ref
+                        .read(appPreferencesProvider.notifier)
+                        .setThemeMode(mode);
+                    Navigator.of(sheetContext).pop();
+                  },
+                ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _BrandHeaderCard extends StatelessWidget {
+  final String appName;
+  final String version;
+  final bool isPlus;
+
+  const _BrandHeaderCard({
+    required this.appName,
+    required this.version,
+    required this.isPlus,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: colors.card,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: colors.border),
+      ),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: Image.asset(
+              Assets.appIconRounded,
+              width: 52,
+              height: 52,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  appName,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  version.isNotEmpty
+                      ? 'Version $version${isPlus ? ' · Plus' : ''}'
+                      : (isPlus ? 'Plus' : 'Free'),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: colors.textSecondary,
+                      ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionLabel extends StatelessWidget {
+  final String label;
+
+  const _SectionLabel({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              color: context.appColors.textSecondary,
+              fontWeight: FontWeight.w600,
+            ),
+      ),
+    );
+  }
+}
+
+class _SettingsCard extends StatelessWidget {
+  final List<Widget> children;
+
+  const _SettingsCard({required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: colors.card,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: colors.border),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: Column(children: children),
       ),
     );
   }

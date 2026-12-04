@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:super_simple_accountant/l10n/generated/app_localizations.dart';
+import 'package:super_simple_accountant/theme/app_colors.dart';
 
 extension BuildContextExtension on BuildContext {
   double get width => MediaQuery.of(this).size.width;
@@ -9,6 +10,12 @@ extension BuildContextExtension on BuildContext {
   bool get largerThanMobile => width > 450;
 
   AppLocalizations get l10n => AppLocalizations.of(this)!;
+
+  AppSemanticColors get appColors =>
+      Theme.of(this).extension<AppSemanticColors>() ??
+      (Theme.of(this).brightness == Brightness.dark
+          ? AppSemanticColors.dark
+          : AppSemanticColors.light);
 
   void showProgressDialog({required String text}) {
     showDialog<void>(

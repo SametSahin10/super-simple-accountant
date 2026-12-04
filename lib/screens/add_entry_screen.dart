@@ -1,93 +1,197 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_review/in_app_review.dart';
+import 'package:intl/intl.dart';
 import 'package:super_simple_accountant/analytics_events.dart';
-import 'package:super_simple_accountant/assets.dart';
 import 'package:super_simple_accountant/constants.dart';
 import 'package:super_simple_accountant/extensions.dart';
 import 'package:super_simple_accountant/models/category.dart';
 import 'package:super_simple_accountant/models/entry.dart';
 import 'package:super_simple_accountant/state/entries_state_notifier.dart';
 import 'package:super_simple_accountant/state/providers.dart';
-import 'package:super_simple_accountant/widgets/category_dropdown.dart';
-import 'package:super_simple_accountant/widgets/entry_action_button.dart';
-import 'package:super_simple_accountant/widgets/responsive_app_bar.dart';
+import 'package:super_simple_accountant/theme/app_theme.dart';
+import 'package:super_simple_accountant/utility_functions.dart';
+import 'package:super_simple_accountant/widgets/category_chips.dart';
 import 'package:uuid/uuid.dart';
 
-class AddEntryScreen extends ConsumerWidget {
-  const AddEntryScreen({super.key});
+class AddEntryScreen extends ConsumerStatefulWidget {
+  final Entry? existingEntry;
+
+  const AddEntryScreen({super.key, this.existingEntry});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final addEntryScreenModel = ref.watch(addEntryScreenModelProvider);
+  ConsumerState<AddEntryScreen> createState() => _AddEntryScreenState();
+}
 
-    final amountController = addEntryScreenModel.amountController;
-    final descriptionController = addEntryScreenModel.descriptionController;
+class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
+  late final TextEditingController _amountController;
+  late final TextEditingController _descriptionController;
+
+  late bool _isExpense;
+  late DateTime _selectedDate;
+  Category? _selectedCategory;
+
+  bool get _isEditing => widget.existingEntry != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final existing = widget.existingEntry;
+
+    if (existing != null) {
+      _isExpense = existing.amount.isNegative;
+      _selectedDate = existing.createdAt;
+      _selectedCategory = existing.category;
+
+      final absAmount = existing.amount.abs();
+      final formattedAmount = absAmount == absAmount.roundToDouble()
+          ? absAmount.toInt().toString()
+          : absAmount.toStringAsFixed(2);
+
+      _amountController = TextEditingController(text: formattedAmount);
+      _descriptionController =
+          TextEditingController(text: existing.description ?? '');
+    } else {
+      _isExpense = true;
+      _selectedDate = DateTime.now();
+      _amountController = TextEditingController();
+      _descriptionController = TextEditingController();
+    }
+  }
+
+  @override
+  void dispose() {
+    _amountController.dispose();
+    _descriptionController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final currencySymbol =
+        ref.watch(currencyFormatterProvider)?.symbol ?? '\$';
 
     return GestureDetector(
       key: const ValueKey('add_entry_screen_gesture_detector'),
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-        appBar: ResponsiveAppBar(
-          context: context,
-          title: context.l10n.addEntry,
+        appBar: AppBar(
+          title: Text(_isEditing ? 'Edit Entry' : context.l10n.addEntry),
+          actions: [
+            if (_isEditing)
+              IconButton(
+                key: const ValueKey('delete_entry_icon_button'),
+                icon: Icon(Icons.delete_outline_rounded, color: colors.expense),
+                onPressed: _confirmDelete,
+              ),
+          ],
         ),
-        body: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Center(
-            child: SizedBox(
-              width: context.largerThanMobile
-                  ? context.width * 0.3
-                  : context.width,
+        body: SafeArea(
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 540),
               child: ListView(
                 key: const ValueKey('add_entry_screen_list_view'),
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
                 children: [
-                  const SizedBox(height: 70),
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      TextField(
-                        key: const ValueKey('amount_text_field'),
-                        controller: amountController,
-                        keyboardType: TextInputType.number,
-                        style: const TextStyle(fontSize: 32.0),
-                        autofocus: true,
-                        decoration: InputDecoration(
-                          labelText: context.l10n.amountTextFieldHint,
-                          border: const OutlineInputBorder(),
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: TextField(
-                          key: const ValueKey('description_text_field'),
-                          controller: descriptionController,
-                          style: const TextStyle(fontSize: 28.0),
-                          decoration: InputDecoration(
-                            labelText: context.l10n.descriptionTextFieldHint,
-                            border: const OutlineInputBorder(),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      CategoryDropdown(
-                        key: const ValueKey('category_dropdown'),
-                        onCategorySelected: (selectedCategory) {
-                          final notifier = ref
-                              .read(selectedCategoryProvider.notifier);
-
-                          notifier.setSelectedCategory(selectedCategory);
-                        },
-                      ),
-                    ],
+                  _ExpenseIncomeToggle(
+                    isExpense: _isExpense,
+                    onChanged: (value) => setState(() => _isExpense = value),
                   ),
-                  const Padding(
-                    padding: EdgeInsets.only(top: 36, bottom: 8),
-                    child: _IncreaseAndDecreaseButtons(),
+                  const SizedBox(height: 20),
+                  TextField(
+                    key: const ValueKey('amount_text_field'),
+                    controller: _amountController,
+                    autofocus: !_isEditing,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                    ],
+                    style: AppTheme.tabularAmountStyle(
+                      fontSize: 34,
+                      fontWeight: FontWeight.w700,
+                      color: _isExpense ? colors.expense : colors.income,
+                    ),
+                    decoration: InputDecoration(
+                      labelText: context.l10n.amountTextFieldHint,
+                      prefixText: '$currencySymbol ',
+                      prefixStyle: AppTheme.tabularAmountStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.w600,
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    key: const ValueKey('description_text_field'),
+                    controller: _descriptionController,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: InputDecoration(
+                      labelText: context.l10n.descriptionTextFieldHint,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Text(
+                    'Category',
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: colors.textSecondary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                  ),
+                  const SizedBox(height: 10),
+                  CategoryChips(
+                    selectedCategory: _selectedCategory,
+                    onSelected: (category) {
+                      setState(() => _selectedCategory = category);
+                    },
+                  ),
+                  const SizedBox(height: 20),
+                  _DateSelectorTile(
+                    selectedDate: _selectedDate,
+                    onTap: _pickDate,
                   ),
                 ],
+              ),
+            ),
+          ),
+        ),
+        bottomNavigationBar: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+            child: Align(
+              heightFactor: 1,
+              alignment: Alignment.center,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 540),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    key: const ValueKey('save_entry_button'),
+                    onPressed: _saveEntry,
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    child: Text(
+                      _isEditing ? 'Save Changes' : 'Save Entry',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
@@ -95,132 +199,93 @@ class AddEntryScreen extends ConsumerWidget {
       ),
     );
   }
-}
 
-class _IncreaseAndDecreaseButtons extends ConsumerWidget {
-  const _IncreaseAndDecreaseButtons();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final selectedCategory = ref.watch(selectedCategoryProvider);
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      children: [
-        EntryActionButton(
-          key: const ValueKey('decrease_amount_button'),
-          iconPath: Assets.minus,
-          color: Colors.red,
-          onTap: () {
-            _decreaseAmount(
-              context: context,
-              ref: ref,
-              selectedCategory: selectedCategory,
-            );
-          },
-        ),
-        EntryActionButton(
-          key: const ValueKey('increase_amount_button'),
-          iconPath: Assets.plus,
-          color: Colors.green,
-          onTap: () {
-            _increaseAmount(
-              context: context,
-              ref: ref,
-              selectedCategory: selectedCategory,
-            );
-          },
-        ),
-      ],
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now().add(const Duration(days: 365)),
     );
+
+    if (picked == null) return;
+
+    setState(() {
+      _selectedDate = DateTime(
+        picked.year,
+        picked.month,
+        picked.day,
+        _selectedDate.hour,
+        _selectedDate.minute,
+      );
+    });
   }
 
-  void _increaseAmount({
-    required BuildContext context,
-    required WidgetRef ref,
-    required Category? selectedCategory,
-  }) async {
-    FirebaseAnalytics.instance.logEvent(
-      name: AnalyticsEvents.increaseAmountButtonPressed,
-    );
+  Future<void> _confirmDelete() async {
+    final confirmed = await showConfirmDeletingEntryDialog(context);
 
-    final addEntryScreenModel = ref.read(addEntryScreenModelProvider);
+    if (confirmed != true || !mounted) return;
 
-    final amountController = addEntryScreenModel.amountController;
-    final descriptionController = addEntryScreenModel.descriptionController;
-
-    if (amountController.text.isEmpty) return;
-
-    final entriesStateModel = ref.read(entriesStateProvider);
-
-    // The next entry will exceed the threshold.
-    // Ask for review after adding the new entry.
-    final askForInAppReview =
-        entriesStateModel.entries.length == entryThresholdToRequestInAppReview;
-
-    double currentAmount = double.tryParse(amountController.text) ?? 0.0;
-    String description = descriptionController.text;
-
-    final user = await ref.watch(userStreamProvider.future);
-    String? userId = user?.uid;
-
-    final entry = Entry(
-      id: const Uuid().v4(),
-      userId: userId,
-      source: EntrySource.basic(),
-      amount: currentAmount.abs(),
-      description: description,
-      category: selectedCategory,
-      createdAt: DateTime.now(),
-    );
-
-    ref.read(entriesStateProvider.notifier).addEntry(entry);
-
+    ref.read(entriesStateProvider.notifier).deleteEntry(widget.existingEntry!);
     Navigator.of(context).pop();
-
-    if (askForInAppReview) _requestInAppReviewAfterDelay();
   }
 
-  void _decreaseAmount({
-    required BuildContext context,
-    required WidgetRef ref,
-    required Category? selectedCategory,
-  }) async {
-    FirebaseAnalytics.instance.logEvent(
-      name: AnalyticsEvents.decreaseAmountButtonPressed,
-    );
+  void _saveEntry() {
+    final normalizedText = _amountController.text.trim().replaceAll(',', '.');
+    final parsedAmount = double.tryParse(normalizedText);
 
-    final addEntryScreenModel = ref.read(addEntryScreenModelProvider);
+    if (parsedAmount == null || parsedAmount <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter a valid amount.')),
+      );
+      return;
+    }
 
-    final amountController = addEntryScreenModel.amountController;
-    final descriptionController = addEntryScreenModel.descriptionController;
+    final signedAmount =
+        _isExpense ? -parsedAmount.abs() : parsedAmount.abs();
+    final description = _descriptionController.text.trim();
 
-    if (amountController.text.isEmpty) return;
+    if (Firebase.apps.isNotEmpty) {
+      FirebaseAnalytics.instance.logEvent(
+        name: _isExpense
+            ? AnalyticsEvents.decreaseAmountButtonPressed
+            : AnalyticsEvents.increaseAmountButtonPressed,
+      );
+    }
 
-    final entriesStateModel = ref.read(entriesStateProvider);
+    final notifier = ref.read(entriesStateProvider.notifier);
 
-    // The next entry will exceed the threshold.
-    // Ask for review after adding the new entry.
-    final askForInAppReview =
-        entriesStateModel.entries.length == entryThresholdToRequestInAppReview;
+    if (_isEditing) {
+      final updatedEntry = widget.existingEntry!.copyWith(
+        amount: signedAmount,
+        description: description,
+        category: _selectedCategory,
+        createdAt: _selectedDate,
+      );
 
-    double currentAmount = double.tryParse(amountController.text) ?? 0.0;
-    String description = descriptionController.text;
+      notifier.updateEntry(updatedEntry);
+      Navigator.of(context).pop();
+      return;
+    }
 
-    final user = await ref.watch(userStreamProvider.future);
-    String? userId = user?.uid;
+    final currentCount = ref.read(entriesStateProvider).entries.length;
+    final askForInAppReview = currentCount == entryThresholdToRequestInAppReview;
 
-    final entry = Entry(
+    final userId = Firebase.apps.isNotEmpty
+        ? FirebaseAuth.instance.currentUser?.uid
+        : null;
+
+    final newEntry = Entry(
       id: const Uuid().v4(),
       userId: userId,
-      source: EntrySource.basic(),
-      amount: -currentAmount.abs(),
+      source: const EntrySource.basic(),
+      amount: signedAmount,
       description: description,
-      category: selectedCategory,
-      createdAt: DateTime.now(),
+      category: _selectedCategory,
+      createdAt: _selectedDate,
     );
 
-    ref.read(entriesStateProvider.notifier).addEntry(entry);
+    notifier.addEntry(newEntry);
     Navigator.of(context).pop();
 
     if (askForInAppReview) _requestInAppReviewAfterDelay();
@@ -228,11 +293,151 @@ class _IncreaseAndDecreaseButtons extends ConsumerWidget {
 
   void _requestInAppReviewAfterDelay() {
     Future.delayed(const Duration(seconds: 2), () async {
-      final InAppReview inAppReview = InAppReview.instance;
+      final inAppReview = InAppReview.instance;
 
       if (await inAppReview.isAvailable()) {
         inAppReview.requestReview();
       }
     });
+  }
+}
+
+class _ExpenseIncomeToggle extends StatelessWidget {
+  final bool isExpense;
+  final ValueChanged<bool> onChanged;
+
+  const _ExpenseIncomeToggle({
+    required this.isExpense,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: colors.subtleSurface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: colors.border),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: _ToggleSegment(
+              key: const ValueKey('expense_toggle_button'),
+              label: 'Expense',
+              selected: isExpense,
+              selectedColor: colors.expense,
+              onTap: () => onChanged(true),
+            ),
+          ),
+          Expanded(
+            child: _ToggleSegment(
+              key: const ValueKey('income_toggle_button'),
+              label: 'Income',
+              selected: !isExpense,
+              selectedColor: colors.income,
+              onTap: () => onChanged(false),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ToggleSegment extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final Color selectedColor;
+  final VoidCallback onTap;
+
+  const _ToggleSegment({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.selectedColor,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(
+          color: selected ? colors.card : Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Text(
+          label,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontWeight: FontWeight.w700,
+            color: selected ? selectedColor : colors.textSecondary,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DateSelectorTile extends StatelessWidget {
+  final DateTime selectedDate;
+  final VoidCallback onTap;
+
+  const _DateSelectorTile({
+    required this.selectedDate,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final formatted = DateFormat('EEE, MMM d, yyyy').format(selectedDate);
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: colors.card,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: colors.border),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              Icons.calendar_today_rounded,
+              size: 18,
+              color: colors.textSecondary,
+            ),
+            const SizedBox(width: 12),
+            Text(
+              'Date',
+              style: TextStyle(
+                color: colors.textSecondary,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const Spacer(),
+            Text(
+              formatted,
+              style: TextStyle(
+                color: colors.textPrimary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

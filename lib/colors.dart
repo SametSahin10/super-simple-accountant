@@ -1,3 +1,3 @@
-import 'package:flutter/material.dart';
+import 'package:super_simple_accountant/theme/app_colors.dart';
 
-const primaryColor = Color(0xFF673AB7);
+const primaryColor = AppColors.primaryLight;

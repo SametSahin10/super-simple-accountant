@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -9,6 +10,7 @@ import 'package:super_simple_accountant/di/di.dart';
 import 'package:super_simple_accountant/enums.dart';
 import 'package:super_simple_accountant/models/entries_state_model.dart';
 import 'package:super_simple_accountant/models/entry.dart';
+import 'package:super_simple_accountant/models/monthly_summary.dart';
 import 'package:super_simple_accountant/repositories/entry_repository.dart';
 import 'package:super_simple_accountant/services/connectivity_service.dart';
 import 'package:super_simple_accountant/state/entitlement_notifier.dart';
@@ -16,7 +18,7 @@ import 'package:super_simple_accountant/state/providers.dart';
 
 part 'entries_state_notifier.g.dart';
 
-@riverpod
+@Riverpod(keepAlive: true)
 class EntriesStateNotifier extends _$EntriesStateNotifier {
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
 
@@ -27,7 +29,6 @@ class EntriesStateNotifier extends _$EntriesStateNotifier {
 
     _connectivitySubscription ??= syncEntriesWhenConnected();
 
-    // Watch entitlement changes and sync when becoming Plus
     ref.listen(entitlementProvider, (previous, next) {
       if (previous != Entitlement.plus && next == Entitlement.plus) {
         _syncEntries();
@@ -46,10 +47,11 @@ class EntriesStateNotifier extends _$EntriesStateNotifier {
       state = state.copyWith(widgetState: WidgetState.loading);
       final entryRepository = getIt<EntryRepository>();
 
-      final userAsyncValue = await ref.watch(userStreamProvider.future);
+      final userAsyncValue = await ref.read(userStreamProvider.future);
+      if (!ref.mounted) return;
       final userId = userAsyncValue?.uid;
 
-      if (userId == null) {
+      if (userId == null && Firebase.apps.isNotEmpty) {
         FirebaseCrashlytics.instance.recordError(
           'getEntries has been called with a null user ID. This should not happen.',
           StackTrace.current,
@@ -61,15 +63,17 @@ class EntriesStateNotifier extends _$EntriesStateNotifier {
         isPlusUser: isPlusUser(),
       );
 
+      if (!ref.mounted) return;
       state = state.copyWith(entries: entries, widgetState: WidgetState.loaded);
     } catch (err) {
       debugPrint('Error getting entries: $err');
+      if (!ref.mounted) return;
       state = state.copyWith(widgetState: WidgetState.error);
     }
   }
 
   void addEntry(Entry entry) {
-    final newEntries = [...state.entries, entry];
+    final newEntries = [entry, ...state.entries];
     state = state.copyWith(entries: newEntries);
 
     final entryRepository = getIt<EntryRepository>();
@@ -80,8 +84,27 @@ class EntriesStateNotifier extends _$EntriesStateNotifier {
     );
   }
 
+  void updateEntry(Entry updatedEntry) {
+    final updatedEntries = state.entries.map((existing) {
+      if (existing.id == updatedEntry.id) {
+        return updatedEntry;
+      }
+
+      return existing;
+    }).toList();
+
+    state = state.copyWith(entries: updatedEntries);
+
+    final entryRepository = getIt<EntryRepository>();
+
+    entryRepository.updateEntry(
+      entry: updatedEntry,
+      isPlusUser: isPlusUser(),
+    );
+  }
+
   void deleteEntry(Entry entry) {
-    final newEntries = state.entries.where((e) => e != entry).toList();
+    final newEntries = state.entries.where((e) => e.id != entry.id).toList();
     state = state.copyWith(entries: newEntries);
 
     final entryRepository = getIt<EntryRepository>();
@@ -90,6 +113,29 @@ class EntriesStateNotifier extends _$EntriesStateNotifier {
       entry: entry,
       isPlusUser: isPlusUser(),
     );
+  }
+
+  List<Entry> entriesForMonth(DateTime month) {
+    return state.entries.where((entry) {
+      return entry.createdAt.year == month.year &&
+          entry.createdAt.month == month.month;
+    }).toList()
+      ..sort((first, second) => second.createdAt.compareTo(first.createdAt));
+  }
+
+  MonthlySummary monthlySummary(DateTime month) {
+    double income = 0;
+    double expenses = 0;
+
+    for (final entry in entriesForMonth(month)) {
+      if (entry.amount >= 0) {
+        income += entry.amount;
+      } else {
+        expenses += entry.amount.abs();
+      }
+    }
+
+    return MonthlySummary(income: income, expenses: expenses);
   }
 
   double getNetAmount() {
@@ -113,7 +159,6 @@ class EntriesStateNotifier extends _$EntriesStateNotifier {
     final onConnectivityChanged = Connectivity().onConnectivityChanged;
 
     return onConnectivityChanged.listen((result) async {
-      // Entries are synced only for Plus users
       if (entitlement != Entitlement.plus) return;
 
       final connectivityService = ConnectivityService();
@@ -132,8 +177,6 @@ class EntriesStateNotifier extends _$EntriesStateNotifier {
       await entryRepository.syncLocalEntriesToRemote(userId);
       state = state.copyWith(isSyncing: false);
 
-      // Get entries again.
-      //This ensures that the entries from remote are fetched.
       getEntries();
     }
   }

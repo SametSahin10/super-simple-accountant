@@ -4,10 +4,8 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:intl/intl.dart';
-import 'package:super_simple_accountant/colors.dart';
 import 'package:super_simple_accountant/currency_formatter.dart';
 import 'package:super_simple_accountant/di/di.dart';
 import 'package:super_simple_accountant/firebase_options.dart';
@@ -15,8 +13,9 @@ import 'package:super_simple_accountant/l10n/generated/app_localizations.dart';
 import 'package:super_simple_accountant/repositories/auth/auth_repository.dart';
 import 'package:super_simple_accountant/revenue_cat_config.dart';
 import 'package:super_simple_accountant/screens/main_screen.dart';
+import 'package:super_simple_accountant/state/app_preferences_notifier.dart';
 import 'package:super_simple_accountant/state/providers.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:super_simple_accountant/theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -51,71 +50,56 @@ Future<void> main() async {
   );
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends ConsumerWidget {
   const MyApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final preferences = ref.watch(appPreferencesProvider);
+
     return MaterialApp(
       title: 'Super Simple Accountant',
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        primaryColor: primaryColor,
-        useMaterial3: true,
-        fontFamily: GoogleFonts.josefinSans().fontFamily,
-        appBarTheme: const AppBarTheme(centerTitle: true),
-        buttonTheme: const ButtonThemeData(
-          buttonColor: primaryColor,
-          textTheme: ButtonTextTheme.primary,
-        ),
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(backgroundColor: primaryColor),
-        ),
-      ),
-      debugShowCheckedModeBanner: true,
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: preferences.themeMode,
+      debugShowCheckedModeBanner: false,
       home: const MainScreen(),
       navigatorObservers: [
         FirebaseAnalyticsObserver(analytics: FirebaseAnalytics.instance),
       ],
-      builder: (context, child) => _Builder(child: child!),
+      builder: (context, child) => _CurrencyScopeBuilder(
+        currencyCode: preferences.currencyCode,
+        child: child!,
+      ),
     );
   }
 }
 
-class _Builder extends ConsumerStatefulWidget {
+class _CurrencyScopeBuilder extends StatelessWidget {
+  final String? currencyCode;
   final Widget child;
 
-  const _Builder({required this.child});
-
-  @override
-  ConsumerState<_Builder> createState() => _BuilderState();
-}
-
-class _BuilderState extends ConsumerState<_Builder> {
-  CurrencyFormatter? currencyFormatter;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final locale = Localizations.localeOf(context);
-
-    final numberFormat = NumberFormat.simpleCurrency(locale: locale.toString());
-
-    currencyFormatter = CurrencyFormatter(
-      locale: locale,
-      currencyFormatter: numberFormat,
-    );
-  }
+  const _CurrencyScopeBuilder({
+    required this.currencyCode,
+    required this.child,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final locale = Localizations.localeOf(context);
+
+    final formatter = CurrencyFormatter.fromLocale(
+      locale: locale,
+      currencyCode: currencyCode,
+    );
+
     return ProviderScope(
       overrides: [
-        currencyFormatterProvider.overrideWithValue(currencyFormatter),
+        currencyFormatterProvider.overrideWithValue(formatter),
       ],
-      child: widget.child,
+      child: child,
     );
   }
 }

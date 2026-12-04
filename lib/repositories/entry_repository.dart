@@ -68,6 +68,13 @@ class EntryRepository {
     }
   }
 
+  Future<void> updateEntry({
+    required Entry entry,
+    required bool isPlusUser,
+  }) async {
+    await saveEntry(entry: entry, isPlusUser: isPlusUser);
+  }
+
   Future<void> deleteEntry({
     required Entry entry,
     required bool isPlusUser,

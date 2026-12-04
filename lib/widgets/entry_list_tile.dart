@@ -1,13 +1,18 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:super_simple_accountant/analytics_events.dart';
+import 'package:super_simple_accountant/default_categories.dart';
 import 'package:super_simple_accountant/extensions.dart';
 import 'package:super_simple_accountant/models/entry.dart';
+import 'package:super_simple_accountant/screens/add_entry_screen.dart';
 import 'package:super_simple_accountant/state/entries_state_notifier.dart';
 import 'package:super_simple_accountant/state/providers.dart';
+import 'package:super_simple_accountant/theme/app_colors.dart';
+import 'package:super_simple_accountant/theme/app_theme.dart';
 import 'package:super_simple_accountant/utility_functions.dart';
-import 'package:super_simple_accountant/widgets/entry_details_bottom_sheet.dart';
 
 class EntryListTile extends ConsumerWidget {
   final Entry entry;
@@ -16,68 +21,109 @@ class EntryListTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final descriptionExists =
-        (entry.description != null) && entry.description?.isEmpty == false;
+    final colors = context.appColors;
+    final hasDescription =
+        entry.description != null && entry.description!.trim().isNotEmpty;
 
-    final description =
-        descriptionExists ? entry.description : context.l10n.noDescription;
-
-    final amountPrefixSign = entry.amount.isNegative ? "" : "+";
+    final titleText =
+        hasDescription ? entry.description!.trim() : context.l10n.noDescription;
 
     final currencyFormatter = ref.watch(currencyFormatterProvider);
-
+    final formattedValue = currencyFormatter!.format(entry.amount.abs());
     final amountText =
-        amountPrefixSign + currencyFormatter!.format(entry.amount);
+        entry.amount.isNegative ? '-$formattedValue' : '+$formattedValue';
 
-    final fontSize = context.largerThanMobile ? 24.0 : 16.0;
+    final categoryId = entry.category?.id ?? 7;
+    final categoryAccent = AppColors.categoryAccent(categoryId);
+    final categoryIcon = categoryIcons[categoryId] ?? Icons.category_rounded;
+    final categoryLabel = entry.category != null
+        ? getTranslatedCategoryName(context, categoryId)
+        : context.l10n.categoryOther;
+
+    final timeLabel = DateFormat('h:mm a').format(entry.createdAt);
 
     return Dismissible(
-      key: Key(entry.createdAt.toString()),
+      key: ValueKey(entry.id ?? entry.createdAt.toIso8601String()),
       direction: DismissDirection.endToStart,
       background: Container(
-        color: Colors.red,
+        color: colors.expense,
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 20),
-        child: const Icon(Icons.delete, color: Colors.white),
+        child: const Icon(Icons.delete_outline_rounded, color: Colors.white),
       ),
-      confirmDismiss: (direction) {
-        return showConfirmDeletingEntryDialog(context);
-      },
+      confirmDismiss: (_) => showConfirmDeletingEntryDialog(context),
       onDismissed: (direction) {
         if (direction == DismissDirection.endToStart) {
-          final entriesStateNotifier =
-              ref.read(entriesStateProvider.notifier);
-
-          entriesStateNotifier.deleteEntry(entry);
+          ref.read(entriesStateProvider.notifier).deleteEntry(entry);
         }
       },
-      child: ListTile(
-        title: Text(
-          description!,
-          style: TextStyle(fontSize: fontSize),
-        ),
-        trailing: Text(
-          amountText,
-          style: TextStyle(
-            color: entry.amount.isNegative ? Colors.red : Colors.green,
-            fontSize: fontSize,
+      child: InkWell(
+        onTap: () => _openEditEntry(context),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: categoryAccent.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(categoryIcon, color: categoryAccent, size: 20),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      titleText,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: colors.textPrimary,
+                          ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '$categoryLabel · $timeLabel',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: colors.textSecondary,
+                          ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                amountText,
+                style: AppTheme.tabularAmountStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: entry.amount.isNegative ? colors.expense : colors.income,
+                ),
+              ),
+            ],
           ),
         ),
-        onTap: () {
-          FirebaseAnalytics.instance.logEvent(
-            name: AnalyticsEvents.entryListTileTapped,
-          );
+      ),
+    );
+  }
 
-          showModalBottomSheet(
-            context: context,
-            builder: (_) {
-              return EntryDetailsBottomSheet(
-                entry: entry,
-                amountText: amountText,
-              );
-            },
-          );
-        },
+  void _openEditEntry(BuildContext context) {
+    if (Firebase.apps.isNotEmpty) {
+      FirebaseAnalytics.instance.logEvent(
+        name: AnalyticsEvents.entryListTileTapped,
+      );
+    }
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => AddEntryScreen(existingEntry: entry),
       ),
     );
   }

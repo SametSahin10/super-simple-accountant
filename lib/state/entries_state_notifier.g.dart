@@ -20,7 +20,7 @@ final class EntriesStateNotifierProvider
         argument: null,
         retry: null,
         name: r'entriesStateProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -42,7 +42,7 @@ final class EntriesStateNotifierProvider
 }
 
 String _$entriesStateNotifierHash() =>
-    r'43a09764012c213d046cb9b81bce7c3376c00c86';
+    r'ab5b0a95b8ceceae1b10ab313ad1c81859be8585';
 
 abstract class _$EntriesStateNotifier extends $Notifier<EntriesStateModel> {
   EntriesStateModel build();
