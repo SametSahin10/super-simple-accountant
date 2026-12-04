@@ -1,101 +1,131 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:super_simple_accountant/analytics_events.dart';
-import 'package:super_simple_accountant/colors.dart';
+import 'package:super_simple_accountant/enums.dart';
+import 'package:super_simple_accountant/extensions.dart';
+import 'package:super_simple_accountant/state/ai_quota_notifier.dart';
+import 'package:super_simple_accountant/state/entitlement_notifier.dart';
 
-class ChooseImageSourceBottomSheet extends StatelessWidget {
+class ChooseImageSourceBottomSheet extends ConsumerWidget {
   const ChooseImageSourceBottomSheet({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return BottomSheet(
-      onClosing: () {},
-      builder: (context) {
-        return Container(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(height: 8),
-              const Text(
-                'Select Source',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w500,
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = context.appColors;
+    final theme = Theme.of(context);
+    final isPlus = ref.watch(entitlementProvider) == Entitlement.plus;
+    final remainingFree = ref.watch(aiQuotaProvider);
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: colors.border,
+                  borderRadius: BorderRadius.circular(2),
                 ),
               ),
-              const SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  ImageSourceButton(
-                    icon: Icons.photo_library,
-                    label: 'Gallery',
+            ),
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Scan Receipt',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                if (!isPlus)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colors.primarySoft,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      '$remainingFree free left',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: theme.colorScheme.primary,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Take a clear photo or pick one from your library.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
                     onPressed: () {
-                      FirebaseAnalytics.instance.logEvent(
-                        name: AnalyticsEvents.imageSourceSelected,
-                        parameters: {
-                          AnalyticsParameters.imageSource:
-                              AnalyticsParameters.imageSourceGallery,
-                        },
-                      );
-
+                      _logSource(AnalyticsParameters.imageSourceGallery);
                       Navigator.pop(context, ImageSource.gallery);
                     },
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    icon: const Icon(Icons.photo_library_outlined),
+                    label: const Text('Gallery'),
                   ),
-                  ImageSourceButton(
-                    icon: Icons.camera_alt,
-                    label: 'Camera',
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: FilledButton.icon(
                     onPressed: () {
-                      FirebaseAnalytics.instance.logEvent(
-                        name: AnalyticsEvents.imageSourceSelected,
-                        parameters: {
-                          AnalyticsParameters.imageSource:
-                              AnalyticsParameters.imageSourceCamera,
-                        },
-                      );
-
+                      _logSource(AnalyticsParameters.imageSourceCamera);
                       Navigator.pop(context, ImageSource.camera);
                     },
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    icon: const Icon(Icons.camera_alt_rounded),
+                    label: const Text('Camera'),
                   ),
-                ],
-              ),
-              const SizedBox(height: 16),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-class ImageSourceButton extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onPressed;
-
-  const ImageSourceButton({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ElevatedButton.icon(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: primaryColor,
-        foregroundColor: Colors.white,
-        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
-      onPressed: onPressed,
-      icon: Icon(icon),
-      label: Text(label),
+    );
+  }
+
+  void _logSource(String sourceName) {
+    if (!Firebase.apps.isNotEmpty) return;
+
+    FirebaseAnalytics.instance.logEvent(
+      name: AnalyticsEvents.imageSourceSelected,
+      parameters: {
+        AnalyticsParameters.imageSource: sourceName,
+      },
     );
   }
 }

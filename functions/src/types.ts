@@ -19,3 +19,22 @@ export interface ParseVoiceEntryResponse {
   entries: ParsedVoiceEntry[];
   quota: AiQuotaStatus;
 }
+
+export interface ReceiptItemResult {
+  name: string;
+  price: number;
+}
+
+export interface AnalyzeReceiptResponse {
+  merchant: string;
+  location: string;
+  date: string;
+  category: {
+    id: number;
+    name: string;
+  };
+  currencyCode: string;
+  items: ReceiptItemResult[];
+  total: number;
+  quota: AiQuotaStatus;
+}

@@ -10,11 +10,13 @@ import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
 import 'package:super_simple_accountant/analytics_events.dart';
 import 'package:super_simple_accountant/enums.dart';
 import 'package:super_simple_accountant/extensions.dart';
+import 'package:super_simple_accountant/models/voice_parse_result.dart';
 import 'package:super_simple_accountant/screens/add_entry_screen.dart';
 import 'package:super_simple_accountant/screens/all_entries_screen.dart';
 import 'package:super_simple_accountant/screens/receipt_confirmation_screen.dart';
 import 'package:super_simple_accountant/services/image_compressor_service.dart';
 import 'package:super_simple_accountant/services/receipt_scanner_service.dart';
+import 'package:super_simple_accountant/state/ai_quota_notifier.dart';
 import 'package:super_simple_accountant/state/entitlement_notifier.dart';
 import 'package:super_simple_accountant/state/entries_state_notifier.dart';
 import 'package:super_simple_accountant/state/providers.dart';
@@ -209,19 +211,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Future<void> _handleReceiptScan(BuildContext context) async {
     final navigator = Navigator.of(context);
     final scaffoldMessenger = ScaffoldMessenger.of(context);
-
-    final entitlement = ref.read(entitlementProvider);
-
-    if (entitlement == Entitlement.standard) {
-      final paywallResult = await RevenueCatUI.presentPaywall();
-
-      final hasAccess = paywallResult == PaywallResult.purchased ||
-          paywallResult == PaywallResult.restored;
-
-      if (!hasAccess) return;
-
-      await ref.read(entitlementProvider.notifier).refreshEntitlement();
-    }
+    final isPlus = ref.read(entitlementProvider) == Entitlement.plus;
 
     if (Firebase.apps.isNotEmpty) {
       FirebaseAnalytics.instance.logEvent(
@@ -230,6 +220,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
 
     if (!context.mounted) return;
+
+    var dialogVisible = false;
 
     try {
       final imageSource = await showModalBottomSheet<ImageSource>(
@@ -251,14 +243,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       if (!context.mounted) return;
 
       context.showProgressDialog(text: 'Analyzing receipt...');
-      final receiptData = await scanner.processReceipt(compressedImage);
-      navigator.pop();
+      dialogVisible = true;
+
+      final receiptData = await scanner.processReceipt(
+        compressedImage,
+        isPlus: isPlus,
+      );
+
+      if (dialogVisible && navigator.canPop()) {
+        navigator.pop();
+        dialogVisible = false;
+      }
 
       if (receiptData == null) {
         scaffoldMessenger.showSnackBar(
-          const SnackBar(content: Text('Failed to analyze receipt')),
+          const SnackBar(
+            content: Text(
+              'Could not read receipt clearly. Please try a brighter photo.',
+            ),
+          ),
         );
         return;
+      }
+
+      if (receiptData.remainingFreeActions != null) {
+        await ref
+            .read(aiQuotaProvider.notifier)
+            .setRemaining(receiptData.remainingFreeActions!);
       }
 
       if (!context.mounted) {
@@ -280,9 +291,29 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ),
       );
+    } on AiQuotaExceededException {
+      if (dialogVisible && navigator.canPop()) {
+        navigator.pop();
+      }
+
+      await ref.read(aiQuotaProvider.notifier).markQuotaExhausted();
+
+      final paywallResult = await RevenueCatUI.presentPaywall();
+      final unlocked = paywallResult == PaywallResult.purchased ||
+          paywallResult == PaywallResult.restored;
+
+      if (unlocked) {
+        await ref.read(entitlementProvider.notifier).refreshEntitlement();
+      }
     } catch (err) {
+      if (dialogVisible && navigator.canPop()) {
+        navigator.pop();
+      }
+
       scaffoldMessenger.showSnackBar(
-        const SnackBar(content: Text('Failed to scan receipt')),
+        const SnackBar(
+          content: Text('Failed to scan receipt. Please try again.'),
+        ),
       );
     }
   }
