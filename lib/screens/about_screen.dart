@@ -12,6 +12,7 @@ import 'package:super_simple_accountant/extensions.dart';
 import 'package:super_simple_accountant/models/app_preferences.dart';
 import 'package:super_simple_accountant/navigation.dart';
 import 'package:super_simple_accountant/screens/attributions_screen.dart';
+import 'package:super_simple_accountant/state/ai_quota_notifier.dart';
 import 'package:super_simple_accountant/state/app_preferences_notifier.dart';
 import 'package:super_simple_accountant/state/entitlement_notifier.dart';
 import 'package:super_simple_accountant/state/providers.dart';
@@ -24,6 +25,7 @@ class AboutScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final preferences = ref.watch(appPreferencesProvider);
     final entitlement = ref.watch(entitlementProvider);
+    final remainingFreeAi = ref.watch(aiQuotaProvider);
     final userAsync = ref.watch(userStreamProvider);
     final user = userAsync.value;
     final colors = context.appColors;
@@ -85,7 +87,7 @@ class AboutScreen extends ConsumerWidget {
                         subtitle: Text(
                           entitlement == Entitlement.plus
                               ? context.l10n.plusActiveSubtitle
-                              : context.l10n.plusInactiveSubtitle,
+                              : '${context.l10n.plusInactiveSubtitle}\n${context.l10n.plusFreeQuotaSubtitle(remainingFreeAi, AiQuotaNotifier.defaultFreeLimit)}',
                         ),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: () => _openPaywall(ref),

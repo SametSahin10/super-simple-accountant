@@ -428,4 +428,75 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get copyright_text => '© 2026 Kolay Muhasebe\nTüm hakları saklıdır.';
+
+  @override
+  String get onboardingSkip => 'Atla';
+
+  @override
+  String get onboardingNext => 'Devam Et';
+
+  @override
+  String get onboardingHeroTitle => 'Konuş veya çek.\nBütçen hazır.';
+
+  @override
+  String get onboardingHeroSubtitle =>
+      'Doğalca konuş ya da fiş fotoğrafı çek — yapay zeka saniyeler içinde kaydetsin.';
+
+  @override
+  String get onboardingFeatureVoiceTitle => 'Sesle Kayıt (YZ)';
+
+  @override
+  String get onboardingFeatureVoiceSubtitle =>
+      'Tek konuşmayla bir veya birden fazla işlem ekle.';
+
+  @override
+  String get onboardingFeatureReceiptTitle => 'Yapay Zeka Fiş Tarayıcı';
+
+  @override
+  String get onboardingFeatureReceiptSubtitle =>
+      'Fişi çek, tutar ve kategori anında dolsun.';
+
+  @override
+  String get onboardingFeatureManualTitle => '2 Saniyede Manuel Giriş';
+
+  @override
+  String get onboardingFeatureManualSubtitle =>
+      'Hızlı, gizli ve çevrimdışı öncelikli takip.';
+
+  @override
+  String get onboardingCurrencyTitle => 'Para birimini seç';
+
+  @override
+  String get onboardingCurrencySubtitle =>
+      'Cihazından otomatik algılarız veya aşağıdan seçebilirsin. Ayarlar\'dan her zaman değiştirebilirsin.';
+
+  @override
+  String get onboardingTrialTitle => '5 ücretsiz YZ hakkıyla başla';
+
+  @override
+  String get onboardingTrialSubtitle =>
+      'Sınırsız manuel takip her zaman ücretsizdir. Sınırsız YZ ve Bulut Eşitleme için istediğin zaman Plus\'a geç.';
+
+  @override
+  String get onboardingTrialBullet1 =>
+      'Sınırsız manuel kayıt ve aylık raporlar';
+
+  @override
+  String get onboardingTrialBullet2 =>
+      '5 ücretsiz sesli kayıt veya fiş tarama hakkı';
+
+  @override
+  String get onboardingTrialBullet3 =>
+      'Hesap gerekmez — verilerin cihazında güvende';
+
+  @override
+  String get onboardingStartFree => 'Ücretsiz Başla';
+
+  @override
+  String get onboardingExplorePlus => 'Super Simple Plus\'ı İncele';
+
+  @override
+  String plusFreeQuotaSubtitle(int remaining, int limit) {
+    return '$limit ücretsiz YZ hakkından $remaining kaldı';
+  }
 }

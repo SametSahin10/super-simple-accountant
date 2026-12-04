@@ -167,5 +167,35 @@
   "contact_subtitle": "Send us an email",
   "attributions_title": "Attributions",
   "attributions_subtitle": "Icons and illustrations we used",
-  "copyright_text": "© 2026 Super Simple Accountant\nAll rights reserved."
+  "copyright_text": "© 2026 Super Simple Accountant\nAll rights reserved.",
+  "onboardingSkip": "Skip",
+  "onboardingNext": "Continue",
+  "onboardingHeroTitle": "Talk or snap.\nBudget tracked.",
+  "onboardingHeroSubtitle": "Speak naturally or snap a receipt — AI logs your spending cleanly in seconds.",
+  "onboardingFeatureVoiceTitle": "Voice-to-Entry AI",
+  "onboardingFeatureVoiceSubtitle": "Log one or multiple items just by speaking.",
+  "onboardingFeatureReceiptTitle": "AI Receipt Scanner",
+  "onboardingFeatureReceiptSubtitle": "Snap any receipt for instant, editable totals.",
+  "onboardingFeatureManualTitle": "2-Second Manual Entry",
+  "onboardingFeatureManualSubtitle": "Fast, private, offline-first tracking anytime.",
+  "onboardingCurrencyTitle": "Pick your currency",
+  "onboardingCurrencySubtitle": "We auto-detect from your device, or pick one below. You can change this anytime in Settings.",
+  "onboardingTrialTitle": "Start free with 5 AI logs",
+  "onboardingTrialSubtitle": "Unlimited manual tracking is always free. Upgrade to Plus anytime for unlimited AI & Cloud Sync.",
+  "onboardingTrialBullet1": "Unlimited manual entries & monthly reports",
+  "onboardingTrialBullet2": "5 free AI voice logs or receipt scans included",
+  "onboardingTrialBullet3": "No account required — your data stays local",
+  "onboardingStartFree": "Start Free",
+  "onboardingExplorePlus": "Explore Super Simple Plus",
+  "plusFreeQuotaSubtitle": "{remaining} of {limit} free AI logs left",
+  "@plusFreeQuotaSubtitle": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  }
 }

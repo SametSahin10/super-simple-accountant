@@ -895,6 +895,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'© 2026 Super Simple Accountant\nAll rights reserved.'**
   String get copyright_text;
+
+  /// No description provided for @onboardingSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get onboardingSkip;
+
+  /// No description provided for @onboardingNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get onboardingNext;
+
+  /// No description provided for @onboardingHeroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk or snap.\nBudget tracked.'**
+  String get onboardingHeroTitle;
+
+  /// No description provided for @onboardingHeroSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak naturally or snap a receipt — AI logs your spending cleanly in seconds.'**
+  String get onboardingHeroSubtitle;
+
+  /// No description provided for @onboardingFeatureVoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice-to-Entry AI'**
+  String get onboardingFeatureVoiceTitle;
+
+  /// No description provided for @onboardingFeatureVoiceSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log one or multiple items just by speaking.'**
+  String get onboardingFeatureVoiceSubtitle;
+
+  /// No description provided for @onboardingFeatureReceiptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Receipt Scanner'**
+  String get onboardingFeatureReceiptTitle;
+
+  /// No description provided for @onboardingFeatureReceiptSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Snap any receipt for instant, editable totals.'**
+  String get onboardingFeatureReceiptSubtitle;
+
+  /// No description provided for @onboardingFeatureManualTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'2-Second Manual Entry'**
+  String get onboardingFeatureManualTitle;
+
+  /// No description provided for @onboardingFeatureManualSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast, private, offline-first tracking anytime.'**
+  String get onboardingFeatureManualSubtitle;
+
+  /// No description provided for @onboardingCurrencyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick your currency'**
+  String get onboardingCurrencyTitle;
+
+  /// No description provided for @onboardingCurrencySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We auto-detect from your device, or pick one below. You can change this anytime in Settings.'**
+  String get onboardingCurrencySubtitle;
+
+  /// No description provided for @onboardingTrialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start free with 5 AI logs'**
+  String get onboardingTrialTitle;
+
+  /// No description provided for @onboardingTrialSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited manual tracking is always free. Upgrade to Plus anytime for unlimited AI & Cloud Sync.'**
+  String get onboardingTrialSubtitle;
+
+  /// No description provided for @onboardingTrialBullet1.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited manual entries & monthly reports'**
+  String get onboardingTrialBullet1;
+
+  /// No description provided for @onboardingTrialBullet2.
+  ///
+  /// In en, this message translates to:
+  /// **'5 free AI voice logs or receipt scans included'**
+  String get onboardingTrialBullet2;
+
+  /// No description provided for @onboardingTrialBullet3.
+  ///
+  /// In en, this message translates to:
+  /// **'No account required — your data stays local'**
+  String get onboardingTrialBullet3;
+
+  /// No description provided for @onboardingStartFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Free'**
+  String get onboardingStartFree;
+
+  /// No description provided for @onboardingExplorePlus.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore Super Simple Plus'**
+  String get onboardingExplorePlus;
+
+  /// No description provided for @plusFreeQuotaSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{remaining} of {limit} free AI logs left'**
+  String plusFreeQuotaSubtitle(int remaining, int limit);
 }
 
 class _AppLocalizationsDelegate

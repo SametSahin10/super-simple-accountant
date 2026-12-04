@@ -6,7 +6,10 @@ import 'package:super_simple_accountant/analytics_events.dart';
 import 'package:super_simple_accountant/extensions.dart';
 import 'package:super_simple_accountant/screens/about_screen.dart';
 import 'package:super_simple_accountant/screens/home_screen.dart';
+import 'package:super_simple_accountant/screens/onboarding_screen.dart';
 import 'package:super_simple_accountant/screens/reports_screen.dart';
+import 'package:super_simple_accountant/state/entries_state_notifier.dart';
+import 'package:super_simple_accountant/state/onboarding_notifier.dart';
 import 'package:super_simple_accountant/state/providers.dart';
 
 class MainScreen extends ConsumerStatefulWidget {
@@ -22,8 +25,10 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   @override
   Widget build(BuildContext context) {
     final userAsyncValue = ref.watch(userStreamProvider);
+    final onboardingCompleted = ref.watch(onboardingProvider);
+    final entriesState = ref.watch(entriesStateProvider);
 
-    if (userAsyncValue.isLoading) {
+    if (userAsyncValue.isLoading || onboardingCompleted == null) {
       return const Scaffold(
         body: Center(child: CircularProgressIndicator()),
       );
@@ -33,6 +38,10 @@ class _MainScreenState extends ConsumerState<MainScreen> {
       return const Scaffold(
         body: Center(child: Text('An error occurred.')),
       );
+    }
+
+    if (!onboardingCompleted && entriesState.entries.isEmpty) {
+      return const OnboardingScreen();
     }
 
     const screens = [

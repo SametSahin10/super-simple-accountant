@@ -429,4 +429,75 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get copyright_text =>
       '© 2026 Super Simple Accountant\nAll rights reserved.';
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingNext => 'Continue';
+
+  @override
+  String get onboardingHeroTitle => 'Talk or snap.\nBudget tracked.';
+
+  @override
+  String get onboardingHeroSubtitle =>
+      'Speak naturally or snap a receipt — AI logs your spending cleanly in seconds.';
+
+  @override
+  String get onboardingFeatureVoiceTitle => 'Voice-to-Entry AI';
+
+  @override
+  String get onboardingFeatureVoiceSubtitle =>
+      'Log one or multiple items just by speaking.';
+
+  @override
+  String get onboardingFeatureReceiptTitle => 'AI Receipt Scanner';
+
+  @override
+  String get onboardingFeatureReceiptSubtitle =>
+      'Snap any receipt for instant, editable totals.';
+
+  @override
+  String get onboardingFeatureManualTitle => '2-Second Manual Entry';
+
+  @override
+  String get onboardingFeatureManualSubtitle =>
+      'Fast, private, offline-first tracking anytime.';
+
+  @override
+  String get onboardingCurrencyTitle => 'Pick your currency';
+
+  @override
+  String get onboardingCurrencySubtitle =>
+      'We auto-detect from your device, or pick one below. You can change this anytime in Settings.';
+
+  @override
+  String get onboardingTrialTitle => 'Start free with 5 AI logs';
+
+  @override
+  String get onboardingTrialSubtitle =>
+      'Unlimited manual tracking is always free. Upgrade to Plus anytime for unlimited AI & Cloud Sync.';
+
+  @override
+  String get onboardingTrialBullet1 =>
+      'Unlimited manual entries & monthly reports';
+
+  @override
+  String get onboardingTrialBullet2 =>
+      '5 free AI voice logs or receipt scans included';
+
+  @override
+  String get onboardingTrialBullet3 =>
+      'No account required — your data stays local';
+
+  @override
+  String get onboardingStartFree => 'Start Free';
+
+  @override
+  String get onboardingExplorePlus => 'Explore Super Simple Plus';
+
+  @override
+  String plusFreeQuotaSubtitle(int remaining, int limit) {
+    return '$remaining of $limit free AI logs left';
+  }
 }
