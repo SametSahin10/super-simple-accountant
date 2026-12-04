@@ -24,7 +24,7 @@ class SelectedCategoryNotifier extends _$SelectedCategoryNotifier {
   }
 }
 
-@riverpod
+@Riverpod(keepAlive: true)
 Stream<User?> userStream(Ref ref) {
   return FirebaseAuth.instance.authStateChanges();
 }

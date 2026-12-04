@@ -41,7 +41,7 @@ class ChooseImageSourceBottomSheet extends ConsumerWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Scan Receipt',
+                  context.l10n.scanReceiptTitle,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -57,7 +57,7 @@ class ChooseImageSourceBottomSheet extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
-                      '$remainingFree free left',
+                      context.l10n.freeAiRemaining(remainingFree),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -69,7 +69,7 @@ class ChooseImageSourceBottomSheet extends ConsumerWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'Take a clear photo or pick one from your library.',
+              context.l10n.scanReceiptSubtitle,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colors.textSecondary,
               ),
@@ -90,7 +90,7 @@ class ChooseImageSourceBottomSheet extends ConsumerWidget {
                       ),
                     ),
                     icon: const Icon(Icons.photo_library_outlined),
-                    label: const Text('Gallery'),
+                    label: Text(context.l10n.galleryLabel),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -107,7 +107,7 @@ class ChooseImageSourceBottomSheet extends ConsumerWidget {
                       ),
                     ),
                     icon: const Icon(Icons.camera_alt_rounded),
-                    label: const Text('Camera'),
+                    label: Text(context.l10n.cameraLabel),
                   ),
                 ),
               ],

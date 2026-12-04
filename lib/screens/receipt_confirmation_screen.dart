@@ -82,7 +82,7 @@ class _ReceiptConfirmationScreenState
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-        appBar: AppBar(title: const Text('Confirm Receipt')),
+        appBar: AppBar(title: Text(context.l10n.confirmReceiptTitle)),
         body: SafeArea(
           child: Align(
             alignment: Alignment.topCenter,
@@ -111,7 +111,7 @@ class _ReceiptConfirmationScreenState
                       color: colors.expense,
                     ),
                     decoration: InputDecoration(
-                      labelText: 'Total Amount',
+                      labelText: context.l10n.totalAmountLabel,
                       prefixText: '$currencySymbol ',
                     ),
                   ),
@@ -120,11 +120,13 @@ class _ReceiptConfirmationScreenState
                     key: const ValueKey('receipt_merchant_field'),
                     controller: _merchantController,
                     textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(labelText: 'Merchant'),
+                    decoration: InputDecoration(
+                      labelText: context.l10n.merchantLabel,
+                    ),
                   ),
                   const SizedBox(height: 18),
                   Text(
-                    'Category',
+                    context.l10n.categoryLabel,
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
                           color: colors.textSecondary,
                           fontWeight: FontWeight.w600,
@@ -177,7 +179,9 @@ class _ReceiptConfirmationScreenState
                     ),
                     icon: const Icon(Icons.check_circle_outline_rounded),
                     label: Text(
-                      _isSaving ? 'Saving...' : 'Save Receipt',
+                      _isSaving
+                          ? context.l10n.savingLabel
+                          : context.l10n.saveReceipt,
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
@@ -220,7 +224,7 @@ class _ReceiptConfirmationScreenState
 
     if (parsedAmount == null || parsedAmount <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter a valid total amount.')),
+        SnackBar(content: Text(context.l10n.invalidAmountError)),
       );
       return;
     }
@@ -342,7 +346,7 @@ class _ReceiptDateRow extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Text(
-              'Date',
+              context.l10n.dateLabel,
               style: TextStyle(color: colors.textSecondary),
             ),
             const Spacer(),
@@ -379,7 +383,7 @@ class _ReceiptLineItemsTile extends StatelessWidget {
       child: ExpansionTile(
         shape: const Border(),
         title: Text(
-          'Line Items (${items.length})',
+          context.l10n.lineItemsCount(items.length),
           style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
         ),
         children: items.map((item) {

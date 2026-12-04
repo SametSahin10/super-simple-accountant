@@ -40,9 +40,12 @@ class QuickCaptureDock extends StatelessWidget {
                 ),
               ),
               icon: const Icon(Icons.mic_rounded, size: 20),
-              label: const Text(
-                'Voice',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+              label: Text(
+                context.l10n.voiceAction,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 15,
+                ),
               ),
             ),
           ),
@@ -52,7 +55,7 @@ class QuickCaptureDock extends StatelessWidget {
             child: _SecondaryDockButton(
               key: const ValueKey('scan_receipt_dock_button'),
               icon: Icons.document_scanner_outlined,
-              label: 'Scan',
+              label: context.l10n.scanAction,
               onTap: onScanTap,
             ),
           ),
@@ -62,7 +65,7 @@ class QuickCaptureDock extends StatelessWidget {
             child: _SecondaryDockButton(
               key: const ValueKey('manual_add_dock_button'),
               icon: Icons.add_rounded,
-              label: 'Add',
+              label: context.l10n.addAction,
               onTap: onManualAddTap,
             ),
           ),

@@ -15,13 +15,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get addEntry => 'Kayıt Ekle';
 
   @override
+  String get editEntry => 'Kaydı Düzenle';
+
+  @override
   String get seeMore => 'Daha fazla';
 
   @override
   String get noDescription => 'Açıklama yok';
 
   @override
-  String get amountTextFieldHint => 'Miktar';
+  String get amountTextFieldHint => 'Tutar';
 
   @override
   String get descriptionTextFieldHint => 'Açıklama (isteğe bağlı)';
@@ -31,6 +34,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get categoryDropdownHint => 'Kategori (isteğe bağlı)';
+
+  @override
+  String get categoryLabel => 'Kategori';
 
   @override
   String get categoryFoodAndDrinks => 'Yiyecek & İçecek';
@@ -57,10 +63,25 @@ class AppLocalizationsTr extends AppLocalizations {
   String get exportEntries => 'Dışa Aktar';
 
   @override
-  String get exportingEntries => 'Dışa Aktarılıyor...';
+  String get exportFormatTitle => 'Kayıtları Dışa Aktar';
 
   @override
-  String get exportEntriesError => 'Dışa Aktarılırken bir hata oluştu.';
+  String get exportPdfTitle => 'PDF olarak dışa aktar';
+
+  @override
+  String get exportPdfSubtitle => 'Özet ve düzenli işlem tablosu';
+
+  @override
+  String get exportCsvTitle => 'CSV olarak dışa aktar';
+
+  @override
+  String get exportCsvSubtitle => 'Excel veya Numbers için tablo dosyası';
+
+  @override
+  String get exportingEntries => 'Dışa aktarılıyor...';
+
+  @override
+  String get exportEntriesError => 'Dışa aktarılırken bir hata oluştu.';
 
   @override
   String get deleteEntry => 'Sil';
@@ -69,11 +90,35 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cancel => 'İptal';
 
   @override
-  String get deleteEntryDialogTitle => 'Kayıt Sil';
+  String get done => 'Tamam';
+
+  @override
+  String get tryAgain => 'Tekrar Dene';
+
+  @override
+  String get recordAgain => 'Tekrar Kaydet';
+
+  @override
+  String get saveEntry => 'Kaydet';
+
+  @override
+  String get saveChanges => 'Değişiklikleri Kaydet';
+
+  @override
+  String get saveReceipt => 'Fişi Kaydet';
+
+  @override
+  String get savingLabel => 'Kaydediliyor...';
+
+  @override
+  String get invalidAmountError => 'Lütfen geçerli bir tutar girin.';
+
+  @override
+  String get deleteEntryDialogTitle => 'Kaydı Sil';
 
   @override
   String get deleteEntryDialogContent =>
-      'Bu kaydı silmek istediğin emin misin?';
+      'Bu kaydı silmek istediğinden emin misin?';
 
   @override
   String get home_bottom_navigation_label => 'Ana Sayfa';
@@ -83,6 +128,193 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get about_bottom_navigation_label => 'Hakkında';
+
+  @override
+  String get settingsNavLabel => 'Ayarlar';
+
+  @override
+  String get netBalance => 'Net Bakiye';
+
+  @override
+  String get incomeLabel => 'Gelir';
+
+  @override
+  String get expensesLabel => 'Gider';
+
+  @override
+  String get expenseLabel => 'Gider';
+
+  @override
+  String get todayLabel => 'Bugün';
+
+  @override
+  String get yesterdayLabel => 'Dün';
+
+  @override
+  String get dateLabel => 'Tarih';
+
+  @override
+  String get noEntriesThisMonth => 'Bu ay henüz kayıt yok';
+
+  @override
+  String get noEntriesThisMonthHint =>
+      'Saniyeler içinde gider veya gelir eklemek için Ses, Tara veya Ekle düğmesine dokun.';
+
+  @override
+  String get voiceAction => 'Ses';
+
+  @override
+  String get scanAction => 'Tara';
+
+  @override
+  String get addAction => 'Ekle';
+
+  @override
+  String get voiceToEntryTitle => 'Sesle Kayıt';
+
+  @override
+  String get voiceHintExample =>
+      'Örnek: \"Öğle yemeği 350 lira ve kahve 120 lira\"';
+
+  @override
+  String get voiceAnalyzing => 'Ses çözümleniyor ve kayıtlar çıkarılıyor...';
+
+  @override
+  String get voicePermissionRequired =>
+      'Sesli kayıt için mikrofon izni gereklidir.';
+
+  @override
+  String get voiceParseError => 'Kayıt anlaşılamadı. Lütfen tekrar deneyin.';
+
+  @override
+  String get voiceNoAmountsDetected =>
+      'Tutar algılanamadı. Örnek: \"Öğle yemeği 250 lira\" demeyi deneyin.';
+
+  @override
+  String get reviewVoiceEntrySingle => 'Sesli Kaydı İncele';
+
+  @override
+  String reviewVoiceEntriesCount(int count) {
+    return '$count Sesli Kaydı İncele';
+  }
+
+  @override
+  String saveAllCount(int count) {
+    return 'Tümünü Kaydet ($count)';
+  }
+
+  @override
+  String get noEntriesToSave => 'Kaydedilecek öğe yok.';
+
+  @override
+  String get savedVoiceEntrySingle => '1 sesli kayıt kaydedildi.';
+
+  @override
+  String savedVoiceEntriesCount(int count) {
+    return '$count sesli kayıt kaydedildi.';
+  }
+
+  @override
+  String freeAiRemaining(int count) {
+    return '$count ücretsiz hak';
+  }
+
+  @override
+  String get scanReceiptTitle => 'Fiş Tara';
+
+  @override
+  String get scanReceiptSubtitle =>
+      'Net bir fotoğraf çekin veya galeriden seçin.';
+
+  @override
+  String get galleryLabel => 'Galeri';
+
+  @override
+  String get cameraLabel => 'Kamera';
+
+  @override
+  String get analyzingReceipt => 'Fiş analiz ediliyor...';
+
+  @override
+  String get receiptAnalyzeFailed =>
+      'Fiş net okunamadı. Lütfen daha aydınlık bir fotoğraf deneyin.';
+
+  @override
+  String get receiptScanError => 'Fiş taranamadı. Lütfen tekrar deneyin.';
+
+  @override
+  String get confirmReceiptTitle => 'Fişi Onayla';
+
+  @override
+  String get totalAmountLabel => 'Toplam Tutar';
+
+  @override
+  String get merchantLabel => 'İşletme';
+
+  @override
+  String lineItemsCount(int count) {
+    return 'Kalemler ($count)';
+  }
+
+  @override
+  String get preferencesSection => 'Tercihler';
+
+  @override
+  String get currencyLabel => 'Para Birimi';
+
+  @override
+  String get selectCurrencyTitle => 'Para Birimi Seç';
+
+  @override
+  String get currencyAutoLabel => 'Otomatik (Cihaz Dili)';
+
+  @override
+  String get appearanceLabel => 'Görünüm';
+
+  @override
+  String get themeSystem => 'Sistem varsayılanı';
+
+  @override
+  String get themeLight => 'Açık';
+
+  @override
+  String get themeDark => 'Koyu';
+
+  @override
+  String get accountAndPlusSection => 'Hesap ve Plus';
+
+  @override
+  String get plusTitle => 'Super Simple Plus';
+
+  @override
+  String get plusActiveSubtitle => 'Aktif — Sınırsız YZ ve Bulut Eşitleme';
+
+  @override
+  String get plusInactiveSubtitle =>
+      'Sınırsız ses, fiş tarama ve eşitlemeyi açın';
+
+  @override
+  String get cloudSyncAccountTitle => 'Bulut Eşitleme Hesabı';
+
+  @override
+  String get cloudSyncSignedIn => 'Giriş yapıldı';
+
+  @override
+  String get cloudSyncOptionalSubtitle =>
+      'İsteğe bağlı — Çoklu cihaz yedeği için giriş yapın';
+
+  @override
+  String get signOutLabel => 'Çıkış yap';
+
+  @override
+  String get incomeVsExpensesTitle => 'Gelir ve Giderler';
+
+  @override
+  String get categoryBreakdownTitle => 'Kategoriye Göre Harcama';
+
+  @override
+  String get noExpensesToBreakDown =>
+      'Kategori dağılımı için henüz gider kaydı yok.';
 
   @override
   String get day_of_week_monday => 'Pzt';
@@ -195,5 +427,5 @@ class AppLocalizationsTr extends AppLocalizations {
       'Kullandığımız ikonlar ve illüstrasyonlar';
 
   @override
-  String get copyright_text => '© 2024 Kolay Muhasebe\nTüm hakları saklıdır.';
+  String get copyright_text => '© 2026 Kolay Muhasebe\nTüm hakları saklıdır.';
 }

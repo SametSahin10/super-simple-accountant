@@ -1,12 +1,15 @@
 {
+  "@@locale": "en",
   "appTitle": "Super Simple Accountant",
   "addEntry": "Add Entry",
+  "editEntry": "Edit Entry",
   "seeMore": "See more",
   "noDescription": "No description",
   "amountTextFieldHint": "Amount",
   "descriptionTextFieldHint": "Description (optional)",
   "allEntries": "All Entries",
   "categoryDropdownHint": "Category (optional)",
+  "categoryLabel": "Category",
   "categoryFoodAndDrinks": "Food & Drinks",
   "categoryShopping": "Shopping",
   "categoryTransport": "Transport",
@@ -15,15 +18,119 @@
   "categoryHealth": "Health",
   "categoryOther": "Other",
   "exportEntries": "Export",
+  "exportFormatTitle": "Export Entries",
+  "exportPdfTitle": "Export as PDF",
+  "exportPdfSubtitle": "Formatted summary & transaction table",
+  "exportCsvTitle": "Export as CSV",
+  "exportCsvSubtitle": "Spreadsheet-ready file for Excel or Numbers",
   "exportingEntries": "Exporting entries...",
   "exportEntriesError": "Error exporting entries.",
   "deleteEntry": "Delete",
   "cancel": "Cancel",
+  "done": "Done",
+  "tryAgain": "Try Again",
+  "recordAgain": "Record Again",
+  "saveEntry": "Save Entry",
+  "saveChanges": "Save Changes",
+  "saveReceipt": "Save Receipt",
+  "savingLabel": "Saving...",
+  "invalidAmountError": "Please enter a valid amount.",
   "deleteEntryDialogTitle": "Delete entry",
   "deleteEntryDialogContent": "Are you sure you want to delete this entry?",
   "home_bottom_navigation_label": "Home",
   "reports_bottom_navigation_label": "Reports",
   "about_bottom_navigation_label": "About",
+  "settingsNavLabel": "Settings",
+  "netBalance": "Net Balance",
+  "incomeLabel": "Income",
+  "expensesLabel": "Expenses",
+  "expenseLabel": "Expense",
+  "todayLabel": "Today",
+  "yesterdayLabel": "Yesterday",
+  "dateLabel": "Date",
+  "noEntriesThisMonth": "No entries this month",
+  "noEntriesThisMonthHint": "Tap Voice, Scan, or Add below to track an expense or income in seconds.",
+  "voiceAction": "Voice",
+  "scanAction": "Scan",
+  "addAction": "Add",
+  "voiceToEntryTitle": "Voice to Entry",
+  "voiceHintExample": "Try: \"18.50 lunch at Sweetgreen and 4.50 coffee\"",
+  "voiceAnalyzing": "Transcribing & extracting entries...",
+  "voicePermissionRequired": "Microphone permission is required to record voice entries.",
+  "voiceParseError": "Could not understand the recording. Please try again.",
+  "voiceNoAmountsDetected": "No amounts were detected. Try saying e.g. \"12 dollars for lunch\".",
+  "reviewVoiceEntrySingle": "Review Voice Entry",
+  "reviewVoiceEntriesCount": "Review {count} Voice Entries",
+  "@reviewVoiceEntriesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveAllCount": "Save All ({count})",
+  "@saveAllCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noEntriesToSave": "No entries to save.",
+  "savedVoiceEntrySingle": "Saved 1 voice entry.",
+  "savedVoiceEntriesCount": "Saved {count} voice entries.",
+  "@savedVoiceEntriesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "freeAiRemaining": "{count} free left",
+  "@freeAiRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scanReceiptTitle": "Scan Receipt",
+  "scanReceiptSubtitle": "Take a clear photo or pick one from your library.",
+  "galleryLabel": "Gallery",
+  "cameraLabel": "Camera",
+  "analyzingReceipt": "Analyzing receipt...",
+  "receiptAnalyzeFailed": "Could not read receipt clearly. Please try a brighter photo.",
+  "receiptScanError": "Failed to scan receipt. Please try again.",
+  "confirmReceiptTitle": "Confirm Receipt",
+  "totalAmountLabel": "Total Amount",
+  "merchantLabel": "Merchant",
+  "lineItemsCount": "Line Items ({count})",
+  "@lineItemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "preferencesSection": "Preferences",
+  "currencyLabel": "Currency",
+  "selectCurrencyTitle": "Select Currency",
+  "currencyAutoLabel": "Auto (Device Locale)",
+  "appearanceLabel": "Appearance",
+  "themeSystem": "System default",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "accountAndPlusSection": "Account & Plus",
+  "plusTitle": "Super Simple Plus",
+  "plusActiveSubtitle": "Active — Unlimited AI & Cloud Sync",
+  "plusInactiveSubtitle": "Unlock unlimited AI voice, receipts & sync",
+  "cloudSyncAccountTitle": "Cloud Sync Account",
+  "cloudSyncSignedIn": "Signed in",
+  "cloudSyncOptionalSubtitle": "Optional — Sign in for multi-device backup",
+  "signOutLabel": "Sign out",
+  "incomeVsExpensesTitle": "Income vs. Expenses",
+  "categoryBreakdownTitle": "Spending by Category",
+  "noExpensesToBreakDown": "No expense entries yet for category breakdown.",
   "day_of_week_monday": "Mon",
   "day_of_week_tuesday": "Tue",
   "day_of_week_wednesday": "Wed",
@@ -45,11 +152,9 @@
   "reports_bottom_label_december": "Dec",
   "reports_bottom_label_week": "Week",
   "reports_screen_title": "Reports",
-
   "reports_screen_grouping_daily": "Daily",
   "reports_screen_grouping_weekly": "Weekly",
   "reports_screen_grouping_monthly": "Monthly",
-
   "about_screen_title": "About",
   "no_entries_found": "No entries found.\nAdd some entries to get started!",
   "app_name": "Super Simple Accountant",
@@ -62,5 +167,5 @@
   "contact_subtitle": "Send us an email",
   "attributions_title": "Attributions",
   "attributions_subtitle": "Icons and illustrations we used",
-  "copyright_text": "© 2024 Super Simple Accountant\nAll rights reserved."
+  "copyright_text": "© 2026 Super Simple Accountant\nAll rights reserved."
 }

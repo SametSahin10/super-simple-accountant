@@ -57,10 +57,10 @@ class _MainScreenState extends ConsumerState<MainScreen> {
             selectedIcon: const Icon(Icons.bar_chart_rounded),
             label: context.l10n.reports_bottom_navigation_label,
           ),
-          const NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings_rounded),
-            label: 'Settings',
+          NavigationDestination(
+            icon: const Icon(Icons.settings_outlined),
+            selectedIcon: const Icon(Icons.settings_rounded),
+            label: context.l10n.settingsNavLabel,
           ),
         ],
       ),

@@ -6,7 +6,6 @@ import 'package:super_simple_accountant/models/entry.dart';
 import 'package:super_simple_accountant/state/entries_state_notifier.dart';
 import 'package:super_simple_accountant/state/providers.dart';
 import 'package:super_simple_accountant/widgets/entry_list_tile.dart';
-import 'package:super_simple_accountant/widgets/responsive_app_bar.dart';
 
 class AllEntriesScreen extends ConsumerWidget {
   const AllEntriesScreen({super.key});
@@ -14,40 +13,48 @@ class AllEntriesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final entriesStateModel = ref.watch(entriesStateProvider);
-    final allEntries = entriesStateModel.entries;
+    final copyOfAllEntries = List<Entry>.from(entriesStateModel.entries)
+      ..sort((first, second) => second.createdAt.compareTo(first.createdAt));
 
-    final copyOfAllEntries = List<Entry>.from(allEntries);
-
-    copyOfAllEntries.sort((first, second) {
-      return second.createdAt.compareTo(first.createdAt);
-    });
-
-    final currencyFormatter = ref.watch(currencyFormatterProvider);
+    final currencyFormatter = ref.watch(currencyFormatterProvider)!;
+    final colors = context.appColors;
 
     return Scaffold(
-      appBar: ResponsiveAppBar(
-        context: context,
-        title: context.l10n.allEntries,
-        showMenu: true,
-        onExport: () {
-          final exportEntriesController = ExportEntriesController(
-            currencyFormatter: currencyFormatter!,
-          );
-
-          exportEntriesController.onExport(context, copyOfAllEntries);
-        },
+      appBar: AppBar(
+        title: Text(context.l10n.allEntries),
+        actions: [
+          if (copyOfAllEntries.isNotEmpty)
+            IconButton(
+              icon: const Icon(Icons.ios_share_rounded),
+              tooltip: context.l10n.exportEntries,
+              onPressed: () {
+                ExportEntriesController(currencyFormatter: currencyFormatter)
+                    .showExportFormatSheet(context, copyOfAllEntries);
+              },
+            ),
+        ],
       ),
-      body: Center(
-        child: SizedBox(
-          width: context.largerThanMobile ? context.width * 0.3 : context.width,
-          child: ListView(
-            shrinkWrap: context.largerThanMobile ? true : false,
-            children: copyOfAllEntries.map(_toEntryListTile).toList(),
-          ),
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: copyOfAllEntries.isEmpty
+              ? Center(
+                  child: Text(
+                    context.l10n.no_entries_found,
+                    textAlign: TextAlign.center,
+                  ),
+                )
+              : ListView.separated(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: copyOfAllEntries.length,
+                  separatorBuilder: (_, __) =>
+                      Divider(height: 1, indent: 64, color: colors.border),
+                  itemBuilder: (context, index) =>
+                      EntryListTile(entry: copyOfAllEntries[index]),
+                ),
         ),
       ),
     );
   }
-
-  EntryListTile _toEntryListTile(entry) => EntryListTile(entry: entry);
 }

@@ -81,7 +81,7 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
         appBar: AppBar(
-          title: Text(_isEditing ? 'Edit Entry' : context.l10n.addEntry),
+          title: Text(_isEditing ? context.l10n.editEntry : context.l10n.addEntry),
           actions: [
             if (_isEditing)
               IconButton(
@@ -141,7 +141,7 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
                   ),
                   const SizedBox(height: 20),
                   Text(
-                    'Category',
+                    context.l10n.categoryLabel,
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
                           color: colors.textSecondary,
                           fontWeight: FontWeight.w600,
@@ -184,7 +184,9 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
                       ),
                     ),
                     child: Text(
-                      _isEditing ? 'Save Changes' : 'Save Entry',
+                      _isEditing
+                          ? context.l10n.saveChanges
+                          : context.l10n.saveEntry,
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
@@ -236,7 +238,7 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
 
     if (parsedAmount == null || parsedAmount <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter a valid amount.')),
+        SnackBar(content: Text(context.l10n.invalidAmountError)),
       );
       return;
     }
@@ -327,7 +329,7 @@ class _ExpenseIncomeToggle extends StatelessWidget {
           Expanded(
             child: _ToggleSegment(
               key: const ValueKey('expense_toggle_button'),
-              label: 'Expense',
+              label: context.l10n.expenseLabel,
               selected: isExpense,
               selectedColor: colors.expense,
               onTap: () => onChanged(true),
@@ -336,7 +338,7 @@ class _ExpenseIncomeToggle extends StatelessWidget {
           Expanded(
             child: _ToggleSegment(
               key: const ValueKey('income_toggle_button'),
-              label: 'Income',
+              label: context.l10n.incomeLabel,
               selected: !isExpense,
               selectedColor: colors.income,
               onTap: () => onChanged(false),
@@ -421,7 +423,7 @@ class _DateSelectorTile extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Text(
-              'Date',
+              context.l10n.dateLabel,
               style: TextStyle(
                 color: colors.textSecondary,
                 fontWeight: FontWeight.w500,

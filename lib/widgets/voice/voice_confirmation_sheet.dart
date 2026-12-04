@@ -83,8 +83,8 @@ class _VoiceConfirmationSheetState
                       const SizedBox(height: 14),
                       Text(
                         _drafts.length == 1
-                            ? 'Review Voice Entry'
-                            : 'Review ${_drafts.length} Voice Entries',
+                            ? context.l10n.reviewVoiceEntrySingle
+                            : context.l10n.reviewVoiceEntriesCount(_drafts.length),
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
@@ -108,7 +108,7 @@ class _VoiceConfirmationSheetState
                   child: _drafts.isEmpty
                       ? Center(
                           child: Text(
-                            'No entries to save.',
+                            context.l10n.noEntriesToSave,
                             style: TextStyle(color: colors.textSecondary),
                           ),
                         )
@@ -147,8 +147,8 @@ class _VoiceConfirmationSheetState
                       ),
                       child: Text(
                         _drafts.length <= 1
-                            ? 'Save Entry'
-                            : 'Save All (${_drafts.length})',
+                            ? context.l10n.saveEntry
+                            : context.l10n.saveAllCount(_drafts.length),
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
@@ -261,7 +261,7 @@ class _VoiceConfirmationSheetState
 
     if (savedCount == 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter a valid amount.')),
+        SnackBar(content: Text(context.l10n.invalidAmountError)),
       );
       return;
     }
@@ -345,7 +345,7 @@ class _EditableVoiceEntryCard extends StatelessWidget {
           Row(
             children: [
               ChoiceChip(
-                label: const Text('Expense'),
+                label: Text(context.l10n.expenseLabel),
                 selected: draft.isExpense,
                 onSelected: (_) {
                   draft.isExpense = true;
@@ -354,7 +354,7 @@ class _EditableVoiceEntryCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               ChoiceChip(
-                label: const Text('Income'),
+                label: Text(context.l10n.incomeLabel),
                 selected: !draft.isExpense,
                 onSelected: (_) {
                   draft.isExpense = false;
@@ -393,7 +393,7 @@ class _EditableVoiceEntryCard extends StatelessWidget {
                     color: draft.isExpense ? colors.expense : colors.income,
                   ),
                   decoration: InputDecoration(
-                    labelText: 'Amount',
+                    labelText: context.l10n.amountTextFieldHint,
                     prefixText: '$currencySymbol ',
                   ),
                 ),
@@ -404,8 +404,8 @@ class _EditableVoiceEntryCard extends StatelessWidget {
                 child: TextField(
                   key: ValueKey('voice_description_field_$index'),
                   controller: draft.descriptionController,
-                  decoration: const InputDecoration(
-                    labelText: 'Description',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.descriptionTextFieldHint,
                   ),
                 ),
               ),

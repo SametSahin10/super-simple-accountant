@@ -169,7 +169,7 @@ final class UserStreamProvider
         argument: null,
         retry: null,
         name: r'userStreamProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -188,4 +188,4 @@ final class UserStreamProvider
   }
 }
 
-String _$userStreamHash() => r'51ccce2319acc79ad0fbf0f8824dfef709fa94b7';
+String _$userStreamHash() => r'891d00f2a9a605c37a4e9b0081237f0addbd2787';

@@ -1,10 +1,11 @@
-import 'package:super_simple_accountant/currency_formatter.dart';
-import 'package:super_simple_accountant/models/entry.dart';
-import 'package:super_simple_accountant/assets.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
-import 'package:flutter/services.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:super_simple_accountant/assets.dart';
+import 'package:super_simple_accountant/currency_formatter.dart';
+import 'package:super_simple_accountant/models/entry.dart';
 
 class PdfCreatorService {
   final CurrencyFormatter currencyFormatter;
@@ -18,165 +19,226 @@ class PdfCreatorService {
 
   Future<pw.Document> _generatePdf(List<Entry> entries) async {
     final pdf = pw.Document();
-    final appIcon = kIsWeb ? null : await _loadAppIcon();
+    final appIcon = kIsWeb ? null : await _tryLoadAppIcon();
 
-    final netAmount = entries.fold(0.0, (sum, entry) => sum + entry.amount);
+    final sortedEntries = List<Entry>.from(entries)
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
-    final formattedCurrency = currencyFormatter.format(
-      netAmount,
-      replaceTurkishCurrencySymbol: false,
-    );
+    var income = 0.0;
+    var expenses = 0.0;
+
+    for (final entry in sortedEntries) {
+      if (entry.amount >= 0) {
+        income += entry.amount;
+      } else {
+        expenses += entry.amount.abs();
+      }
+    }
+
+    final netAmount = income - expenses;
+    final generatedDate = DateFormat('MMM d, yyyy').format(DateTime.now());
 
     pdf.addPage(
-      pw.Page(
+      pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
-        build: (context) {
-          return pw.Column(
-            crossAxisAlignment: pw.CrossAxisAlignment.start,
-            children: [
-              if (!kIsWeb) _buildHeaderRow(appIcon!),
-              pw.SizedBox(height: 20),
-              _buildHeader(),
-              pw.SizedBox(height: 20),
-              ...entries.map(_buildEntryRow),
-              pw.Divider(),
-              _buildNetAmount(formattedCurrency),
-              pw.Spacer(),
-              _buildDownloadLink(),
-              pw.SizedBox(height: 10),
-              _buildWebsiteLink(),
-            ],
-          );
-        },
+        margin: const pw.EdgeInsets.all(32),
+        header: (context) => _buildPageHeader(appIcon, generatedDate),
+        footer: (context) => _buildPageFooter(context),
+        build: (context) => [
+          _buildSummaryRow(income, expenses, netAmount),
+          pw.SizedBox(height: 18),
+          _buildEntriesTable(sortedEntries),
+        ],
       ),
     );
 
     return pdf;
   }
 
-  Future<pw.MemoryImage> _loadAppIcon() async {
-    final appIconBytes =
-        (await rootBundle.load(Assets.appIconRounded)).buffer.asUint8List();
-    return pw.MemoryImage(appIconBytes);
+  Future<pw.MemoryImage?> _tryLoadAppIcon() async {
+    try {
+      final bytes =
+          (await rootBundle.load(Assets.appIconRounded)).buffer.asUint8List();
+      return pw.MemoryImage(bytes);
+    } catch (_) {
+      return null;
+    }
   }
 
-  pw.Widget _buildHeaderRow(pw.MemoryImage appIcon) {
-    return pw.Row(
-      mainAxisAlignment: pw.MainAxisAlignment.end,
-      children: [
-        _buildAppIconContainer(appIcon),
-        pw.SizedBox(width: 12),
-        _buildAppTitle(),
-      ],
-    );
-  }
-
-  pw.Widget _buildAppIconContainer(pw.MemoryImage appIcon) {
+  pw.Widget _buildPageHeader(pw.MemoryImage? appIcon, String generatedDate) {
     return pw.Container(
-      height: 40,
-      width: 40,
-      decoration: pw.BoxDecoration(
-        borderRadius: pw.BorderRadius.circular(10),
-        image: pw.DecorationImage(image: appIcon),
-      ),
-    );
-  }
-
-  pw.Widget _buildAppTitle() {
-    return pw.Text(
-      'Super Simple Accountant',
-      style: const pw.TextStyle(fontSize: 18),
-    );
-  }
-
-  pw.Widget _buildHeader() {
-    return pw.Header(
-      level: 0,
-      child: pw.Text('Entries', style: const pw.TextStyle(fontSize: 24)),
-    );
-  }
-
-  pw.Widget _buildDownloadLink() {
-    return pw.Center(
-      child: pw.UrlLink(
-        destination:
-            'https://play.google.com/store/apps/details?id=com.super_simple_accountant.app&pli=1',
-        child: pw.Text(
-          'Download Now!',
-          style: const pw.TextStyle(
-            color: PdfColors.blue,
-            decoration: pw.TextDecoration.underline,
-          ),
+      margin: const pw.EdgeInsets.only(bottom: 16),
+      padding: const pw.EdgeInsets.only(bottom: 10),
+      decoration: const pw.BoxDecoration(
+        border: pw.Border(
+          bottom: pw.BorderSide(color: PdfColors.grey300, width: 1),
         ),
       ),
-    );
-  }
-
-  pw.Widget _buildWebsiteLink() {
-    return pw.Center(
-      child: pw.UrlLink(
-        destination: 'https://simpleaccountant.app',
-        child: pw.Text(
-          'simpleaccountant.app',
-          style: const pw.TextStyle(
-            color: PdfColors.blue,
-            decoration: pw.TextDecoration.underline,
-          ),
-        ),
-      ),
-    );
-  }
-
-  pw.Widget _buildEntryRow(Entry entry) {
-    return pw.Container(
-      margin: const pw.EdgeInsets.only(bottom: 10),
       child: pw.Row(
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
         children: [
-          _buildEntryDescription(entry),
-          _buildEntryAmount(entry),
+          pw.Row(
+            children: [
+              if (appIcon != null) ...[
+                pw.ClipRRect(
+                  horizontalRadius: 6,
+                  verticalRadius: 6,
+                  child: pw.Image(appIcon, width: 28, height: 28),
+                ),
+                pw.SizedBox(width: 10),
+              ],
+              pw.Text(
+                'Super Simple Accountant',
+                style: pw.TextStyle(
+                  fontSize: 16,
+                  fontWeight: pw.FontWeight.bold,
+                  color: PdfColor.fromHex('#0F8B6D'),
+                ),
+              ),
+            ],
+          ),
+          pw.Text(
+            'Statement - $generatedDate',
+            style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey700),
+          ),
         ],
       ),
     );
   }
 
-  pw.Widget _buildNetAmount(String formattedCurrency) {
+  pw.Widget _buildSummaryRow(double income, double expenses, double net) {
     return pw.Row(
       children: [
-        pw.Spacer(),
-        pw.Text(
-          formattedCurrency,
-          style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold),
+        pw.Expanded(
+          child: _buildSummaryBox(
+            label: 'Income',
+            value: currencyFormatter.format(
+              income,
+              replaceTurkishCurrencySymbol: false,
+            ),
+            valueColor: PdfColor.fromHex('#0E9F6E'),
+          ),
+        ),
+        pw.SizedBox(width: 10),
+        pw.Expanded(
+          child: _buildSummaryBox(
+            label: 'Expenses',
+            value: currencyFormatter.format(
+              expenses,
+              replaceTurkishCurrencySymbol: false,
+            ),
+            valueColor: PdfColor.fromHex('#E05252'),
+          ),
+        ),
+        pw.SizedBox(width: 10),
+        pw.Expanded(
+          child: _buildSummaryBox(
+            label: 'Net Balance',
+            value: currencyFormatter.format(
+              net,
+              replaceTurkishCurrencySymbol: false,
+            ),
+            valueColor: PdfColors.black,
+          ),
         ),
       ],
     );
   }
 
-  pw.Widget _buildEntryDescription(Entry entry) {
-    final description = entry.description;
-    final entryExists = description != null && description.isNotEmpty;
-
-    return pw.Text(
-      entryExists ? description : 'No description',
-      style: const pw.TextStyle(fontSize: 14),
+  pw.Widget _buildSummaryBox({
+    required String label,
+    required String value,
+    required PdfColor valueColor,
+  }) {
+    return pw.Container(
+      padding: const pw.EdgeInsets.all(10),
+      decoration: pw.BoxDecoration(
+        color: PdfColor.fromHex('#F7F8FA'),
+        borderRadius: pw.BorderRadius.circular(6),
+        border: pw.Border.all(color: PdfColors.grey300),
+      ),
+      child: pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.Text(
+            label,
+            style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
+          ),
+          pw.SizedBox(height: 4),
+          pw.Text(
+            value,
+            style: pw.TextStyle(
+              fontSize: 13,
+              fontWeight: pw.FontWeight.bold,
+              color: valueColor,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
-  pw.Widget _buildEntryAmount(Entry entry) {
-    final amountPrefixSign = entry.amount.isNegative ? "" : "+";
+  pw.Widget _buildEntriesTable(List<Entry> entries) {
+    final headers = ['Date', 'Category', 'Description', 'Amount'];
+    final data = entries.map((entry) {
+      final dateStr = DateFormat('yyyy-MM-dd').format(entry.createdAt);
+      final categoryStr = entry.category?.name ?? 'Other';
+      final desc = (entry.description ?? '').trim().isNotEmpty
+          ? entry.description!.trim()
+          : 'No description';
 
-    final formattedCurrency = currencyFormatter.format(
-      entry.amount,
-      replaceTurkishCurrencySymbol: false,
+      final sign = entry.amount.isNegative ? '' : '+';
+      final formatted = currencyFormatter.format(
+        entry.amount,
+        replaceTurkishCurrencySymbol: false,
+      );
+
+      return [dateStr, categoryStr, desc, '$sign$formatted'];
+    }).toList();
+
+    return pw.TableHelper.fromTextArray(
+      headers: headers,
+      data: data,
+      headerStyle: pw.TextStyle(
+        fontSize: 10,
+        fontWeight: pw.FontWeight.bold,
+        color: PdfColors.white,
+      ),
+      headerDecoration: pw.BoxDecoration(
+        color: PdfColor.fromHex('#0F8B6D'),
+      ),
+      cellStyle: const pw.TextStyle(fontSize: 9),
+      cellPadding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      oddRowDecoration: pw.BoxDecoration(
+        color: PdfColor.fromHex('#F7F8FA'),
+      ),
+      cellAlignments: {
+        0: pw.Alignment.centerLeft,
+        1: pw.Alignment.centerLeft,
+        2: pw.Alignment.centerLeft,
+        3: pw.Alignment.centerRight,
+      },
     );
+  }
 
-    final amountText = amountPrefixSign + formattedCurrency;
-
-    return pw.Text(
-      amountText,
-      style: pw.TextStyle(
-        fontSize: 14,
-        color: entry.amount.isNegative ? PdfColors.red : PdfColors.green,
+  pw.Widget _buildPageFooter(pw.Context context) {
+    return pw.Container(
+      margin: const pw.EdgeInsets.only(top: 12),
+      child: pw.Row(
+        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+        children: [
+          pw.UrlLink(
+            destination: 'https://simpleaccountant.app',
+            child: pw.Text(
+              'simpleaccountant.app',
+              style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey600),
+            ),
+          ),
+          pw.Text(
+            'Page ${context.pageNumber} of ${context.pagesCount}',
+            style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey600),
+          ),
+        ],
       ),
     );
   }

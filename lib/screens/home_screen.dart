@@ -180,11 +180,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     if (result.entries.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'No amounts were detected. Try saying e.g. "12 dollars for lunch".',
-          ),
-        ),
+        SnackBar(content: Text(context.l10n.voiceNoAmountsDetected)),
       );
       return;
     }
@@ -201,8 +197,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       SnackBar(
         content: Text(
           savedCount == 1
-              ? 'Saved 1 voice entry.'
-              : 'Saved $savedCount voice entries.',
+              ? context.l10n.savedVoiceEntrySingle
+              : context.l10n.savedVoiceEntriesCount(savedCount),
         ),
       ),
     );
@@ -211,6 +207,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Future<void> _handleReceiptScan(BuildContext context) async {
     final navigator = Navigator.of(context);
     final scaffoldMessenger = ScaffoldMessenger.of(context);
+    final receiptAnalyzeFailedText = context.l10n.receiptAnalyzeFailed;
+    final receiptScanErrorText = context.l10n.receiptScanError;
     final isPlus = ref.read(entitlementProvider) == Entitlement.plus;
 
     if (Firebase.apps.isNotEmpty) {
@@ -242,7 +240,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
       if (!context.mounted) return;
 
-      context.showProgressDialog(text: 'Analyzing receipt...');
+      context.showProgressDialog(text: context.l10n.analyzingReceipt);
       dialogVisible = true;
 
       final receiptData = await scanner.processReceipt(
@@ -257,11 +255,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
       if (receiptData == null) {
         scaffoldMessenger.showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Could not read receipt clearly. Please try a brighter photo.',
-            ),
-          ),
+          SnackBar(content: Text(receiptAnalyzeFailedText)),
         );
         return;
       }
@@ -311,9 +305,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       }
 
       scaffoldMessenger.showSnackBar(
-        const SnackBar(
-          content: Text('Failed to scan receipt. Please try again.'),
-        ),
+        SnackBar(content: Text(receiptScanErrorText)),
       );
     }
   }

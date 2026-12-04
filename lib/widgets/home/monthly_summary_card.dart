@@ -47,7 +47,7 @@ class MonthlySummaryCard extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            'Net Balance',
+            context.l10n.netBalance,
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall?.copyWith(
               color: colors.textSecondary,
@@ -73,7 +73,7 @@ class MonthlySummaryCard extends StatelessWidget {
             children: [
               Expanded(
                 child: _SummaryMetricTile(
-                  label: 'Income',
+                  label: context.l10n.incomeLabel,
                   amountText: currencyFormatter.format(summary.income),
                   icon: Icons.arrow_downward_rounded,
                   accentColor: colors.income,
@@ -83,7 +83,7 @@ class MonthlySummaryCard extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: _SummaryMetricTile(
-                  label: 'Expenses',
+                  label: context.l10n.expensesLabel,
                   amountText: currencyFormatter.format(summary.expenses),
                   icon: Icons.arrow_upward_rounded,
                   accentColor: colors.expense,

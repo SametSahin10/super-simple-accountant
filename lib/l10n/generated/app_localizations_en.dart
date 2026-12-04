@@ -15,6 +15,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addEntry => 'Add Entry';
 
   @override
+  String get editEntry => 'Edit Entry';
+
+  @override
   String get seeMore => 'See more';
 
   @override
@@ -31,6 +34,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoryDropdownHint => 'Category (optional)';
+
+  @override
+  String get categoryLabel => 'Category';
 
   @override
   String get categoryFoodAndDrinks => 'Food & Drinks';
@@ -57,6 +63,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportEntries => 'Export';
 
   @override
+  String get exportFormatTitle => 'Export Entries';
+
+  @override
+  String get exportPdfTitle => 'Export as PDF';
+
+  @override
+  String get exportPdfSubtitle => 'Formatted summary & transaction table';
+
+  @override
+  String get exportCsvTitle => 'Export as CSV';
+
+  @override
+  String get exportCsvSubtitle => 'Spreadsheet-ready file for Excel or Numbers';
+
+  @override
   String get exportingEntries => 'Exporting entries...';
 
   @override
@@ -67,6 +88,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancel => 'Cancel';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get tryAgain => 'Try Again';
+
+  @override
+  String get recordAgain => 'Record Again';
+
+  @override
+  String get saveEntry => 'Save Entry';
+
+  @override
+  String get saveChanges => 'Save Changes';
+
+  @override
+  String get saveReceipt => 'Save Receipt';
+
+  @override
+  String get savingLabel => 'Saving...';
+
+  @override
+  String get invalidAmountError => 'Please enter a valid amount.';
 
   @override
   String get deleteEntryDialogTitle => 'Delete entry';
@@ -83,6 +128,194 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get about_bottom_navigation_label => 'About';
+
+  @override
+  String get settingsNavLabel => 'Settings';
+
+  @override
+  String get netBalance => 'Net Balance';
+
+  @override
+  String get incomeLabel => 'Income';
+
+  @override
+  String get expensesLabel => 'Expenses';
+
+  @override
+  String get expenseLabel => 'Expense';
+
+  @override
+  String get todayLabel => 'Today';
+
+  @override
+  String get yesterdayLabel => 'Yesterday';
+
+  @override
+  String get dateLabel => 'Date';
+
+  @override
+  String get noEntriesThisMonth => 'No entries this month';
+
+  @override
+  String get noEntriesThisMonthHint =>
+      'Tap Voice, Scan, or Add below to track an expense or income in seconds.';
+
+  @override
+  String get voiceAction => 'Voice';
+
+  @override
+  String get scanAction => 'Scan';
+
+  @override
+  String get addAction => 'Add';
+
+  @override
+  String get voiceToEntryTitle => 'Voice to Entry';
+
+  @override
+  String get voiceHintExample =>
+      'Try: \"18.50 lunch at Sweetgreen and 4.50 coffee\"';
+
+  @override
+  String get voiceAnalyzing => 'Transcribing & extracting entries...';
+
+  @override
+  String get voicePermissionRequired =>
+      'Microphone permission is required to record voice entries.';
+
+  @override
+  String get voiceParseError =>
+      'Could not understand the recording. Please try again.';
+
+  @override
+  String get voiceNoAmountsDetected =>
+      'No amounts were detected. Try saying e.g. \"12 dollars for lunch\".';
+
+  @override
+  String get reviewVoiceEntrySingle => 'Review Voice Entry';
+
+  @override
+  String reviewVoiceEntriesCount(int count) {
+    return 'Review $count Voice Entries';
+  }
+
+  @override
+  String saveAllCount(int count) {
+    return 'Save All ($count)';
+  }
+
+  @override
+  String get noEntriesToSave => 'No entries to save.';
+
+  @override
+  String get savedVoiceEntrySingle => 'Saved 1 voice entry.';
+
+  @override
+  String savedVoiceEntriesCount(int count) {
+    return 'Saved $count voice entries.';
+  }
+
+  @override
+  String freeAiRemaining(int count) {
+    return '$count free left';
+  }
+
+  @override
+  String get scanReceiptTitle => 'Scan Receipt';
+
+  @override
+  String get scanReceiptSubtitle =>
+      'Take a clear photo or pick one from your library.';
+
+  @override
+  String get galleryLabel => 'Gallery';
+
+  @override
+  String get cameraLabel => 'Camera';
+
+  @override
+  String get analyzingReceipt => 'Analyzing receipt...';
+
+  @override
+  String get receiptAnalyzeFailed =>
+      'Could not read receipt clearly. Please try a brighter photo.';
+
+  @override
+  String get receiptScanError => 'Failed to scan receipt. Please try again.';
+
+  @override
+  String get confirmReceiptTitle => 'Confirm Receipt';
+
+  @override
+  String get totalAmountLabel => 'Total Amount';
+
+  @override
+  String get merchantLabel => 'Merchant';
+
+  @override
+  String lineItemsCount(int count) {
+    return 'Line Items ($count)';
+  }
+
+  @override
+  String get preferencesSection => 'Preferences';
+
+  @override
+  String get currencyLabel => 'Currency';
+
+  @override
+  String get selectCurrencyTitle => 'Select Currency';
+
+  @override
+  String get currencyAutoLabel => 'Auto (Device Locale)';
+
+  @override
+  String get appearanceLabel => 'Appearance';
+
+  @override
+  String get themeSystem => 'System default';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get accountAndPlusSection => 'Account & Plus';
+
+  @override
+  String get plusTitle => 'Super Simple Plus';
+
+  @override
+  String get plusActiveSubtitle => 'Active — Unlimited AI & Cloud Sync';
+
+  @override
+  String get plusInactiveSubtitle =>
+      'Unlock unlimited AI voice, receipts & sync';
+
+  @override
+  String get cloudSyncAccountTitle => 'Cloud Sync Account';
+
+  @override
+  String get cloudSyncSignedIn => 'Signed in';
+
+  @override
+  String get cloudSyncOptionalSubtitle =>
+      'Optional — Sign in for multi-device backup';
+
+  @override
+  String get signOutLabel => 'Sign out';
+
+  @override
+  String get incomeVsExpensesTitle => 'Income vs. Expenses';
+
+  @override
+  String get categoryBreakdownTitle => 'Spending by Category';
+
+  @override
+  String get noExpensesToBreakDown =>
+      'No expense entries yet for category breakdown.';
 
   @override
   String get day_of_week_monday => 'Mon';
@@ -195,5 +428,5 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get copyright_text =>
-      '© 2024 Super Simple Accountant\nAll rights reserved.';
+      '© 2026 Super Simple Accountant\nAll rights reserved.';
 }

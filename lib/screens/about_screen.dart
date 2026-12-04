@@ -29,7 +29,7 @@ class AboutScreen extends ConsumerWidget {
     final colors = context.appColors;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(title: Text(context.l10n.settingsNavLabel)),
       body: FutureBuilder<PackageInfo>(
         future: PackageInfo.fromPlatform(),
         builder: (context, snapshot) {
@@ -48,15 +48,16 @@ class AboutScreen extends ConsumerWidget {
                     isPlus: entitlement == Entitlement.plus,
                   ),
                   const SizedBox(height: 20),
-                  const _SectionLabel(label: 'Preferences'),
+                  _SectionLabel(label: context.l10n.preferencesSection),
                   const SizedBox(height: 8),
                   _SettingsCard(
                     children: [
                       ListTile(
                         key: const ValueKey('currency_setting_tile'),
                         leading: const Icon(Icons.payments_outlined),
-                        title: const Text('Currency'),
-                        subtitle: Text(_currencyDisplayLabel(preferences)),
+                        title: Text(context.l10n.currencyLabel),
+                        subtitle:
+                            Text(_currencyDisplayLabel(context, preferences)),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: () => _showCurrencyPicker(context, ref, preferences),
                       ),
@@ -64,25 +65,27 @@ class AboutScreen extends ConsumerWidget {
                       ListTile(
                         key: const ValueKey('theme_setting_tile'),
                         leading: const Icon(Icons.palette_outlined),
-                        title: const Text('Appearance'),
-                        subtitle: Text(_themeDisplayLabel(preferences.themeMode)),
+                        title: Text(context.l10n.appearanceLabel),
+                        subtitle: Text(
+                          _themeDisplayLabel(context, preferences.themeMode),
+                        ),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: () => _showThemePicker(context, ref, preferences),
                       ),
                     ],
                   ),
                   const SizedBox(height: 20),
-                  const _SectionLabel(label: 'Account & Plus'),
+                  _SectionLabel(label: context.l10n.accountAndPlusSection),
                   const SizedBox(height: 8),
                   _SettingsCard(
                     children: [
                       ListTile(
                         leading: const Icon(Icons.workspace_premium_outlined),
-                        title: const Text('Super Simple Plus'),
+                        title: Text(context.l10n.plusTitle),
                         subtitle: Text(
                           entitlement == Entitlement.plus
-                              ? 'Active — Unlimited AI & Cloud Sync'
-                              : 'Unlock unlimited AI voice, receipts & sync',
+                              ? context.l10n.plusActiveSubtitle
+                              : context.l10n.plusInactiveSubtitle,
                         ),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: () => _openPaywall(ref),
@@ -90,16 +93,16 @@ class AboutScreen extends ConsumerWidget {
                       Divider(height: 1, indent: 56, color: colors.border),
                       ListTile(
                         leading: const Icon(Icons.cloud_done_outlined),
-                        title: const Text('Cloud Sync Account'),
+                        title: Text(context.l10n.cloudSyncAccountTitle),
                         subtitle: Text(
                           (user != null && !user.isAnonymous)
-                              ? (user.email ?? 'Signed in')
-                              : 'Optional — Sign in for multi-device backup',
+                              ? (user.email ?? context.l10n.cloudSyncSignedIn)
+                              : context.l10n.cloudSyncOptionalSubtitle,
                         ),
                         trailing: (user != null && !user.isAnonymous)
                             ? TextButton(
                                 onPressed: () => FirebaseAuth.instance.signOut(),
-                                child: const Text('Sign out'),
+                                child: Text(context.l10n.signOutLabel),
                               )
                             : const Icon(Icons.chevron_right_rounded),
                         onTap: (user != null && !user.isAnonymous)
@@ -182,9 +185,12 @@ class AboutScreen extends ConsumerWidget {
     );
   }
 
-  String _currencyDisplayLabel(AppPreferences preferences) {
+  String _currencyDisplayLabel(
+    BuildContext context,
+    AppPreferences preferences,
+  ) {
     if (preferences.currencyCode == null) {
-      return 'Auto (Device Locale)';
+      return context.l10n.currencyAutoLabel;
     }
 
     for (final option in supportedCurrencies) {
@@ -196,14 +202,14 @@ class AboutScreen extends ConsumerWidget {
     return preferences.currencyCode!;
   }
 
-  String _themeDisplayLabel(ThemeMode mode) {
+  String _themeDisplayLabel(BuildContext context, ThemeMode mode) {
     switch (mode) {
       case ThemeMode.light:
-        return 'Light';
+        return context.l10n.themeLight;
       case ThemeMode.dark:
-        return 'Dark';
+        return context.l10n.themeDark;
       case ThemeMode.system:
-        return 'System default';
+        return context.l10n.themeSystem;
     }
   }
 
@@ -233,15 +239,18 @@ class AboutScreen extends ConsumerWidget {
           child: ListView(
             shrinkWrap: true,
             children: [
-              const Padding(
-                padding: EdgeInsets.fromLTRB(20, 16, 20, 8),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
                 child: Text(
-                  'Select Currency',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                  context.l10n.selectCurrencyTitle,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               ListTile(
-                title: const Text('Auto (Device Locale)'),
+                title: Text(context.l10n.currencyAutoLabel),
                 trailing: preferences.currencyCode == null
                     ? const Icon(Icons.check_rounded)
                     : null,
@@ -292,16 +301,19 @@ class AboutScreen extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Padding(
-                padding: EdgeInsets.fromLTRB(20, 16, 20, 8),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
                 child: Text(
-                  'Appearance',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                  context.l10n.appearanceLabel,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               for (final mode in ThemeMode.values)
                 ListTile(
-                  title: Text(_themeDisplayLabel(mode)),
+                  title: Text(_themeDisplayLabel(context, mode)),
                   trailing: preferences.themeMode == mode
                       ? const Icon(Icons.check_rounded)
                       : null,

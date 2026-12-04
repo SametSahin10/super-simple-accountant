@@ -253,7 +253,7 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Voice to Entry',
+                  context.l10n.voiceToEntryTitle,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -269,7 +269,7 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
-                      '$remainingFree free left',
+                      context.l10n.freeAiRemaining(remainingFree),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -281,7 +281,7 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Try: "18.50 lunch at Sweetgreen and 4.50 coffee"',
+              context.l10n.voiceHintExample,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colors.textSecondary,
               ),
@@ -295,15 +295,15 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> {
                 ),
               )
             else if (_isAnalyzing)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 28),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 28),
                 child: Column(
                   children: [
-                    CircularProgressIndicator(),
-                    SizedBox(height: 16),
+                    const CircularProgressIndicator(),
+                    const SizedBox(height: 16),
                     Text(
-                      'Transcribing & extracting entries...',
-                      style: TextStyle(fontWeight: FontWeight.w600),
+                      context.l10n.voiceAnalyzing,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
@@ -353,9 +353,9 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> {
                         ),
                       ),
                       icon: const Icon(Icons.check_rounded),
-                      label: const Text(
-                        'Done',
-                        style: TextStyle(fontWeight: FontWeight.w700),
+                      label: Text(
+                        context.l10n.done,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                     ),
                   ),
@@ -426,8 +426,8 @@ class _PermissionDeniedView extends StatelessWidget {
       children: [
         const Icon(Icons.mic_off_rounded, size: 40),
         const SizedBox(height: 12),
-        const Text(
-          'Microphone permission is required to record voice entries.',
+        Text(
+          context.l10n.voicePermissionRequired,
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 18),
@@ -443,7 +443,7 @@ class _PermissionDeniedView extends StatelessWidget {
             Expanded(
               child: FilledButton(
                 onPressed: onRetry,
-                child: const Text('Try Again'),
+                child: Text(context.l10n.tryAgain),
               ),
             ),
           ],
@@ -482,7 +482,7 @@ class _VoiceErrorView extends StatelessWidget {
             Expanded(
               child: FilledButton(
                 onPressed: onRetry,
-                child: const Text('Record Again'),
+                child: Text(context.l10n.recordAgain),
               ),
             ),
           ],

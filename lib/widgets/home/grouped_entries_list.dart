@@ -26,7 +26,7 @@ class GroupedEntriesList extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final group in groupedEntries.entries) ...[
-          _DateSectionHeader(label: _formatSectionDate(group.key)),
+          _DateSectionHeader(label: _formatSectionDate(context, group.key)),
           const SizedBox(height: 8),
           _GroupedEntriesCard(entries: group.value),
           const SizedBox(height: 16),
@@ -51,14 +51,14 @@ class GroupedEntriesList extends StatelessWidget {
     return grouped;
   }
 
-  String _formatSectionDate(DateTime date) {
+  String _formatSectionDate(BuildContext context, DateTime date) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final yesterday = today.subtract(const Duration(days: 1));
 
-    if (date == today) return 'Today';
+    if (date == today) return context.l10n.todayLabel;
 
-    if (date == yesterday) return 'Yesterday';
+    if (date == yesterday) return context.l10n.yesterdayLabel;
 
     return DateFormat('EEE, MMM d').format(date);
   }
@@ -151,7 +151,7 @@ class _EmptyMonthState extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            'No entries this month',
+            context.l10n.noEntriesThisMonth,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w700,
               color: colors.textPrimary,
@@ -159,7 +159,7 @@ class _EmptyMonthState extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Tap Voice, Scan, or Add below to track an expense or income in seconds.',
+            context.l10n.noEntriesThisMonthHint,
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colors.textSecondary,

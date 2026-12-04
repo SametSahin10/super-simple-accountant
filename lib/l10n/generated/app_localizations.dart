@@ -110,6 +110,12 @@ abstract class AppLocalizations {
   /// **'Add Entry'**
   String get addEntry;
 
+  /// No description provided for @editEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Entry'**
+  String get editEntry;
+
   /// No description provided for @seeMore.
   ///
   /// In en, this message translates to:
@@ -145,6 +151,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Category (optional)'**
   String get categoryDropdownHint;
+
+  /// No description provided for @categoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get categoryLabel;
 
   /// No description provided for @categoryFoodAndDrinks.
   ///
@@ -194,6 +206,36 @@ abstract class AppLocalizations {
   /// **'Export'**
   String get exportEntries;
 
+  /// No description provided for @exportFormatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Entries'**
+  String get exportFormatTitle;
+
+  /// No description provided for @exportPdfTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as PDF'**
+  String get exportPdfTitle;
+
+  /// No description provided for @exportPdfSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Formatted summary & transaction table'**
+  String get exportPdfSubtitle;
+
+  /// No description provided for @exportCsvTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as CSV'**
+  String get exportCsvTitle;
+
+  /// No description provided for @exportCsvSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Spreadsheet-ready file for Excel or Numbers'**
+  String get exportCsvSubtitle;
+
   /// No description provided for @exportingEntries.
   ///
   /// In en, this message translates to:
@@ -217,6 +259,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get cancel;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try Again'**
+  String get tryAgain;
+
+  /// No description provided for @recordAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Record Again'**
+  String get recordAgain;
+
+  /// No description provided for @saveEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Entry'**
+  String get saveEntry;
+
+  /// No description provided for @saveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Changes'**
+  String get saveChanges;
+
+  /// No description provided for @saveReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Receipt'**
+  String get saveReceipt;
+
+  /// No description provided for @savingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving...'**
+  String get savingLabel;
+
+  /// No description provided for @invalidAmountError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid amount.'**
+  String get invalidAmountError;
 
   /// No description provided for @deleteEntryDialogTitle.
   ///
@@ -247,6 +337,342 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'About'**
   String get about_bottom_navigation_label;
+
+  /// No description provided for @settingsNavLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsNavLabel;
+
+  /// No description provided for @netBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Net Balance'**
+  String get netBalance;
+
+  /// No description provided for @incomeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get incomeLabel;
+
+  /// No description provided for @expensesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get expensesLabel;
+
+  /// No description provided for @expenseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get expenseLabel;
+
+  /// No description provided for @todayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get todayLabel;
+
+  /// No description provided for @yesterdayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get yesterdayLabel;
+
+  /// No description provided for @dateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get dateLabel;
+
+  /// No description provided for @noEntriesThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries this month'**
+  String get noEntriesThisMonth;
+
+  /// No description provided for @noEntriesThisMonthHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Voice, Scan, or Add below to track an expense or income in seconds.'**
+  String get noEntriesThisMonthHint;
+
+  /// No description provided for @voiceAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice'**
+  String get voiceAction;
+
+  /// No description provided for @scanAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan'**
+  String get scanAction;
+
+  /// No description provided for @addAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get addAction;
+
+  /// No description provided for @voiceToEntryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice to Entry'**
+  String get voiceToEntryTitle;
+
+  /// No description provided for @voiceHintExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Try: \"18.50 lunch at Sweetgreen and 4.50 coffee\"'**
+  String get voiceHintExample;
+
+  /// No description provided for @voiceAnalyzing.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribing & extracting entries...'**
+  String get voiceAnalyzing;
+
+  /// No description provided for @voicePermissionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone permission is required to record voice entries.'**
+  String get voicePermissionRequired;
+
+  /// No description provided for @voiceParseError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not understand the recording. Please try again.'**
+  String get voiceParseError;
+
+  /// No description provided for @voiceNoAmountsDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'No amounts were detected. Try saying e.g. \"12 dollars for lunch\".'**
+  String get voiceNoAmountsDetected;
+
+  /// No description provided for @reviewVoiceEntrySingle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review Voice Entry'**
+  String get reviewVoiceEntrySingle;
+
+  /// No description provided for @reviewVoiceEntriesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Review {count} Voice Entries'**
+  String reviewVoiceEntriesCount(int count);
+
+  /// No description provided for @saveAllCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Save All ({count})'**
+  String saveAllCount(int count);
+
+  /// No description provided for @noEntriesToSave.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries to save.'**
+  String get noEntriesToSave;
+
+  /// No description provided for @savedVoiceEntrySingle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved 1 voice entry.'**
+  String get savedVoiceEntrySingle;
+
+  /// No description provided for @savedVoiceEntriesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {count} voice entries.'**
+  String savedVoiceEntriesCount(int count);
+
+  /// No description provided for @freeAiRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} free left'**
+  String freeAiRemaining(int count);
+
+  /// No description provided for @scanReceiptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan Receipt'**
+  String get scanReceiptTitle;
+
+  /// No description provided for @scanReceiptSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a clear photo or pick one from your library.'**
+  String get scanReceiptSubtitle;
+
+  /// No description provided for @galleryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get galleryLabel;
+
+  /// No description provided for @cameraLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get cameraLabel;
+
+  /// No description provided for @analyzingReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyzing receipt...'**
+  String get analyzingReceipt;
+
+  /// No description provided for @receiptAnalyzeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read receipt clearly. Please try a brighter photo.'**
+  String get receiptAnalyzeFailed;
+
+  /// No description provided for @receiptScanError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to scan receipt. Please try again.'**
+  String get receiptScanError;
+
+  /// No description provided for @confirmReceiptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Receipt'**
+  String get confirmReceiptTitle;
+
+  /// No description provided for @totalAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Amount'**
+  String get totalAmountLabel;
+
+  /// No description provided for @merchantLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Merchant'**
+  String get merchantLabel;
+
+  /// No description provided for @lineItemsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Line Items ({count})'**
+  String lineItemsCount(int count);
+
+  /// No description provided for @preferencesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get preferencesSection;
+
+  /// No description provided for @currencyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get currencyLabel;
+
+  /// No description provided for @selectCurrencyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Currency'**
+  String get selectCurrencyTitle;
+
+  /// No description provided for @currencyAutoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto (Device Locale)'**
+  String get currencyAutoLabel;
+
+  /// No description provided for @appearanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearanceLabel;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @accountAndPlusSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Account & Plus'**
+  String get accountAndPlusSection;
+
+  /// No description provided for @plusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Super Simple Plus'**
+  String get plusTitle;
+
+  /// No description provided for @plusActiveSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Active — Unlimited AI & Cloud Sync'**
+  String get plusActiveSubtitle;
+
+  /// No description provided for @plusInactiveSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock unlimited AI voice, receipts & sync'**
+  String get plusInactiveSubtitle;
+
+  /// No description provided for @cloudSyncAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud Sync Account'**
+  String get cloudSyncAccountTitle;
+
+  /// No description provided for @cloudSyncSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in'**
+  String get cloudSyncSignedIn;
+
+  /// No description provided for @cloudSyncOptionalSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional — Sign in for multi-device backup'**
+  String get cloudSyncOptionalSubtitle;
+
+  /// No description provided for @signOutLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOutLabel;
+
+  /// No description provided for @incomeVsExpensesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Income vs. Expenses'**
+  String get incomeVsExpensesTitle;
+
+  /// No description provided for @categoryBreakdownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending by Category'**
+  String get categoryBreakdownTitle;
+
+  /// No description provided for @noExpensesToBreakDown.
+  ///
+  /// In en, this message translates to:
+  /// **'No expense entries yet for category breakdown.'**
+  String get noExpensesToBreakDown;
 
   /// No description provided for @day_of_week_monday.
   ///
@@ -467,7 +893,7 @@ abstract class AppLocalizations {
   /// No description provided for @copyright_text.
   ///
   /// In en, this message translates to:
-  /// **'© 2024 Super Simple Accountant\nAll rights reserved.'**
+  /// **'© 2026 Super Simple Accountant\nAll rights reserved.'**
   String get copyright_text;
 }
 

@@ -4,90 +4,140 @@ import 'package:share_plus/share_plus.dart';
 import 'package:super_simple_accountant/currency_formatter.dart';
 import 'package:super_simple_accountant/extensions.dart';
 import 'package:super_simple_accountant/models/entry.dart';
+import 'package:super_simple_accountant/services/csv_creator_service.dart';
 import 'package:super_simple_accountant/services/pdf_creator_service.dart';
 import 'package:universal_html/html.dart' as html;
+
+enum ExportFormat { pdf, csv }
 
 class ExportEntriesController {
   final CurrencyFormatter currencyFormatter;
 
   const ExportEntriesController({required this.currencyFormatter});
 
-  void onExport(BuildContext context, List<Entry> copyOfAllEntries) async {
+  Future<void> showExportFormatSheet(
+    BuildContext context,
+    List<Entry> entries,
+  ) async {
+    final format = await showModalBottomSheet<ExportFormat>(
+      context: context,
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 8,
+                  ),
+                  child: Text(
+                    context.l10n.exportFormatTitle,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.picture_as_pdf_outlined),
+                  title: Text(context.l10n.exportPdfTitle),
+                  subtitle: Text(context.l10n.exportPdfSubtitle),
+                  onTap: () => Navigator.of(sheetContext).pop(ExportFormat.pdf),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.table_chart_outlined),
+                  title: Text(context.l10n.exportCsvTitle),
+                  subtitle: Text(context.l10n.exportCsvSubtitle),
+                  onTap: () => Navigator.of(sheetContext).pop(ExportFormat.csv),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    if (format == null || !context.mounted) return;
+
+    if (format == ExportFormat.pdf) {
+      await exportPdf(context, entries);
+    } else {
+      await exportCsv(context, entries);
+    }
+  }
+
+  Future<void> onExport(BuildContext context, List<Entry> entries) =>
+      exportPdf(context, entries);
+
+  Future<void> exportPdf(BuildContext context, List<Entry> entries) async {
+    await _runExport(
+      context: context,
+      extension: 'pdf',
+      mimeType: 'application/pdf',
+      buildBytes: () =>
+          PdfCreatorService(currencyFormatter: currencyFormatter)
+              .createPdf(entries),
+    );
+  }
+
+  Future<void> exportCsv(BuildContext context, List<Entry> entries) async {
+    await _runExport(
+      context: context,
+      extension: 'csv',
+      mimeType: 'text/csv',
+      buildBytes: () async => const CsvCreatorService().createCsvBytes(entries),
+    );
+  }
+
+  Future<void> _runExport({
+    required BuildContext context,
+    required String extension,
+    required String mimeType,
+    required Future<Uint8List> Function() buildBytes,
+  }) async {
+    final navigator = Navigator.of(context);
+    final scaffoldMessenger = ScaffoldMessenger.of(context);
+    final errorText = context.l10n.exportEntriesError;
+
     context.showProgressDialog(text: context.l10n.exportingEntries);
 
     try {
-      final pdfInBytes = await _generatePdf(copyOfAllEntries);
-      final fileName = _generateFileName();
-      await _handleExport(context, pdfInBytes, fileName);
-    } catch (e) {
-      _handleError(context, e);
-      return;
-    }
+      final bytes = await buildBytes();
+      final dateSlug = DateTime.now().toIso8601String().split('T')[0];
+      final fileName = 'entries_$dateSlug.$extension';
 
-    if (context.mounted) Navigator.pop(context);
-  }
+      if (kIsWeb) {
+        _handleWebExport(bytes, fileName, mimeType);
+      } else {
+        final file = XFile.fromData(bytes, name: fileName, mimeType: mimeType);
+        await Share.shareXFiles([file], fileNameOverrides: [fileName]);
+      }
 
-  Future<Uint8List> _generatePdf(List<Entry> entries) async {
-    final pdfCreatorService =
-        PdfCreatorService(currencyFormatter: currencyFormatter);
-    return pdfCreatorService.createPdf(entries);
-  }
+      if (navigator.canPop()) {
+        navigator.pop();
+      }
+    } catch (error) {
+      debugPrint('Error exporting $extension: $error');
 
-  String _generateFileName() {
-    return 'entries_${DateTime.now().toIso8601String().split('T')[0]}.pdf';
-  }
+      if (navigator.canPop()) {
+        navigator.pop();
+      }
 
-  Future<void> _handleExport(
-    BuildContext context,
-    Uint8List pdfInBytes,
-    String fileName,
-  ) async {
-    if (kIsWeb) {
-      _handleWebExport(pdfInBytes, fileName);
-    } else {
-      await _handleMobileExport(context, pdfInBytes, fileName);
+      scaffoldMessenger.showSnackBar(SnackBar(content: Text(errorText)));
     }
   }
 
-  void _handleWebExport(Uint8List pdfInBytes, String fileName) {
-    final blob = html.Blob([pdfInBytes], 'application/pdf');
+  void _handleWebExport(Uint8List bytes, String fileName, String mimeType) {
+    final blob = html.Blob([bytes], mimeType);
     final url = html.Url.createObjectUrlFromBlob(blob);
     final anchor = html.AnchorElement()
       ..href = url
       ..download = fileName;
     anchor.click();
     html.Url.revokeObjectUrl(url);
-  }
-
-  Future<void> _handleMobileExport(
-    BuildContext context,
-    Uint8List pdfInBytes,
-    String fileName,
-  ) async {
-    final pdfFile = XFile.fromData(
-      pdfInBytes,
-      name: fileName,
-      mimeType: 'application/pdf',
-    );
-
-    if (context.mounted) {
-      await Share.shareXFiles(
-        [pdfFile],
-        fileNameOverrides: [fileName],
-      );
-    }
-  }
-
-  void _handleError(BuildContext context, Object error) {
-    debugPrint('Error generating PDF: $error');
-
-    if (context.mounted) {
-      Navigator.pop(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.exportEntriesError),
-        ),
-      );
-    }
   }
 }
