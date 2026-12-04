@@ -31,6 +31,10 @@ sealed class EntrySource with _$EntrySource {
     String? rawText,
   }) = ReceiptEntrySource;
 
+  const factory EntrySource.voice({
+    required String transcript,
+  }) = VoiceEntrySource;
+
   factory EntrySource.fromJson(Map<String, dynamic> json) =>
       _$EntrySourceFromJson(json);
 }

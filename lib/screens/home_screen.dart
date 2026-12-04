@@ -23,6 +23,8 @@ import 'package:super_simple_accountant/widgets/home/grouped_entries_list.dart';
 import 'package:super_simple_accountant/widgets/home/monthly_summary_card.dart';
 import 'package:super_simple_accountant/widgets/home/quick_capture_dock.dart';
 import 'package:super_simple_accountant/widgets/syncing_entries_widget.dart';
+import 'package:super_simple_accountant/widgets/voice/voice_capture_sheet.dart';
+import 'package:super_simple_accountant/widgets/voice/voice_confirmation_sheet.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -146,10 +148,60 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  void _handleVoiceCapture() {
+  Future<void> _handleVoiceCapture() async {
+    final outcome = await showModalBottomSheet<VoiceCaptureOutcome>(
+      context: context,
+      isScrollControlled: true,
+      isDismissible: false,
+      enableDrag: false,
+      builder: (_) => const VoiceCaptureSheet(),
+    );
+
+    if (!mounted || outcome == null) return;
+
+    if (outcome.quotaExceeded) {
+      final paywallResult = await RevenueCatUI.presentPaywall();
+
+      final unlocked = paywallResult == PaywallResult.purchased ||
+          paywallResult == PaywallResult.restored;
+
+      if (unlocked) {
+        await ref.read(entitlementProvider.notifier).refreshEntitlement();
+      }
+
+      return;
+    }
+
+    final result = outcome.result;
+
+    if (result == null) return;
+
+    if (result.entries.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'No amounts were detected. Try saying e.g. "12 dollars for lunch".',
+          ),
+        ),
+      );
+      return;
+    }
+
+    final savedCount = await showModalBottomSheet<int>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => VoiceConfirmationSheet(result: result),
+    );
+
+    if (!mounted || savedCount == null || savedCount == 0) return;
+
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Voice-to-Entry AI is coming right up in the next step.'),
+      SnackBar(
+        content: Text(
+          savedCount == 1
+              ? 'Saved 1 voice entry.'
+              : 'Saved $savedCount voice entries.',
+        ),
       ),
     );
   }

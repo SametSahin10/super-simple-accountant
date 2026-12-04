@@ -363,6 +363,10 @@ EntrySource _$EntrySourceFromJson(
           return ReceiptEntrySource.fromJson(
             json
           );
+                case 'voice':
+          return VoiceEntrySource.fromJson(
+            json
+          );
         
           default:
             throw CheckedFromJsonException(
@@ -421,12 +425,13 @@ extension EntrySourcePatterns on EntrySource {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( BasicEntrySource value)?  basic,TResult Function( ReceiptEntrySource value)?  receipt,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( BasicEntrySource value)?  basic,TResult Function( ReceiptEntrySource value)?  receipt,TResult Function( VoiceEntrySource value)?  voice,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case BasicEntrySource() when basic != null:
 return basic(_that);case ReceiptEntrySource() when receipt != null:
-return receipt(_that);case _:
+return receipt(_that);case VoiceEntrySource() when voice != null:
+return voice(_that);case _:
   return orElse();
 
 }
@@ -444,12 +449,13 @@ return receipt(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( BasicEntrySource value)  basic,required TResult Function( ReceiptEntrySource value)  receipt,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( BasicEntrySource value)  basic,required TResult Function( ReceiptEntrySource value)  receipt,required TResult Function( VoiceEntrySource value)  voice,}){
 final _that = this;
 switch (_that) {
 case BasicEntrySource():
 return basic(_that);case ReceiptEntrySource():
-return receipt(_that);}
+return receipt(_that);case VoiceEntrySource():
+return voice(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -463,12 +469,13 @@ return receipt(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( BasicEntrySource value)?  basic,TResult? Function( ReceiptEntrySource value)?  receipt,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( BasicEntrySource value)?  basic,TResult? Function( ReceiptEntrySource value)?  receipt,TResult? Function( VoiceEntrySource value)?  voice,}){
 final _that = this;
 switch (_that) {
 case BasicEntrySource() when basic != null:
 return basic(_that);case ReceiptEntrySource() when receipt != null:
-return receipt(_that);case _:
+return receipt(_that);case VoiceEntrySource() when voice != null:
+return voice(_that);case _:
   return null;
 
 }
@@ -485,11 +492,12 @@ return receipt(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  basic,TResult Function( String imagePath,  String? imageUrl,  String merchantName,  String? rawText)?  receipt,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  basic,TResult Function( String imagePath,  String? imageUrl,  String merchantName,  String? rawText)?  receipt,TResult Function( String transcript)?  voice,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case BasicEntrySource() when basic != null:
 return basic();case ReceiptEntrySource() when receipt != null:
-return receipt(_that.imagePath,_that.imageUrl,_that.merchantName,_that.rawText);case _:
+return receipt(_that.imagePath,_that.imageUrl,_that.merchantName,_that.rawText);case VoiceEntrySource() when voice != null:
+return voice(_that.transcript);case _:
   return orElse();
 
 }
@@ -507,11 +515,12 @@ return receipt(_that.imagePath,_that.imageUrl,_that.merchantName,_that.rawText);
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  basic,required TResult Function( String imagePath,  String? imageUrl,  String merchantName,  String? rawText)  receipt,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  basic,required TResult Function( String imagePath,  String? imageUrl,  String merchantName,  String? rawText)  receipt,required TResult Function( String transcript)  voice,}) {final _that = this;
 switch (_that) {
 case BasicEntrySource():
 return basic();case ReceiptEntrySource():
-return receipt(_that.imagePath,_that.imageUrl,_that.merchantName,_that.rawText);}
+return receipt(_that.imagePath,_that.imageUrl,_that.merchantName,_that.rawText);case VoiceEntrySource():
+return voice(_that.transcript);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -525,11 +534,12 @@ return receipt(_that.imagePath,_that.imageUrl,_that.merchantName,_that.rawText);
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  basic,TResult? Function( String imagePath,  String? imageUrl,  String merchantName,  String? rawText)?  receipt,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  basic,TResult? Function( String imagePath,  String? imageUrl,  String merchantName,  String? rawText)?  receipt,TResult? Function( String transcript)?  voice,}) {final _that = this;
 switch (_that) {
 case BasicEntrySource() when basic != null:
 return basic();case ReceiptEntrySource() when receipt != null:
-return receipt(_that.imagePath,_that.imageUrl,_that.merchantName,_that.rawText);case _:
+return receipt(_that.imagePath,_that.imageUrl,_that.merchantName,_that.rawText);case VoiceEntrySource() when voice != null:
+return voice(_that.transcript);case _:
   return null;
 
 }
@@ -651,6 +661,81 @@ as String,imageUrl: freezed == imageUrl ? _self.imageUrl : imageUrl // ignore: c
 as String?,merchantName: null == merchantName ? _self.merchantName : merchantName // ignore: cast_nullable_to_non_nullable
 as String,rawText: freezed == rawText ? _self.rawText : rawText // ignore: cast_nullable_to_non_nullable
 as String?,
+  ));
+}
+
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class VoiceEntrySource implements EntrySource {
+  const VoiceEntrySource({required this.transcript,  String? $type}): $type = $type ?? 'voice';
+  factory VoiceEntrySource.fromJson(Map<String, dynamic> json) => _$VoiceEntrySourceFromJson(json);
+
+ final  String transcript;
+
+@JsonKey(name: 'runtimeType')
+final String $type;
+
+
+/// Create a copy of EntrySource
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$VoiceEntrySourceCopyWith<VoiceEntrySource> get copyWith => _$VoiceEntrySourceCopyWithImpl<VoiceEntrySource>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$VoiceEntrySourceToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is VoiceEntrySource&&(identical(other.transcript, transcript) || other.transcript == transcript));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,transcript);
+}
+
+@override
+String toString() {
+    return 'EntrySource.voice(transcript: $transcript)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $VoiceEntrySourceCopyWith<$Res> implements $EntrySourceCopyWith<$Res> {
+  factory $VoiceEntrySourceCopyWith(VoiceEntrySource value, $Res Function(VoiceEntrySource) _then) = _$VoiceEntrySourceCopyWithImpl;
+@useResult
+$Res call({
+ String transcript
+});
+
+
+
+
+}
+/// @nodoc
+class _$VoiceEntrySourceCopyWithImpl<$Res>
+    implements $VoiceEntrySourceCopyWith<$Res> {
+  _$VoiceEntrySourceCopyWithImpl(this._self, this._then);
+
+  final VoiceEntrySource _self;
+  final $Res Function(VoiceEntrySource) _then;
+
+/// Create a copy of EntrySource
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? transcript = null,}) {
+  return _then(VoiceEntrySource(
+transcript: null == transcript ? _self.transcript : transcript // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 

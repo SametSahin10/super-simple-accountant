@@ -41,6 +41,8 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>We require access to your camera to scan receipts.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>We require access to your microphone to log expenses and income by voice.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>We require access to your photo library to scan receipts.</string>
 	<key>UIApplicationSceneManifest</key>

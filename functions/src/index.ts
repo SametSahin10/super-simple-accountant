@@ -10,6 +10,8 @@ admin.initializeApp({
   credential: admin.credential.applicationDefault(),
 });
 
+export { parseVoiceEntry } from "./parse_voice_entry";
+
 export const analyzeReceipt = onCall(
   { enforceAppCheck: true, secrets: [OPENAI_API_KEY, PROMPT_IN_BASE64] },
   async (request) => {

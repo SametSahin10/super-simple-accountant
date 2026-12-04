@@ -55,3 +55,15 @@ Map<String, dynamic> _$ReceiptEntrySourceToJson(ReceiptEntrySource instance) =>
       'rawText': instance.rawText,
       'runtimeType': instance.$type,
     };
+
+VoiceEntrySource _$VoiceEntrySourceFromJson(Map<String, dynamic> json) =>
+    VoiceEntrySource(
+      transcript: json['transcript'] as String,
+      $type: json['runtimeType'] as String?,
+    );
+
+Map<String, dynamic> _$VoiceEntrySourceToJson(VoiceEntrySource instance) =>
+    <String, dynamic>{
+      'transcript': instance.transcript,
+      'runtimeType': instance.$type,
+    };
