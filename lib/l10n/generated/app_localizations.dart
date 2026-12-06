@@ -911,14 +911,38 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingHeroTitle.
   ///
   /// In en, this message translates to:
-  /// **'Talk or snap.\nBudget tracked.'**
+  /// **'Just speak.\nYour budget is tracked.'**
   String get onboardingHeroTitle;
 
   /// No description provided for @onboardingHeroSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Speak naturally or snap a receipt — AI logs your spending cleanly in seconds.'**
+  /// **'Say what you spent in plain words — AI logs every amount, category, and date in seconds.'**
   String get onboardingHeroSubtitle;
+
+  /// No description provided for @onboardingVoiceSampleQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'\"18.50 lunch at Sweetgreen and 4.50 coffee\"'**
+  String get onboardingVoiceSampleQuote;
+
+  /// No description provided for @onboardingVoiceSampleMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-parsed into 2 entries • Any language'**
+  String get onboardingVoiceSampleMeta;
+
+  /// No description provided for @voiceSwitchMethodLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Or switch method'**
+  String get voiceSwitchMethodLabel;
+
+  /// No description provided for @captureOptionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Entry'**
+  String get captureOptionsTitle;
 
   /// No description provided for @onboardingFeatureVoiceTitle.
   ///

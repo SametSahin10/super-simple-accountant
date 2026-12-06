@@ -5,6 +5,7 @@ import 'package:super_simple_accountant/controllers/export_entries_controller.da
 import 'package:super_simple_accountant/enums.dart';
 import 'package:super_simple_accountant/extensions.dart';
 import 'package:super_simple_accountant/models/category_spend.dart';
+import 'package:super_simple_accountant/screens/about_screen.dart';
 import 'package:super_simple_accountant/state/entries_state_notifier.dart';
 import 'package:super_simple_accountant/state/providers.dart';
 import 'package:super_simple_accountant/widgets/reports/category_breakdown_card.dart';
@@ -40,6 +41,15 @@ class ReportsScreen extends ConsumerWidget {
                     .showExportFormatSheet(context, entries);
               },
             ),
+          IconButton(
+            icon: const Icon(Icons.settings_outlined),
+            tooltip: context.l10n.settingsNavLabel,
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const AboutScreen()),
+              );
+            },
+          ),
         ],
       ),
       body: entries.isEmpty

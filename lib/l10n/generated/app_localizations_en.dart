@@ -437,11 +437,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingNext => 'Continue';
 
   @override
-  String get onboardingHeroTitle => 'Talk or snap.\nBudget tracked.';
+  String get onboardingHeroTitle => 'Just speak.\nYour budget is tracked.';
 
   @override
   String get onboardingHeroSubtitle =>
-      'Speak naturally or snap a receipt — AI logs your spending cleanly in seconds.';
+      'Say what you spent in plain words — AI logs every amount, category, and date in seconds.';
+
+  @override
+  String get onboardingVoiceSampleQuote =>
+      '\"18.50 lunch at Sweetgreen and 4.50 coffee\"';
+
+  @override
+  String get onboardingVoiceSampleMeta =>
+      'Auto-parsed into 2 entries • Any language';
+
+  @override
+  String get voiceSwitchMethodLabel => 'Or switch method';
+
+  @override
+  String get captureOptionsTitle => 'Add Entry';
 
   @override
   String get onboardingFeatureVoiceTitle => 'Voice-to-Entry AI';

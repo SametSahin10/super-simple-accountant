@@ -3,8 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
 import 'package:super_simple_accountant/assets.dart';
 import 'package:super_simple_accountant/extensions.dart';
-import 'package:super_simple_accountant/models/app_preferences.dart';
-import 'package:super_simple_accountant/state/app_preferences_notifier.dart';
 import 'package:super_simple_accountant/state/entitlement_notifier.dart';
 import 'package:super_simple_accountant/state/onboarding_notifier.dart';
 
@@ -44,7 +42,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      _PageDots(currentPage: _currentPage, count: 3),
+                      _PageDots(currentPage: _currentPage, count: 2),
                       TextButton(
                         key: const ValueKey('onboarding_skip_button'),
                         onPressed: _completeOnboarding,
@@ -63,14 +61,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         setState(() => _currentPage = index),
                     children: const [
                       _HeroFeaturePage(),
-                      _CurrencyPickerPage(),
                       _TrialOfferPage(),
                     ],
                   ),
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-                  child: _currentPage < 2
+                  child: _currentPage < 1
                       ? SizedBox(
                           width: double.infinity,
                           child: FilledButton(
@@ -210,13 +207,13 @@ class _HeroFeaturePage extends StatelessWidget {
     final theme = Theme.of(context);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
       children: [
         Row(
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(14),
-              child: Image.asset(Assets.appIconRounded, width: 48, height: 48),
+              child: Image.asset(Assets.appIconRounded, width: 44, height: 44),
             ),
             const SizedBox(width: 12),
             Text(
@@ -227,7 +224,9 @@ class _HeroFeaturePage extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 22),
+        const _VoiceHeroShowcase(),
+        const SizedBox(height: 22),
         Text(
           context.l10n.onboardingHeroTitle,
           style: theme.textTheme.headlineMedium?.copyWith(
@@ -243,19 +242,19 @@ class _HeroFeaturePage extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 24),
-        _FeatureHighlightCard(
+        _EditorialFeatureRow(
           icon: Icons.mic_rounded,
           title: context.l10n.onboardingFeatureVoiceTitle,
           subtitle: context.l10n.onboardingFeatureVoiceSubtitle,
         ),
-        const SizedBox(height: 12),
-        _FeatureHighlightCard(
+        const SizedBox(height: 16),
+        _EditorialFeatureRow(
           icon: Icons.document_scanner_outlined,
           title: context.l10n.onboardingFeatureReceiptTitle,
           subtitle: context.l10n.onboardingFeatureReceiptSubtitle,
         ),
-        const SizedBox(height: 12),
-        _FeatureHighlightCard(
+        const SizedBox(height: 16),
+        _EditorialFeatureRow(
           icon: Icons.bolt_rounded,
           title: context.l10n.onboardingFeatureManualTitle,
           subtitle: context.l10n.onboardingFeatureManualSubtitle,
@@ -265,16 +264,8 @@ class _HeroFeaturePage extends StatelessWidget {
   }
 }
 
-class _FeatureHighlightCard extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-
-  const _FeatureHighlightCard({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-  });
+class _VoiceHeroShowcase extends StatelessWidget {
+  const _VoiceHeroShowcase();
 
   @override
   Widget build(BuildContext context) {
@@ -282,22 +273,21 @@ class _FeatureHighlightCard extends StatelessWidget {
     final primary = Theme.of(context).colorScheme.primary;
 
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: colors.card,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colors.border),
+        color: colors.primarySoft,
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
         children: [
           Container(
-            width: 42,
-            height: 42,
+            width: 52,
+            height: 52,
             decoration: BoxDecoration(
-              color: colors.primarySoft,
-              borderRadius: BorderRadius.circular(12),
+              color: primary,
+              shape: BoxShape.circle,
             ),
-            child: Icon(icon, color: primary, size: 22),
+            child: const Icon(Icons.mic_rounded, color: Colors.white, size: 28),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -305,16 +295,21 @@ class _FeatureHighlightCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  title,
-                  style: const TextStyle(
+                  context.l10n.onboardingVoiceSampleQuote,
+                  style: TextStyle(
                     fontWeight: FontWeight.w700,
-                    fontSize: 15,
+                    fontSize: 14,
+                    color: colors.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 4),
                 Text(
-                  subtitle,
-                  style: TextStyle(color: colors.textSecondary, fontSize: 13),
+                  context.l10n.onboardingVoiceSampleMeta,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: primary,
+                  ),
                 ),
               ],
             ),
@@ -325,56 +320,53 @@ class _FeatureHighlightCard extends StatelessWidget {
   }
 }
 
-class _CurrencyPickerPage extends ConsumerWidget {
-  const _CurrencyPickerPage();
+class _EditorialFeatureRow extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+
+  const _EditorialFeatureRow({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+  });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final colors = context.appColors;
-    final theme = Theme.of(context);
-    final selectedCode = ref.watch(appPreferencesProvider).currencyCode;
+    final primary = Theme.of(context).colorScheme.primary;
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          context.l10n.onboardingCurrencyTitle,
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w800,
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: colors.primarySoft,
+            borderRadius: BorderRadius.circular(12),
           ),
+          child: Icon(icon, color: primary, size: 20),
         ),
-        const SizedBox(height: 8),
-        Text(
-          context.l10n.onboardingCurrencySubtitle,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: colors.textSecondary,
-          ),
-        ),
-        const SizedBox(height: 20),
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: [
-            ChoiceChip(
-              key: const ValueKey('onboarding_currency_auto'),
-              label: Text(context.l10n.currencyAutoLabel),
-              selected: selectedCode == null,
-              onSelected: (_) {
-                ref.read(appPreferencesProvider.notifier).setCurrencyCode(null);
-              },
-            ),
-            for (final option in supportedCurrencies)
-              ChoiceChip(
-                key: ValueKey('onboarding_currency_${option.code}'),
-                label: Text('${option.symbol} ${option.code}'),
-                selected: selectedCode == option.code,
-                onSelected: (_) {
-                  ref
-                      .read(appPreferencesProvider.notifier)
-                      .setCurrencyCode(option.code);
-                },
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 15,
+                ),
               ),
-          ],
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                style: TextStyle(color: colors.textSecondary, fontSize: 13),
+              ),
+            ],
+          ),
         ),
       ],
     );

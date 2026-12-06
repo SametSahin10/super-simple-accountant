@@ -4,13 +4,13 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
-  // Light Mode
+  // Light Mode — Royal Purple primary + neutral ledger surfaces
   static const Color canvasLight = Color(0xFFF7F8FA);
   static const Color surfaceLight = Color(0xFFFFFFFF);
-  static const Color surfaceSubtleLight = Color(0xFFEEF2F1);
-  static const Color borderLight = Color(0xFFE5E9EC);
-  static const Color primaryLight = Color(0xFF0F8B6D);
-  static const Color primarySoftLight = Color(0xFFE6F4F0);
+  static const Color surfaceSubtleLight = Color(0xFFF0EEF8);
+  static const Color borderLight = Color(0xFFE5E7F0);
+  static const Color primaryLight = Color(0xFF6344E8);
+  static const Color primarySoftLight = Color(0xFFEEEAFE);
   static const Color textPrimaryLight = Color(0xFF101828);
   static const Color textSecondaryLight = Color(0xFF667085);
   static const Color incomeLight = Color(0xFF0E9F6E);
@@ -21,10 +21,10 @@ class AppColors {
   // Dark Mode
   static const Color canvasDark = Color(0xFF0D1117);
   static const Color surfaceDark = Color(0xFF161B22);
-  static const Color surfaceSubtleDark = Color(0xFF1F2731);
-  static const Color borderDark = Color(0xFF2B3440);
-  static const Color primaryDark = Color(0xFF18B88F);
-  static const Color primarySoftDark = Color(0xFF10322B);
+  static const Color surfaceSubtleDark = Color(0xFF1E1D2C);
+  static const Color borderDark = Color(0xFF2B2D42);
+  static const Color primaryDark = Color(0xFF8B74FF);
+  static const Color primarySoftDark = Color(0xFF231B42);
   static const Color textPrimaryDark = Color(0xFFF3F4F6);
   static const Color textSecondaryDark = Color(0xFF9CA3AF);
   static const Color incomeDark = Color(0xFF22C58B);

@@ -8,21 +8,13 @@ import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 import 'package:super_simple_accountant/enums.dart';
 import 'package:super_simple_accountant/extensions.dart';
+import 'package:super_simple_accountant/models/entry_capture_action.dart';
+import 'package:super_simple_accountant/models/voice_capture_outcome.dart';
 import 'package:super_simple_accountant/models/voice_parse_result.dart';
 import 'package:super_simple_accountant/services/voice_entry_service.dart';
 import 'package:super_simple_accountant/state/ai_quota_notifier.dart';
 import 'package:super_simple_accountant/state/app_preferences_notifier.dart';
 import 'package:super_simple_accountant/state/entitlement_notifier.dart';
-
-class VoiceCaptureOutcome {
-  final VoiceParseResult? result;
-  final bool quotaExceeded;
-
-  const VoiceCaptureOutcome({
-    this.result,
-    this.quotaExceeded = false,
-  });
-}
 
 class VoiceCaptureSheet extends ConsumerStatefulWidget {
   const VoiceCaptureSheet({super.key});
@@ -125,6 +117,21 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> {
       setState(() {
         _errorMessage = 'Could not start microphone recording.';
       });
+    }
+  }
+
+  Future<void> _switchCaptureMethod(EntryCaptureAction action) async {
+    _timer?.cancel();
+    await _amplitudeSub?.cancel();
+
+    if (_isRecording) {
+      await _recorder.stop();
+    }
+
+    await _cleanupTempFile();
+
+    if (mounted) {
+      Navigator.of(context).pop(VoiceCaptureOutcome(switchToAction: action));
     }
   }
 
@@ -362,6 +369,12 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> {
                 ],
               ),
             ],
+            if (!_isAnalyzing) ...[
+              const SizedBox(height: 18),
+              _CaptureMethodSwitcher(
+                onSelectMethod: _switchCaptureMethod,
+              ),
+            ],
           ],
         ),
       ),
@@ -372,6 +385,47 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> {
     final minutes = (totalSeconds ~/ 60).toString().padLeft(2, '0');
     final seconds = (totalSeconds % 60).toString().padLeft(2, '0');
     return '$minutes:$seconds';
+  }
+}
+
+class _CaptureMethodSwitcher extends StatelessWidget {
+  final ValueChanged<EntryCaptureAction> onSelectMethod;
+
+  const _CaptureMethodSwitcher({required this.onSelectMethod});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+
+    return Column(
+      children: [
+        Divider(color: colors.border, height: 1),
+        const SizedBox(height: 12),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              context.l10n.voiceSwitchMethodLabel,
+              style: TextStyle(fontSize: 12, color: colors.textSecondary),
+            ),
+            const SizedBox(width: 8),
+            ActionChip(
+              key: const ValueKey('voice_switch_scan_chip'),
+              avatar: const Icon(Icons.document_scanner_outlined, size: 16),
+              label: Text(context.l10n.scanAction),
+              onPressed: () => onSelectMethod(EntryCaptureAction.scanReceipt),
+            ),
+            const SizedBox(width: 6),
+            ActionChip(
+              key: const ValueKey('voice_switch_manual_chip'),
+              avatar: const Icon(Icons.edit_outlined, size: 16),
+              label: Text(context.l10n.addAction),
+              onPressed: () => onSelectMethod(EntryCaptureAction.manualEntry),
+            ),
+          ],
+        ),
+      ],
+    );
   }
 }
 

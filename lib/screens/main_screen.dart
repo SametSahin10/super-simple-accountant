@@ -3,14 +3,14 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:super_simple_accountant/analytics_events.dart';
-import 'package:super_simple_accountant/extensions.dart';
-import 'package:super_simple_accountant/screens/about_screen.dart';
+import 'package:super_simple_accountant/controllers/entry_capture_controller.dart';
 import 'package:super_simple_accountant/screens/home_screen.dart';
 import 'package:super_simple_accountant/screens/onboarding_screen.dart';
 import 'package:super_simple_accountant/screens/reports_screen.dart';
 import 'package:super_simple_accountant/state/entries_state_notifier.dart';
 import 'package:super_simple_accountant/state/onboarding_notifier.dart';
 import 'package:super_simple_accountant/state/providers.dart';
+import 'package:super_simple_accountant/widgets/main_bottom_bar.dart';
 
 class MainScreen extends ConsumerStatefulWidget {
   const MainScreen({super.key});
@@ -47,31 +47,20 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     const screens = [
       HomeScreen(),
       ReportsScreen(),
-      AboutScreen(),
     ];
+
+    final captureController = EntryCaptureController(
+      context: context,
+      ref: ref,
+    );
 
     return Scaffold(
       body: screens[_selectedIndex],
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: MainBottomBar(
         selectedIndex: _selectedIndex,
-        onDestinationSelected: _onDestinationSelected,
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.home_outlined),
-            selectedIcon: const Icon(Icons.home_rounded),
-            label: context.l10n.home_bottom_navigation_label,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.bar_chart_outlined),
-            selectedIcon: const Icon(Icons.bar_chart_rounded),
-            label: context.l10n.reports_bottom_navigation_label,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.settings_outlined),
-            selectedIcon: const Icon(Icons.settings_rounded),
-            label: context.l10n.settingsNavLabel,
-          ),
-        ],
+        onTabSelected: _onDestinationSelected,
+        onVoiceTap: captureController.startVoiceCapture,
+        onVoiceLongPress: captureController.showQuickCaptureMenu,
       ),
     );
   }
@@ -84,7 +73,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   void _logBottomNavBarItemTap(int index) {
     if (Firebase.apps.isEmpty) return;
 
-    final tabNames = ['home', 'reports', 'settings'];
+    final tabNames = ['home', 'reports'];
     final bottomTabName =
         (index >= 0 && index < tabNames.length) ? tabNames[index] : 'unknown';
 

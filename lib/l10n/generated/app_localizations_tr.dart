@@ -436,11 +436,25 @@ class AppLocalizationsTr extends AppLocalizations {
   String get onboardingNext => 'Devam Et';
 
   @override
-  String get onboardingHeroTitle => 'Konuş veya çek.\nBütçen hazır.';
+  String get onboardingHeroTitle => 'Sadece konuş.\nBütçen anında işlensin.';
 
   @override
   String get onboardingHeroSubtitle =>
-      'Doğalca konuş ya da fiş fotoğrafı çek — yapay zeka saniyeler içinde kaydetsin.';
+      'Harcadıklarını doğalca söyle — yapay zeka tutarı, kategoriyi ve tarihi saniyeler içinde kaydetsin.';
+
+  @override
+  String get onboardingVoiceSampleQuote =>
+      '\"Öğle yemeği 245 lira ve kahve 95 lira\"';
+
+  @override
+  String get onboardingVoiceSampleMeta =>
+      'Otomatik 2 kayda ayrıldı • Tüm diller';
+
+  @override
+  String get voiceSwitchMethodLabel => 'Veya yöntem değiştir';
+
+  @override
+  String get captureOptionsTitle => 'Kayıt Ekle';
 
   @override
   String get onboardingFeatureVoiceTitle => 'Sesle Kayıt (YZ)';

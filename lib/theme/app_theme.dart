@@ -135,9 +135,9 @@ class AppTheme {
       primaryColor: AppColors.primaryDark,
       colorScheme: const ColorScheme.dark(
         primary: AppColors.primaryDark,
-        onPrimary: AppColors.canvasDark,
+        onPrimary: Colors.white,
         secondary: AppColors.primaryDark,
-        onSecondary: AppColors.canvasDark,
+        onSecondary: Colors.white,
         surface: AppColors.surfaceDark,
         onSurface: AppColors.textPrimaryDark,
         error: AppColors.expenseDark,
@@ -195,7 +195,7 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primaryDark,
-          foregroundColor: AppColors.canvasDark,
+          foregroundColor: Colors.white,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           shape: RoundedRectangleBorder(

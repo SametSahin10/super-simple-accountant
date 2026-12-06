@@ -653,7 +653,7 @@ void main() {
         );
         await _settleFontsAndImages(tester);
 
-        await tester.tap(find.byType(NavigationDestination).at(1));
+        await tester.tap(find.byKey(const ValueKey('nav_reports_tab')));
         await _settleFontsAndImages(tester);
 
         await expectLater(

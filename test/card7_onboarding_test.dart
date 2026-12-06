@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:super_simple_accountant/l10n/generated/app_localizations.dart';
 import 'package:super_simple_accountant/screens/onboarding_screen.dart';
-import 'package:super_simple_accountant/state/app_preferences_notifier.dart';
 import 'package:super_simple_accountant/state/onboarding_notifier.dart';
 import 'package:super_simple_accountant/theme/app_theme.dart';
 
@@ -30,7 +29,7 @@ void main() {
   });
 
   group('OnboardingScreen', () {
-    testWidgets('steps through all 3 pages, picks currency, and starts free',
+    testWidgets('steps through both pages with voice emphasis and starts free',
         (tester) async {
       SharedPreferences.setMockInitialValues({});
 
@@ -51,16 +50,11 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      expect(find.text('Talk or snap.\nBudget tracked.'), findsOneWidget);
-
-      await tester.tap(find.byKey(const ValueKey('onboarding_continue_button')));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Pick your currency'), findsOneWidget);
-
-      await tester.tap(find.byKey(const ValueKey('onboarding_currency_EUR')));
-      await tester.pump();
-      expect(container.read(appPreferencesProvider).currencyCode, 'EUR');
+      expect(
+        find.text('Just speak.\nYour budget is tracked.'),
+        findsOneWidget,
+      );
+      expect(find.text('Voice-to-Entry AI'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('onboarding_continue_button')));
       await tester.pumpAndSettle();
