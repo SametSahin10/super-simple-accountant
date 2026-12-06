@@ -436,6 +436,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get onboardingNext => 'Devam Et';
 
   @override
+  String get onboardingVoiceTitle => 'Ne harcadığını söyle yeter.';
+
+  @override
+  String get onboardingVoiceSubtitle =>
+      'Tek konuşmayla bir veya birden fazla harcama ekle.';
+
+  @override
+  String get onboardingReceiptTitle => 'Fişini çek, anında işlensin.';
+
+  @override
+  String get onboardingReceiptSubtitle =>
+      'Otomatik tutar, akıllı kategori ve net aylık raporlar.';
+
+  @override
   String get onboardingHeroTitle => 'Sadece konuş.\nBütçen anında işlensin.';
 
   @override
@@ -485,11 +499,11 @@ class AppLocalizationsTr extends AppLocalizations {
       'Cihazından otomatik algılarız veya aşağıdan seçebilirsin. Ayarlar\'dan her zaman değiştirebilirsin.';
 
   @override
-  String get onboardingTrialTitle => '5 ücretsiz YZ hakkıyla başla';
+  String get onboardingTrialTitle => '5 ücretsiz YZ kaydıyla başla.';
 
   @override
   String get onboardingTrialSubtitle =>
-      'Sınırsız manuel takip her zaman ücretsizdir. Sınırsız YZ ve Bulut Eşitleme için istediğin zaman Plus\'a geç.';
+      'Sınırsız manuel takip hep ücretsiz. Hesap gerekmez.';
 
   @override
   String get onboardingTrialBullet1 =>

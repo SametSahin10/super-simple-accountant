@@ -908,6 +908,30 @@ abstract class AppLocalizations {
   /// **'Continue'**
   String get onboardingNext;
 
+  /// No description provided for @onboardingVoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Just say what you spent.'**
+  String get onboardingVoiceTitle;
+
+  /// No description provided for @onboardingVoiceSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log one or multiple expenses in seconds—in any language.'**
+  String get onboardingVoiceSubtitle;
+
+  /// No description provided for @onboardingReceiptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Snap a receipt, done.'**
+  String get onboardingReceiptTitle;
+
+  /// No description provided for @onboardingReceiptSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Instant totals, smart categories, and clear monthly reports.'**
+  String get onboardingReceiptSubtitle;
+
   /// No description provided for @onboardingHeroTitle.
   ///
   /// In en, this message translates to:
@@ -995,13 +1019,13 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingTrialTitle.
   ///
   /// In en, this message translates to:
-  /// **'Start free with 5 AI logs'**
+  /// **'Try 5 AI logs free.'**
   String get onboardingTrialTitle;
 
   /// No description provided for @onboardingTrialSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Unlimited manual tracking is always free. Upgrade to Plus anytime for unlimited AI & Cloud Sync.'**
+  /// **'Unlimited manual tracking is always free. No account required.'**
   String get onboardingTrialSubtitle;
 
   /// No description provided for @onboardingTrialBullet1.

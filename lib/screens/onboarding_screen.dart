@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
@@ -18,6 +20,7 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
+  bool _isPresentingPaywall = false;
 
   @override
   void dispose() {
@@ -42,10 +45,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      _PageDots(currentPage: _currentPage, count: 2),
+                      _PageDots(currentPage: _currentPage, count: 3),
                       TextButton(
                         key: const ValueKey('onboarding_skip_button'),
-                        onPressed: _completeOnboarding,
+                        onPressed:
+                            _isPresentingPaywall ? null : _completeOnboarding,
                         child: Text(
                           context.l10n.onboardingSkip,
                           style: TextStyle(color: colors.textSecondary),
@@ -60,81 +64,43 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     onPageChanged: (index) =>
                         setState(() => _currentPage = index),
                     children: const [
-                      _HeroFeaturePage(),
-                      _TrialOfferPage(),
+                      _VoiceOnboardingPage(),
+                      _ReceiptOnboardingPage(),
+                      _DynamicOfferPage(),
                     ],
                   ),
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-                  child: _currentPage < 1
-                      ? SizedBox(
-                          width: double.infinity,
-                          child: FilledButton(
-                            key: const ValueKey('onboarding_continue_button'),
-                            onPressed: _nextPage,
-                            style: FilledButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      key: const ValueKey('onboarding_continue_button'),
+                      onPressed: _isPresentingPaywall ? null : _handleContinue,
+                      style: FilledButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      child: _isPresentingPaywall
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
                               ),
-                            ),
-                            child: Text(
+                            )
+                          : Text(
                               context.l10n.onboardingNext,
                               style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
-                          ),
-                        )
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            FilledButton(
-                              key: const ValueKey(
-                                'onboarding_start_free_button',
-                              ),
-                              onPressed: _completeOnboarding,
-                              style: FilledButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 16,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                              ),
-                              child: Text(
-                                context.l10n.onboardingStartFree,
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 10),
-                            OutlinedButton(
-                              key: const ValueKey(
-                                'onboarding_explore_plus_button',
-                              ),
-                              onPressed: _explorePlus,
-                              style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 14,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                              ),
-                              child: Text(
-                                context.l10n.onboardingExplorePlus,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -144,27 +110,43 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     );
   }
 
-  void _nextPage() {
-    _pageController.nextPage(
-      duration: const Duration(milliseconds: 260),
-      curve: Curves.easeOutCubic,
-    );
+  Future<void> _handleContinue() async {
+    if (_currentPage < 2) {
+      await _pageController.nextPage(
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOutCubic,
+      );
+      return;
+    }
+
+    await _showPaywallAndFinish();
   }
 
   Future<void> _completeOnboarding() async {
     await ref.read(onboardingProvider.notifier).completeOnboarding();
   }
 
-  Future<void> _explorePlus() async {
-    final presentPaywall =
-        widget.onPresentPaywall ?? () => RevenueCatUI.presentPaywall();
-    final result = await presentPaywall();
+  Future<void> _showPaywallAndFinish() async {
+    setState(() => _isPresentingPaywall = true);
 
-    if (result == PaywallResult.purchased || result == PaywallResult.restored) {
-      await ref.read(entitlementProvider.notifier).refreshEntitlement();
+    try {
+      final presentPaywall =
+          widget.onPresentPaywall ?? () => RevenueCatUI.presentPaywall();
+      final result = await presentPaywall();
+
+      if (result == PaywallResult.purchased ||
+          result == PaywallResult.restored) {
+        await ref.read(entitlementProvider.notifier).refreshEntitlement();
+      }
+    } catch (_) {
+      // Proceed cleanly even if store billing is unavailable (e.g., emulator).
+    } finally {
+      if (mounted) {
+        setState(() => _isPresentingPaywall = false);
+      }
+
+      await _completeOnboarding();
     }
-
-    await _completeOnboarding();
   }
 }
 
@@ -198,183 +180,8 @@ class _PageDots extends StatelessWidget {
   }
 }
 
-class _HeroFeaturePage extends StatelessWidget {
-  const _HeroFeaturePage();
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final theme = Theme.of(context);
-
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-      children: [
-        Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: Image.asset(Assets.appIconRounded, width: 44, height: 44),
-            ),
-            const SizedBox(width: 12),
-            Text(
-              context.l10n.appTitle,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 22),
-        const _VoiceHeroShowcase(),
-        const SizedBox(height: 22),
-        Text(
-          context.l10n.onboardingHeroTitle,
-          style: theme.textTheme.headlineMedium?.copyWith(
-            fontWeight: FontWeight.w800,
-            height: 1.15,
-          ),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          context.l10n.onboardingHeroSubtitle,
-          style: theme.textTheme.bodyLarge?.copyWith(
-            color: colors.textSecondary,
-          ),
-        ),
-        const SizedBox(height: 24),
-        _EditorialFeatureRow(
-          icon: Icons.mic_rounded,
-          title: context.l10n.onboardingFeatureVoiceTitle,
-          subtitle: context.l10n.onboardingFeatureVoiceSubtitle,
-        ),
-        const SizedBox(height: 16),
-        _EditorialFeatureRow(
-          icon: Icons.document_scanner_outlined,
-          title: context.l10n.onboardingFeatureReceiptTitle,
-          subtitle: context.l10n.onboardingFeatureReceiptSubtitle,
-        ),
-        const SizedBox(height: 16),
-        _EditorialFeatureRow(
-          icon: Icons.bolt_rounded,
-          title: context.l10n.onboardingFeatureManualTitle,
-          subtitle: context.l10n.onboardingFeatureManualSubtitle,
-        ),
-      ],
-    );
-  }
-}
-
-class _VoiceHeroShowcase extends StatelessWidget {
-  const _VoiceHeroShowcase();
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final primary = Theme.of(context).colorScheme.primary;
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: colors.primarySoft,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              color: primary,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Icons.mic_rounded, color: Colors.white, size: 28),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  context.l10n.onboardingVoiceSampleQuote,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14,
-                    color: colors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  context.l10n.onboardingVoiceSampleMeta,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: primary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _EditorialFeatureRow extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-
-  const _EditorialFeatureRow({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final primary = Theme.of(context).colorScheme.primary;
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: colors.primarySoft,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Icon(icon, color: primary, size: 20),
-        ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 15,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                subtitle,
-                style: TextStyle(color: colors.textSecondary, fontSize: 13),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _TrialOfferPage extends StatelessWidget {
-  const _TrialOfferPage();
+class _VoiceOnboardingPage extends StatelessWidget {
+  const _VoiceOnboardingPage();
 
   @override
   Widget build(BuildContext context) {
@@ -382,69 +189,341 @@ class _TrialOfferPage extends StatelessWidget {
     final theme = Theme.of(context);
     final primary = theme.colorScheme.primary;
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-      children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: colors.primarySoft,
-              borderRadius: BorderRadius.circular(16),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.asset(
+                    Assets.onboardingVoicePhoto,
+                    fit: BoxFit.cover,
+                  ),
+                  Align(
+                    alignment: Alignment.bottomCenter,
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colors.card.withValues(alpha: 0.92),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 32,
+                              height: 32,
+                              decoration: BoxDecoration(
+                                color: primary,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.mic_rounded,
+                                color: Colors.white,
+                                size: 18,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                context.l10n.onboardingVoiceSampleQuote,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 13,
+                                  color: colors.textPrimary,
+                                ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-            child: Icon(Icons.auto_awesome_rounded, color: primary, size: 28),
           ),
-        ),
-        const SizedBox(height: 20),
-        Text(
-          context.l10n.onboardingTrialTitle,
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w800,
+          const SizedBox(height: 22),
+          Text(
+            context.l10n.onboardingVoiceTitle,
+            style: theme.textTheme.headlineMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+              height: 1.15,
+            ),
           ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          context.l10n.onboardingTrialSubtitle,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: colors.textSecondary,
+          const SizedBox(height: 8),
+          Text(
+            context.l10n.onboardingVoiceSubtitle,
+            style: theme.textTheme.bodyLarge?.copyWith(
+              color: colors.textSecondary,
+              height: 1.4,
+            ),
           ),
-        ),
-        const SizedBox(height: 24),
-        _TrialBulletRow(text: context.l10n.onboardingTrialBullet1),
-        const SizedBox(height: 12),
-        _TrialBulletRow(text: context.l10n.onboardingTrialBullet2),
-        const SizedBox(height: 12),
-        _TrialBulletRow(text: context.l10n.onboardingTrialBullet3),
-      ],
+          const SizedBox(height: 8),
+        ],
+      ),
     );
   }
 }
 
-class _TrialBulletRow extends StatelessWidget {
-  final String text;
-
-  const _TrialBulletRow({required this.text});
+class _ReceiptOnboardingPage extends StatelessWidget {
+  const _ReceiptOnboardingPage();
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(
-          Icons.check_circle_rounded,
-          size: 20,
-          color: Theme.of(context).colorScheme.primary,
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            text,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+    final colors = context.appColors;
+    final theme = Theme.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: Image.asset(
+                Assets.onboardingReceiptPhoto,
+                fit: BoxFit.cover,
+              ),
+            ),
           ),
+          const SizedBox(height: 22),
+          Text(
+            context.l10n.onboardingReceiptTitle,
+            style: theme.textTheme.headlineMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+              height: 1.15,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            context.l10n.onboardingReceiptSubtitle,
+            style: theme.textTheme.bodyLarge?.copyWith(
+              color: colors.textSecondary,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
+      ),
+    );
+  }
+}
+
+class _DynamicOfferPage extends StatelessWidget {
+  const _DynamicOfferPage();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final theme = Theme.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Expanded(
+            child: Center(child: _PulsingAiShowcase()),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            context.l10n.onboardingTrialTitle,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.headlineMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+              height: 1.15,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            context.l10n.onboardingTrialSubtitle,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyLarge?.copyWith(
+              color: colors.textSecondary,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
+      ),
+    );
+  }
+}
+
+class _PulsingAiShowcase extends StatefulWidget {
+  const _PulsingAiShowcase();
+
+  @override
+  State<_PulsingAiShowcase> createState() => _PulsingAiShowcaseState();
+}
+
+class _PulsingAiShowcaseState extends State<_PulsingAiShowcase>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2400),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final primary = Theme.of(context).colorScheme.primary;
+    final colors = context.appColors;
+
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) {
+        final wave1 = _controller.value;
+        final wave2 = (_controller.value + 0.5) % 1.0;
+        final floatOffset = math.sin(_controller.value * 2 * math.pi) * 6;
+
+        return SizedBox(
+          width: 240,
+          height: 240,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              _PulseRing(progress: wave1, color: primary),
+              _PulseRing(progress: wave2, color: primary),
+              Container(
+                width: 96,
+                height: 96,
+                decoration: BoxDecoration(
+                  color: primary,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: primary.withValues(alpha: 0.30),
+                      blurRadius: 24,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
+                ),
+                child: const Icon(
+                  Icons.auto_awesome_rounded,
+                  color: Colors.white,
+                  size: 44,
+                ),
+              ),
+              Positioned(
+                top: 26 + floatOffset,
+                right: 22,
+                child: _FloatingBadge(
+                  icon: Icons.mic_rounded,
+                  background: colors.card,
+                  tint: primary,
+                  border: colors.border,
+                ),
+              ),
+              Positioned(
+                bottom: 28 - floatOffset,
+                left: 20,
+                child: _FloatingBadge(
+                  icon: Icons.document_scanner_outlined,
+                  background: colors.card,
+                  tint: primary,
+                  border: colors.border,
+                ),
+              ),
+              Positioned(
+                bottom: 34 + (floatOffset * 0.7),
+                right: 26,
+                child: _FloatingBadge(
+                  icon: Icons.bar_chart_rounded,
+                  background: colors.card,
+                  tint: colors.income,
+                  border: colors.border,
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _PulseRing extends StatelessWidget {
+  final double progress;
+  final Color color;
+
+  const _PulseRing({required this.progress, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    final size = 104 + (progress * 124);
+    final opacity = (1.0 - progress) * 0.28;
+
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: color.withValues(alpha: opacity),
+          width: 2.5,
         ),
-      ],
+        color: color.withValues(alpha: opacity * 0.35),
+      ),
+    );
+  }
+}
+
+class _FloatingBadge extends StatelessWidget {
+  final IconData icon;
+  final Color background;
+  final Color tint;
+  final Color border;
+
+  const _FloatingBadge({
+    required this.icon,
+    required this.background,
+    required this.tint,
+    required this.border,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 46,
+      height: 46,
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: border),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Icon(icon, color: tint, size: 22),
     );
   }
 }

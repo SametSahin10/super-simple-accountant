@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:super_simple_accountant/l10n/generated/app_localizations.dart';
 import 'package:super_simple_accountant/screens/onboarding_screen.dart';
@@ -29,9 +30,10 @@ void main() {
   });
 
   group('OnboardingScreen', () {
-    testWidgets('steps through both pages with voice emphasis and starts free',
+    testWidgets('steps through 3 visual pages and opens paywall on Continue',
         (tester) async {
       SharedPreferences.setMockInitialValues({});
+      var paywallPresented = false;
 
       final container = ProviderContainer();
       addTearDown(container.dispose);
@@ -43,29 +45,37 @@ void main() {
             theme: AppTheme.light(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            home: const OnboardingScreen(),
+            home: OnboardingScreen(
+              onPresentPaywall: () async {
+                paywallPresented = true;
+                return PaywallResult.cancelled;
+              },
+            ),
           ),
         ),
       );
 
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 300));
 
-      expect(
-        find.text('Just speak.\nYour budget is tracked.'),
-        findsOneWidget,
-      );
-      expect(find.text('Voice-to-Entry AI'), findsOneWidget);
+      expect(find.text('Just say what you spent.'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('onboarding_continue_button')));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pump(const Duration(milliseconds: 350));
 
-      expect(find.text('Start free with 5 AI logs'), findsOneWidget);
+      expect(find.text('Snap a receipt, done.'), findsOneWidget);
 
-      await tester.tap(
-        find.byKey(const ValueKey('onboarding_start_free_button')),
-      );
-      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('onboarding_continue_button')));
+      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pump(const Duration(milliseconds: 350));
 
+      expect(find.text('Try 5 AI logs free.'), findsOneWidget);
+      expect(find.text('Start Free'), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('onboarding_continue_button')));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(paywallPresented, isTrue);
       expect(container.read(onboardingProvider), isTrue);
     });
 
@@ -88,10 +98,10 @@ void main() {
         ),
       );
 
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 300));
 
       await tester.tap(find.byKey(const ValueKey('onboarding_skip_button')));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 300));
 
       expect(container.read(onboardingProvider), isTrue);
     });

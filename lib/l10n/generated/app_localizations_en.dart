@@ -437,6 +437,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingNext => 'Continue';
 
   @override
+  String get onboardingVoiceTitle => 'Just say what you spent.';
+
+  @override
+  String get onboardingVoiceSubtitle =>
+      'Log one or multiple expenses in seconds—in any language.';
+
+  @override
+  String get onboardingReceiptTitle => 'Snap a receipt, done.';
+
+  @override
+  String get onboardingReceiptSubtitle =>
+      'Instant totals, smart categories, and clear monthly reports.';
+
+  @override
   String get onboardingHeroTitle => 'Just speak.\nYour budget is tracked.';
 
   @override
@@ -486,11 +500,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'We auto-detect from your device, or pick one below. You can change this anytime in Settings.';
 
   @override
-  String get onboardingTrialTitle => 'Start free with 5 AI logs';
+  String get onboardingTrialTitle => 'Try 5 AI logs free.';
 
   @override
   String get onboardingTrialSubtitle =>
-      'Unlimited manual tracking is always free. Upgrade to Plus anytime for unlimited AI & Cloud Sync.';
+      'Unlimited manual tracking is always free. No account required.';
 
   @override
   String get onboardingTrialBullet1 =>
