@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -162,6 +163,8 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> {
       _errorMessage = null;
     });
 
+    Uint8List? capturedAudioBytes;
+
     try {
       final stoppedPath = await _recorder.stop();
       final targetPath = stoppedPath ?? _recordingPath;
@@ -177,6 +180,8 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> {
         throw Exception('Recorded audio was empty.');
       }
 
+      capturedAudioBytes = audioBytes;
+
       final isPlus = ref.read(entitlementProvider) == Entitlement.plus;
       final currencyCode = ref.read(appPreferencesProvider).currencyCode;
 
@@ -186,6 +191,20 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> {
         isPlus: isPlus,
         defaultCurrency: currencyCode,
       );
+
+      if (result.previewGated) {
+        await ref.read(aiQuotaProvider.notifier).markQuotaExhausted();
+
+        if (!mounted) return;
+
+        Navigator.of(context).pop(
+          VoiceCaptureOutcome(
+            result: result,
+            quotaExceeded: true,
+          ),
+        );
+        return;
+      }
 
       if (result.remainingFreeActions != null) {
         await ref
@@ -201,8 +220,14 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> {
 
       if (!mounted) return;
 
-      Navigator.of(context).pop(const VoiceCaptureOutcome(quotaExceeded: true));
+      Navigator.of(context).pop(
+        VoiceCaptureOutcome(
+          quotaExceeded: true,
+          pendingAudioBytes: capturedAudioBytes,
+        ),
+      );
     } catch (error) {
+      debugPrint('Voice capture failed: $error');
       await _cleanupTempFile();
 
       if (!mounted) return;

@@ -130,8 +130,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     setState(() => _isPresentingPaywall = true);
 
     try {
-      final presentPaywall =
-          widget.onPresentPaywall ?? () => RevenueCatUI.presentPaywall();
+      final presentPaywall = widget.onPresentPaywall ??
+          () => RevenueCatUI.presentPaywall(displayCloseButton: true);
       final result = await presentPaywall();
 
       if (result == PaywallResult.purchased ||

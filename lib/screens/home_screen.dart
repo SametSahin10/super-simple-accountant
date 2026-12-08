@@ -5,35 +5,21 @@ import 'package:super_simple_accountant/enums.dart';
 import 'package:super_simple_accountant/extensions.dart';
 import 'package:super_simple_accountant/screens/about_screen.dart';
 import 'package:super_simple_accountant/screens/all_entries_screen.dart';
-import 'package:super_simple_accountant/state/entitlement_notifier.dart';
 import 'package:super_simple_accountant/state/entries_state_notifier.dart';
 import 'package:super_simple_accountant/state/providers.dart';
+import 'package:super_simple_accountant/state/selected_month_notifier.dart';
 import 'package:super_simple_accountant/widgets/home/grouped_entries_list.dart';
+import 'package:super_simple_accountant/widgets/home/home_capture_actions.dart';
 import 'package:super_simple_accountant/widgets/home/monthly_summary_card.dart';
 import 'package:super_simple_accountant/widgets/syncing_entries_widget.dart';
 
-class HomeScreen extends ConsumerStatefulWidget {
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
-  ConsumerState<HomeScreen> createState() => _HomeScreenState();
-}
-
-class _HomeScreenState extends ConsumerState<HomeScreen> {
-  late DateTime _selectedMonth;
-
-  @override
-  void initState() {
-    super.initState();
-    final now = DateTime.now();
-    _selectedMonth = DateTime(now.year, now.month);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final entitlement = ref.watch(entitlementProvider);
-    final entriesState = ref.watch(entriesStateProvider);
-    final colors = context.appColors;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final selectedMonth = ref.watch(selectedMonthProvider);
+    final monthNotifier = ref.read(selectedMonthProvider.notifier);
     final captureController = EntryCaptureController(
       context: context,
       ref: ref,
@@ -41,47 +27,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Row(
-          children: [
-            Flexible(
-              child: Text(
-                context.l10n.appTitle,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            if (entitlement == Entitlement.plus) ...[
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: colors.primarySoft,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  'PLUS',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                ),
-              ),
-            ],
-          ],
+        title: Text(
+          context.l10n.appTitle,
+          overflow: TextOverflow.ellipsis,
         ),
         actions: [
-          if (entriesState.entries.isNotEmpty)
-            IconButton(
-              icon: const Icon(Icons.list_alt_rounded),
-              tooltip: context.l10n.allEntries,
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => const AllEntriesScreen(),
-                  ),
-                );
-              },
-            ),
           IconButton(
             key: const ValueKey('open_settings_button'),
             icon: const Icon(Icons.settings_outlined),
@@ -95,33 +45,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ],
       ),
       body: _HomeDashboardBody(
-        selectedMonth: _selectedMonth,
-        onPreviousMonth: _goToPreviousMonth,
-        onNextMonth: _goToNextMonth,
-        canGoNext: _canGoNextMonth(),
+        selectedMonth: selectedMonth,
+        onPreviousMonth: monthNotifier.goToPreviousMonth,
+        onNextMonth: monthNotifier.goToNextMonth,
+        canGoNext: monthNotifier.canGoNext(),
+        onScanReceipt: captureController.startReceiptScan,
         onAddEntry: captureController.openManualEntry,
+        onViewAllEntries: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const AllEntriesScreen()),
+          );
+        },
       ),
     );
-  }
-
-  void _goToPreviousMonth() {
-    setState(() {
-      _selectedMonth = DateTime(_selectedMonth.year, _selectedMonth.month - 1);
-    });
-  }
-
-  void _goToNextMonth() {
-    if (!_canGoNextMonth()) return;
-
-    setState(() {
-      _selectedMonth = DateTime(_selectedMonth.year, _selectedMonth.month + 1);
-    });
-  }
-
-  bool _canGoNextMonth() {
-    final now = DateTime.now();
-    final currentMonth = DateTime(now.year, now.month);
-    return _selectedMonth.isBefore(currentMonth);
   }
 }
 
@@ -130,14 +66,18 @@ class _HomeDashboardBody extends ConsumerWidget {
   final VoidCallback onPreviousMonth;
   final VoidCallback onNextMonth;
   final bool canGoNext;
+  final VoidCallback onScanReceipt;
   final VoidCallback onAddEntry;
+  final VoidCallback onViewAllEntries;
 
   const _HomeDashboardBody({
     required this.selectedMonth,
     required this.onPreviousMonth,
     required this.onNextMonth,
     required this.canGoNext,
+    required this.onScanReceipt,
     required this.onAddEntry,
+    required this.onViewAllEntries,
   });
 
   @override
@@ -158,7 +98,7 @@ class _HomeDashboardBody extends ConsumerWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 640),
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 104),
           children: [
             const SyncingEntriesWidget(),
             MonthlySummaryCard(
@@ -169,10 +109,17 @@ class _HomeDashboardBody extends ConsumerWidget {
               onNextMonth: onNextMonth,
               canGoNext: canGoNext,
             ),
+            const SizedBox(height: 12),
+            HomeCaptureActions(
+              onScanReceipt: onScanReceipt,
+              onManualEntry: onAddEntry,
+            ),
             const SizedBox(height: 20),
             GroupedEntriesList(
               entries: monthEntries,
               onAddFirstEntry: onAddEntry,
+              onViewAllEntries:
+                  entriesStateModel.entries.isNotEmpty ? onViewAllEntries : null,
             ),
           ],
         ),

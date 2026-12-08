@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -6,6 +7,7 @@ import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
 import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
 import 'package:super_simple_accountant/analytics_events.dart';
 import 'package:super_simple_accountant/enums.dart';
@@ -17,8 +19,11 @@ import 'package:super_simple_accountant/screens/add_entry_screen.dart';
 import 'package:super_simple_accountant/screens/receipt_confirmation_screen.dart';
 import 'package:super_simple_accountant/services/image_compressor_service.dart';
 import 'package:super_simple_accountant/services/receipt_scanner_service.dart';
+import 'package:super_simple_accountant/services/voice_entry_service.dart';
 import 'package:super_simple_accountant/state/ai_quota_notifier.dart';
+import 'package:super_simple_accountant/state/app_preferences_notifier.dart';
 import 'package:super_simple_accountant/state/entitlement_notifier.dart';
+import 'package:super_simple_accountant/state/selected_month_notifier.dart';
 import 'package:super_simple_accountant/widgets/bottom_sheets/choose_image_source_bottom_sheet.dart';
 import 'package:super_simple_accountant/widgets/voice/voice_capture_sheet.dart';
 import 'package:super_simple_accountant/widgets/voice/voice_confirmation_sheet.dart';
@@ -63,7 +68,19 @@ class EntryCaptureController {
     }
 
     if (outcome.quotaExceeded) {
-      await _presentPaywallAndRefresh();
+      final unlocked = await _presentPaywallAndRefresh();
+
+      if (!unlocked || !context.mounted) return;
+
+      if (outcome.result != null) {
+        await _handleVoiceResult(outcome.result!);
+        return;
+      }
+
+      if (outcome.pendingAudioBytes != null) {
+        await _retryPendingVoice(outcome.pendingAudioBytes!);
+      }
+
       return;
     }
 
@@ -71,6 +88,10 @@ class EntryCaptureController {
 
     if (result == null) return;
 
+    await _handleVoiceResult(result);
+  }
+
+  Future<void> _handleVoiceResult(VoiceParseResult result) async {
     if (result.entries.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(context.l10n.voiceNoAmountsDetected)),
@@ -79,6 +100,43 @@ class EntryCaptureController {
     }
 
     await _confirmVoiceEntries(result);
+  }
+
+  Future<void> _retryPendingVoice(Uint8List audioBytes) async {
+    final navigator = Navigator.of(context);
+    final scaffoldMessenger = ScaffoldMessenger.of(context);
+    final voiceParseFailedText = context.l10n.voiceNoAmountsDetected;
+    final currencyCode = ref.read(appPreferencesProvider).currencyCode;
+    var dialogVisible = false;
+
+    try {
+      context.showProgressDialog(text: context.l10n.voiceAnalyzing);
+      dialogVisible = true;
+
+      final retryResult = await VoiceEntryService().parseVoiceRecording(
+        audioBytes: audioBytes,
+        mimeType: 'audio/mp4',
+        isPlus: true,
+        defaultCurrency: currencyCode,
+      );
+
+      if (dialogVisible && navigator.canPop()) {
+        navigator.pop();
+        dialogVisible = false;
+      }
+
+      if (!context.mounted) return;
+
+      await _handleVoiceResult(retryResult);
+    } catch (_) {
+      if (dialogVisible && navigator.canPop()) {
+        navigator.pop();
+      }
+
+      scaffoldMessenger.showSnackBar(
+        SnackBar(content: Text(voiceParseFailedText)),
+      );
+    }
   }
 
   Future<void> showQuickCaptureMenu() async {
@@ -115,6 +173,8 @@ class EntryCaptureController {
     if (!context.mounted) return;
 
     var dialogVisible = false;
+    XFile? image;
+    Uint8List? compressedImage;
 
     try {
       final imageSource = await showModalBottomSheet<ImageSource>(
@@ -125,13 +185,12 @@ class EntryCaptureController {
       if (imageSource == null) return;
 
       final scanner = ReceiptScannerService();
-      final image = await scanner.captureReceipt(imageSource);
+      image = await scanner.captureReceipt(imageSource);
 
       if (image == null || !context.mounted) return;
 
       final fileBytes = await File(image.path).readAsBytes();
-      final compressedImage =
-          await ImageCompressorService().compressFile(fileBytes);
+      compressedImage = await ImageCompressorService().compressFile(fileBytes);
 
       if (!context.mounted) return;
 
@@ -155,7 +214,14 @@ class EntryCaptureController {
         return;
       }
 
-      if (receiptData.remainingFreeActions != null) {
+      if (receiptData.previewGated) {
+        await ref.read(aiQuotaProvider.notifier).markQuotaExhausted();
+        final unlocked = await _presentPaywallAndRefresh();
+
+        if (!unlocked || !context.mounted) return;
+      }
+
+      if (receiptData.remainingFreeActions != null && !receiptData.previewGated) {
         await ref
             .read(aiQuotaProvider.notifier)
             .setRemaining(receiptData.remainingFreeActions!);
@@ -175,8 +241,8 @@ class EntryCaptureController {
         MaterialPageRoute(
           builder: (_) => ReceiptConfirmationScreen(
             receiptAnalysisResult: receiptData,
-            imagePath: image.path,
-            imageInBytes: compressedImage,
+            imagePath: image!.path,
+            imageInBytes: compressedImage!,
           ),
         ),
       );
@@ -186,7 +252,74 @@ class EntryCaptureController {
       }
 
       await ref.read(aiQuotaProvider.notifier).markQuotaExhausted();
-      await _presentPaywallAndRefresh();
+      final unlocked = await _presentPaywallAndRefresh();
+
+      if (unlocked &&
+          context.mounted &&
+          compressedImage != null &&
+          image != null) {
+        await _retryReceiptScan(
+          navigator: navigator,
+          scaffoldMessenger: scaffoldMessenger,
+          receiptAnalyzeFailedText: receiptAnalyzeFailedText,
+          receiptScanErrorText: receiptScanErrorText,
+          imagePath: image.path,
+          compressedImage: compressedImage,
+        );
+      }
+    } catch (_) {
+      if (dialogVisible && navigator.canPop()) {
+        navigator.pop();
+      }
+
+      scaffoldMessenger.showSnackBar(
+        SnackBar(content: Text(receiptScanErrorText)),
+      );
+    }
+  }
+
+  Future<void> _retryReceiptScan({
+    required NavigatorState navigator,
+    required ScaffoldMessengerState scaffoldMessenger,
+    required String receiptAnalyzeFailedText,
+    required String receiptScanErrorText,
+    required String imagePath,
+    required Uint8List compressedImage,
+  }) async {
+    var dialogVisible = false;
+
+    try {
+      context.showProgressDialog(text: context.l10n.analyzingReceipt);
+      dialogVisible = true;
+
+      final receiptData = await ReceiptScannerService().processReceipt(
+        compressedImage,
+        isPlus: true,
+      );
+
+      if (dialogVisible && navigator.canPop()) {
+        navigator.pop();
+        dialogVisible = false;
+      }
+
+      if (receiptData == null) {
+        scaffoldMessenger.showSnackBar(
+          SnackBar(content: Text(receiptAnalyzeFailedText)),
+        );
+        return;
+      }
+
+      if (!context.mounted) return;
+
+      navigator.push(
+        MaterialPageRoute(
+          builder: (_) => ReceiptConfirmationScreen(
+            receiptAnalysisResult: receiptData,
+            imagePath: imagePath,
+            imageInBytes: compressedImage,
+          ),
+        ),
+      );
     } catch (_) {
       if (dialogVisible && navigator.canPop()) {
         navigator.pop();
@@ -207,6 +340,33 @@ class EntryCaptureController {
 
     if (!context.mounted || savedCount == null || savedCount == 0) return;
 
+    final selectedMonth = ref.read(selectedMonthProvider);
+    final firstDate =
+        result.entries.isNotEmpty ? result.entries.first.date : null;
+    final isDifferentMonth = firstDate != null &&
+        (firstDate.year != selectedMonth.year ||
+            firstDate.month != selectedMonth.month);
+
+    if (isDifferentMonth) {
+      final monthNotifier = ref.read(selectedMonthProvider.notifier);
+      final localeTag = Localizations.localeOf(context).toString();
+      final monthLabel = DateFormat.yMMMM(localeTag).format(firstDate);
+      final message = savedCount == 1
+          ? context.l10n.savedToMonthMessage(monthLabel)
+          : context.l10n.savedVoiceEntriesCount(savedCount);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          action: SnackBarAction(
+            label: context.l10n.viewAction,
+            onPressed: () => monthNotifier.selectMonth(firstDate),
+          ),
+        ),
+      );
+      return;
+    }
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
@@ -218,14 +378,18 @@ class EntryCaptureController {
     );
   }
 
-  Future<void> _presentPaywallAndRefresh() async {
-    final paywallResult = await RevenueCatUI.presentPaywall();
+  Future<bool> _presentPaywallAndRefresh() async {
+    final paywallResult = await RevenueCatUI.presentPaywall(
+      displayCloseButton: true,
+    );
     final unlocked = paywallResult == PaywallResult.purchased ||
         paywallResult == PaywallResult.restored;
 
     if (unlocked) {
       await ref.read(entitlementProvider.notifier).refreshEntitlement();
     }
+
+    return unlocked;
   }
 }
 

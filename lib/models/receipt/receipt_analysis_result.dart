@@ -23,6 +23,9 @@ class ReceiptAnalysisResult {
   @JsonKey(includeFromJson: false)
   final int? remainingFreeActions;
 
+  @JsonKey(includeFromJson: false)
+  final bool previewGated;
+
   const ReceiptAnalysisResult({
     required this.merchant,
     required this.location,
@@ -32,6 +35,7 @@ class ReceiptAnalysisResult {
     required this.date,
     required this.category,
     this.remainingFreeActions,
+    this.previewGated = false,
   });
 
   factory ReceiptAnalysisResult.fromJson(Map<String, dynamic> json) =>
@@ -78,10 +82,15 @@ class ReceiptAnalysisResult {
     final date = _dateFromJson(map['date']);
 
     int? remainingFreeActions;
+    var previewGated = false;
     final quota = map['quota'];
 
-    if (quota is Map && quota['remaining'] is num) {
-      remainingFreeActions = (quota['remaining'] as num).toInt();
+    if (quota is Map) {
+      if (quota['remaining'] is num) {
+        remainingFreeActions = (quota['remaining'] as num).toInt();
+      }
+
+      previewGated = quota['previewGated'] == true;
     }
 
     return ReceiptAnalysisResult(
@@ -93,6 +102,7 @@ class ReceiptAnalysisResult {
       date: date,
       category: category,
       remainingFreeActions: remainingFreeActions,
+      previewGated: previewGated,
     );
   }
 

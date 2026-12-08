@@ -13,6 +13,7 @@ import 'package:super_simple_accountant/models/category.dart';
 import 'package:super_simple_accountant/models/entry.dart';
 import 'package:super_simple_accountant/state/entries_state_notifier.dart';
 import 'package:super_simple_accountant/state/providers.dart';
+import 'package:super_simple_accountant/state/selected_month_notifier.dart';
 import 'package:super_simple_accountant/theme/app_theme.dart';
 import 'package:super_simple_accountant/utility_functions.dart';
 import 'package:super_simple_accountant/widgets/category_chips.dart';
@@ -31,7 +32,6 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
   late final TextEditingController _amountController;
   late final TextEditingController _descriptionController;
 
-  late bool _isExpense;
   late DateTime _selectedDate;
   Category? _selectedCategory;
 
@@ -43,7 +43,6 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
     final existing = widget.existingEntry;
 
     if (existing != null) {
-      _isExpense = existing.amount.isNegative;
       _selectedDate = existing.createdAt;
       _selectedCategory = existing.category;
 
@@ -56,7 +55,6 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
       _descriptionController =
           TextEditingController(text: existing.description ?? '');
     } else {
-      _isExpense = true;
       _selectedDate = DateTime.now();
       _amountController = TextEditingController();
       _descriptionController = TextEditingController();
@@ -81,7 +79,11 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
         appBar: AppBar(
-          title: Text(_isEditing ? context.l10n.editEntry : context.l10n.addEntry),
+          title: Text(
+            _isEditing
+                ? context.l10n.editEntry
+                : context.l10n.manualEntryAction,
+          ),
           actions: [
             if (_isEditing)
               IconButton(
@@ -100,11 +102,6 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
                 key: const ValueKey('add_entry_screen_list_view'),
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
                 children: [
-                  _ExpenseIncomeToggle(
-                    isExpense: _isExpense,
-                    onChanged: (value) => setState(() => _isExpense = value),
-                  ),
-                  const SizedBox(height: 20),
                   TextField(
                     key: const ValueKey('amount_text_field'),
                     controller: _amountController,
@@ -118,7 +115,7 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
                     style: AppTheme.tabularAmountStyle(
                       fontSize: 34,
                       fontWeight: FontWeight.w700,
-                      color: _isExpense ? colors.expense : colors.income,
+                      color: colors.textPrimary,
                     ),
                     decoration: InputDecoration(
                       labelText: context.l10n.amountTextFieldHint,
@@ -164,34 +161,21 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
             ),
           ),
         ),
-        bottomNavigationBar: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-            child: Align(
-              heightFactor: 1,
-              alignment: Alignment.center,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 540),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    key: const ValueKey('save_entry_button'),
-                    onPressed: _saveEntry,
-                    style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    child: Text(
-                      _isEditing
-                          ? context.l10n.saveChanges
-                          : context.l10n.saveEntry,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+        bottomNavigationBar: Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(context).bottom,
+          ),
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+              child: Align(
+                heightFactor: 1,
+                alignment: Alignment.center,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 540),
+                  child: _PlusMinusActionBar(
+                    onDecrease: () => _saveEntry(isExpense: true),
+                    onIncrease: () => _saveEntry(isExpense: false),
                   ),
                 ),
               ),
@@ -232,7 +216,7 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
     Navigator.of(context).pop();
   }
 
-  void _saveEntry() {
+  void _saveEntry({required bool isExpense}) {
     final normalizedText = _amountController.text.trim().replaceAll(',', '.');
     final parsedAmount = double.tryParse(normalizedText);
 
@@ -243,13 +227,12 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
       return;
     }
 
-    final signedAmount =
-        _isExpense ? -parsedAmount.abs() : parsedAmount.abs();
+    final signedAmount = isExpense ? -parsedAmount.abs() : parsedAmount.abs();
     final description = _descriptionController.text.trim();
 
     if (Firebase.apps.isNotEmpty) {
       FirebaseAnalytics.instance.logEvent(
-        name: _isExpense
+        name: isExpense
             ? AnalyticsEvents.decreaseAmountButtonPressed
             : AnalyticsEvents.increaseAmountButtonPressed,
       );
@@ -266,6 +249,11 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
       );
 
       notifier.updateEntry(updatedEntry);
+      showSavedToDifferentMonthSnackBar(
+        context: context,
+        ref: ref,
+        savedDate: _selectedDate,
+      );
       Navigator.of(context).pop();
       return;
     }
@@ -288,6 +276,11 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
     );
 
     notifier.addEntry(newEntry);
+    showSavedToDifferentMonthSnackBar(
+      context: context,
+      ref: ref,
+      savedDate: _selectedDate,
+    );
     Navigator.of(context).pop();
 
     if (askForInAppReview) _requestInAppReviewAfterDelay();
@@ -304,88 +297,63 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
   }
 }
 
-class _ExpenseIncomeToggle extends StatelessWidget {
-  final bool isExpense;
-  final ValueChanged<bool> onChanged;
+class _PlusMinusActionBar extends StatelessWidget {
+  final VoidCallback onDecrease;
+  final VoidCallback onIncrease;
 
-  const _ExpenseIncomeToggle({
-    required this.isExpense,
-    required this.onChanged,
+  const _PlusMinusActionBar({
+    required this.onDecrease,
+    required this.onIncrease,
   });
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
 
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: colors.subtleSurface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: colors.border),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: _ToggleSegment(
-              key: const ValueKey('expense_toggle_button'),
-              label: context.l10n.expenseLabel,
-              selected: isExpense,
-              selectedColor: colors.expense,
-              onTap: () => onChanged(true),
+    return Row(
+      children: [
+        Expanded(
+          child: SizedBox(
+            height: 56,
+            child: FilledButton(
+              key: const ValueKey('decrease_amount_button'),
+              onPressed: onDecrease,
+              style: FilledButton.styleFrom(
+                backgroundColor: colors.expense,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+              child: Semantics(
+                label: context.l10n.expenseLabel,
+                child: const Icon(Icons.remove_rounded, size: 30),
+              ),
             ),
           ),
-          Expanded(
-            child: _ToggleSegment(
-              key: const ValueKey('income_toggle_button'),
-              label: context.l10n.incomeLabel,
-              selected: !isExpense,
-              selectedColor: colors.income,
-              onTap: () => onChanged(false),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: SizedBox(
+            height: 56,
+            child: FilledButton(
+              key: const ValueKey('increase_amount_button'),
+              onPressed: onIncrease,
+              style: FilledButton.styleFrom(
+                backgroundColor: colors.income,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+              child: Semantics(
+                label: context.l10n.incomeLabel,
+                child: const Icon(Icons.add_rounded, size: 30),
+              ),
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ToggleSegment extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final Color selectedColor;
-  final VoidCallback onTap;
-
-  const _ToggleSegment({
-    super.key,
-    required this.label,
-    required this.selected,
-    required this.selectedColor,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: BoxDecoration(
-          color: selected ? colors.card : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
         ),
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-            color: selected ? selectedColor : colors.textSecondary,
-          ),
-        ),
-      ),
+      ],
     );
   }
 }

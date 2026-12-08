@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:super_simple_accountant/analytics_events.dart';
 import 'package:super_simple_accountant/controllers/entry_capture_controller.dart';
+import 'package:super_simple_accountant/extensions.dart';
 import 'package:super_simple_accountant/screens/home_screen.dart';
 import 'package:super_simple_accountant/screens/onboarding_screen.dart';
 import 'package:super_simple_accountant/screens/reports_screen.dart';
@@ -11,6 +12,7 @@ import 'package:super_simple_accountant/state/entries_state_notifier.dart';
 import 'package:super_simple_accountant/state/onboarding_notifier.dart';
 import 'package:super_simple_accountant/state/providers.dart';
 import 'package:super_simple_accountant/widgets/main_bottom_bar.dart';
+import 'package:super_simple_accountant/widgets/main_voice_fab.dart';
 
 class MainScreen extends ConsumerStatefulWidget {
   const MainScreen({super.key});
@@ -55,12 +57,17 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     );
 
     return Scaffold(
+      extendBody: true,
       body: screens[_selectedIndex],
+      floatingActionButton: MainVoiceFab(
+        label: context.l10n.voiceAction,
+        onTap: captureController.startVoiceCapture,
+        onLongPress: captureController.showQuickCaptureMenu,
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       bottomNavigationBar: MainBottomBar(
         selectedIndex: _selectedIndex,
         onTabSelected: _onDestinationSelected,
-        onVoiceTap: captureController.startVoiceCapture,
-        onVoiceLongPress: captureController.showQuickCaptureMenu,
       ),
     );
   }

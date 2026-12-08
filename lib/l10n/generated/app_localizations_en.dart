@@ -157,6 +157,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noEntriesThisMonth => 'No entries this month';
 
   @override
+  String get noEntriesShort => 'No entries';
+
+  @override
   String get noEntriesThisMonthHint =>
       'Tap Voice, Scan, or Add below to track an expense or income in seconds.';
 
@@ -288,11 +291,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plusTitle => 'Super Simple Plus';
 
   @override
-  String get plusActiveSubtitle => 'Active — Unlimited AI & Cloud Sync';
+  String get plusActiveSubtitle => 'Active — Unlimited Voice, Receipts & Sync';
 
   @override
   String get plusInactiveSubtitle =>
-      'Unlock unlimited AI voice, receipts & sync';
+      'Unlock unlimited voice, receipts & cloud sync';
 
   @override
   String get cloudSyncAccountTitle => 'Cloud Sync Account';
@@ -455,7 +458,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingHeroSubtitle =>
-      'Say what you spent in plain words — AI logs every amount, category, and date in seconds.';
+      'Say what you spent in plain words — we log every amount, category, and date in seconds.';
 
   @override
   String get onboardingVoiceSampleQuote =>
@@ -472,14 +475,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get captureOptionsTitle => 'Add Entry';
 
   @override
-  String get onboardingFeatureVoiceTitle => 'Voice-to-Entry AI';
+  String get onboardingFeatureVoiceTitle => 'Voice-to-Entry';
 
   @override
   String get onboardingFeatureVoiceSubtitle =>
       'Log one or multiple items just by speaking.';
 
   @override
-  String get onboardingFeatureReceiptTitle => 'AI Receipt Scanner';
+  String get onboardingFeatureReceiptTitle => 'Receipt Scanner';
 
   @override
   String get onboardingFeatureReceiptSubtitle =>
@@ -500,7 +503,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'We auto-detect from your device, or pick one below. You can change this anytime in Settings.';
 
   @override
-  String get onboardingTrialTitle => 'Try 5 AI logs free.';
+  String get onboardingTrialTitle => 'Start tracking in seconds.';
 
   @override
   String get onboardingTrialSubtitle =>
@@ -512,7 +515,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingTrialBullet2 =>
-      '5 free AI voice logs or receipt scans included';
+      'Voice logging and receipt scanning included';
 
   @override
   String get onboardingTrialBullet3 =>
@@ -526,6 +529,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String plusFreeQuotaSubtitle(int remaining, int limit) {
-    return '$remaining of $limit free AI logs left';
+    return '$remaining of $limit free voice & receipt entries left';
   }
+
+  @override
+  String get manualEntryAction => 'Manual Entry';
+
+  @override
+  String savedToMonthMessage(String month) {
+    return 'Saved to $month';
+  }
+
+  @override
+  String get viewAction => 'View';
 }

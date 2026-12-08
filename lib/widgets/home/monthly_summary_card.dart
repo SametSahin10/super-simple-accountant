@@ -70,28 +70,36 @@ class MonthlySummaryCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 18),
-          Row(
-            children: [
-              Expanded(
-                child: _SummaryMetricTile(
-                  label: context.l10n.incomeLabel,
-                  amountText: currencyFormatter.format(summary.income),
-                  icon: Icons.arrow_downward_rounded,
-                  accentColor: colors.income,
-                  backgroundColor: colors.incomeSoft,
+          Divider(height: 1, color: colors.border),
+          const SizedBox(height: 14),
+          IntrinsicHeight(
+            child: Row(
+              children: [
+                Expanded(
+                  child: _SummaryMetricTile(
+                    label: context.l10n.incomeLabel,
+                    amountText: currencyFormatter.format(summary.income),
+                    icon: Icons.arrow_downward_rounded,
+                    accentColor: colors.income,
+                    backgroundColor: colors.incomeSoft,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _SummaryMetricTile(
-                  label: context.l10n.expensesLabel,
-                  amountText: currencyFormatter.format(summary.expenses),
-                  icon: Icons.arrow_upward_rounded,
-                  accentColor: colors.expense,
-                  backgroundColor: colors.expenseSoft,
+                VerticalDivider(
+                  width: 24,
+                  thickness: 1,
+                  color: colors.border,
                 ),
-              ),
-            ],
+                Expanded(
+                  child: _SummaryMetricTile(
+                    label: context.l10n.expensesLabel,
+                    amountText: currencyFormatter.format(summary.expenses),
+                    icon: Icons.arrow_upward_rounded,
+                    accentColor: colors.expense,
+                    backgroundColor: colors.expenseSoft,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -197,12 +205,8 @@ class _SummaryMetricTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      decoration: BoxDecoration(
-        color: colors.subtleSurface,
-        borderRadius: BorderRadius.circular(14),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
       child: Row(
         children: [
           Container(

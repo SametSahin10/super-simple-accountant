@@ -189,7 +189,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('category_chip_1')));
       await tester.pump();
 
-      await tester.tap(find.byKey(const ValueKey('save_entry_button')));
+      await tester.tap(find.byKey(const ValueKey('decrease_amount_button')));
       await tester.pumpAndSettle();
 
       final captured = verify(() => mockLocal.saveEntry(captureAny())).captured;
@@ -201,7 +201,7 @@ void main() {
       expect(saved.category?.id, 1);
     });
 
-    testWidgets('edits existing entry and toggles to income', (tester) async {
+    testWidgets('edits existing entry and saves as income', (tester) async {
       final existing = Entry(
         id: 'existing-1',
         amount: -12.00,
@@ -216,7 +216,6 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const ValueKey('income_toggle_button')));
       await tester.enterText(
         find.byKey(const ValueKey('amount_text_field')),
         '42.75',
@@ -226,7 +225,7 @@ void main() {
         'Refund',
       );
 
-      await tester.tap(find.byKey(const ValueKey('save_entry_button')));
+      await tester.tap(find.byKey(const ValueKey('increase_amount_button')));
       await tester.pumpAndSettle();
 
       final captured = verify(() => mockLocal.saveEntry(captureAny())).captured;

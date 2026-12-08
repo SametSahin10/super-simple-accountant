@@ -67,11 +67,13 @@ class VoiceParseResult {
   final String transcript;
   final List<ParsedVoiceEntry> entries;
   final int? remainingFreeActions;
+  final bool previewGated;
 
   const VoiceParseResult({
     required this.transcript,
     required this.entries,
     this.remainingFreeActions,
+    this.previewGated = false,
   });
 
   factory VoiceParseResult.fromMap(Map<String, dynamic> map) {
@@ -86,6 +88,7 @@ class VoiceParseResult {
 
     final quotaMap = map['quota'];
     int? remaining;
+    var previewGated = false;
 
     if (quotaMap is Map) {
       final rawRemaining = quotaMap['remaining'];
@@ -93,12 +96,15 @@ class VoiceParseResult {
       if (rawRemaining is num) {
         remaining = rawRemaining.toInt();
       }
+
+      previewGated = quotaMap['previewGated'] == true;
     }
 
     return VoiceParseResult(
       transcript: transcript,
       entries: entries,
       remainingFreeActions: remaining,
+      previewGated: previewGated,
     );
   }
 }

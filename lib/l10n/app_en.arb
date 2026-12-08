@@ -49,6 +49,7 @@
   "yesterdayLabel": "Yesterday",
   "dateLabel": "Date",
   "noEntriesThisMonth": "No entries this month",
+  "noEntriesShort": "No entries",
   "noEntriesThisMonthHint": "Tap Voice, Scan, or Add below to track an expense or income in seconds.",
   "voiceAction": "Voice",
   "scanAction": "Scan",
@@ -122,8 +123,8 @@
   "themeDark": "Dark",
   "accountAndPlusSection": "Account & Plus",
   "plusTitle": "Super Simple Plus",
-  "plusActiveSubtitle": "Active — Unlimited AI & Cloud Sync",
-  "plusInactiveSubtitle": "Unlock unlimited AI voice, receipts & sync",
+  "plusActiveSubtitle": "Active — Unlimited Voice, Receipts & Sync",
+  "plusInactiveSubtitle": "Unlock unlimited voice, receipts & cloud sync",
   "cloudSyncAccountTitle": "Cloud Sync Account",
   "cloudSyncSignedIn": "Signed in",
   "cloudSyncOptionalSubtitle": "Optional — Sign in for multi-device backup",
@@ -175,27 +176,27 @@
   "onboardingReceiptTitle": "Snap a receipt, done.",
   "onboardingReceiptSubtitle": "Instant totals, smart categories, and clear monthly reports.",
   "onboardingHeroTitle": "Just speak.\nYour budget is tracked.",
-  "onboardingHeroSubtitle": "Say what you spent in plain words — AI logs every amount, category, and date in seconds.",
+  "onboardingHeroSubtitle": "Say what you spent in plain words — we log every amount, category, and date in seconds.",
   "onboardingVoiceSampleQuote": "\"18.50 lunch at Sweetgreen and 4.50 coffee\"",
   "onboardingVoiceSampleMeta": "Auto-parsed into 2 entries • Any language",
   "voiceSwitchMethodLabel": "Or switch method",
   "captureOptionsTitle": "Add Entry",
-  "onboardingFeatureVoiceTitle": "Voice-to-Entry AI",
+  "onboardingFeatureVoiceTitle": "Voice-to-Entry",
   "onboardingFeatureVoiceSubtitle": "Log one or multiple items just by speaking.",
-  "onboardingFeatureReceiptTitle": "AI Receipt Scanner",
+  "onboardingFeatureReceiptTitle": "Receipt Scanner",
   "onboardingFeatureReceiptSubtitle": "Snap any receipt for instant, editable totals.",
   "onboardingFeatureManualTitle": "2-Second Manual Entry",
   "onboardingFeatureManualSubtitle": "Fast, private, offline-first tracking anytime.",
   "onboardingCurrencyTitle": "Pick your currency",
   "onboardingCurrencySubtitle": "We auto-detect from your device, or pick one below. You can change this anytime in Settings.",
-  "onboardingTrialTitle": "Try 5 AI logs free.",
+  "onboardingTrialTitle": "Start tracking in seconds.",
   "onboardingTrialSubtitle": "Unlimited manual tracking is always free. No account required.",
   "onboardingTrialBullet1": "Unlimited manual entries & monthly reports",
-  "onboardingTrialBullet2": "5 free AI voice logs or receipt scans included",
+  "onboardingTrialBullet2": "Voice logging and receipt scanning included",
   "onboardingTrialBullet3": "No account required — your data stays local",
   "onboardingStartFree": "Start Free",
   "onboardingExplorePlus": "Explore Super Simple Plus",
-  "plusFreeQuotaSubtitle": "{remaining} of {limit} free AI logs left",
+  "plusFreeQuotaSubtitle": "{remaining} of {limit} free voice & receipt entries left",
   "@plusFreeQuotaSubtitle": {
     "placeholders": {
       "remaining": {
@@ -205,5 +206,15 @@
         "type": "int"
       }
     }
-  }
+  },
+  "manualEntryAction": "Manual Entry",
+  "savedToMonthMessage": "Saved to {month}",
+  "@savedToMonthMessage": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "viewAction": "View"
 }

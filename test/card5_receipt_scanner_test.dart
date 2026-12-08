@@ -14,11 +14,13 @@ import 'package:super_simple_accountant/l10n/generated/app_localizations.dart';
 import 'package:super_simple_accountant/models/category.dart';
 import 'package:super_simple_accountant/models/entry.dart';
 import 'package:super_simple_accountant/models/receipt/receipt_analysis_result.dart';
+import 'package:super_simple_accountant/models/voice_parse_result.dart';
 import 'package:super_simple_accountant/repositories/entry_repository.dart';
 import 'package:super_simple_accountant/screens/receipt_confirmation_screen.dart';
 import 'package:super_simple_accountant/services/connectivity_service.dart';
 import 'package:super_simple_accountant/state/entitlement_notifier.dart';
 import 'package:super_simple_accountant/state/providers.dart';
+import 'package:super_simple_accountant/state/selected_month_notifier.dart';
 import 'package:super_simple_accountant/theme/app_theme.dart';
 
 class _MockLocalDataSource extends Mock implements EntryLocalDataSource {}
@@ -63,6 +65,48 @@ void main() {
       expect(result.items.length, 2);
       expect(result.total, 13.49);
       expect(result.remainingFreeActions, 3);
+      expect(result.previewGated, isFalse);
+    });
+
+    test('parses previewGated true for receipt and voice results', () {
+      final receiptResult = ReceiptAnalysisResult.fromDynamicMap({
+        'merchant': 'Blue Bottle',
+        'date': '2026-12-08',
+        'category': {'id': 1, 'name': 'Food & Drinks'},
+        'currencyCode': 'USD',
+        'items': const [],
+        'total': 6.25,
+        'quota': {
+          'remaining': 0,
+          'limit': 5,
+          'isPlus': false,
+          'previewGated': true,
+        },
+      });
+
+      final voiceResult = VoiceParseResult.fromMap({
+        'transcript': 'coffee 5 dollars',
+        'entries': [
+          {
+            'amount': 5.0,
+            'type': 'expense',
+            'description': 'Coffee',
+            'categoryId': 1,
+            'date': '2026-12-08',
+          },
+        ],
+        'quota': {
+          'remaining': 0,
+          'limit': 5,
+          'isPlus': false,
+          'previewGated': true,
+        },
+      });
+
+      expect(receiptResult.remainingFreeActions, 0);
+      expect(receiptResult.previewGated, isTrue);
+      expect(voiceResult.remainingFreeActions, 0);
+      expect(voiceResult.previewGated, isTrue);
     });
   });
 
@@ -170,6 +214,82 @@ void main() {
         expect(saved.description, 'Whole Foods');
         expect(saved.category?.id, 1);
         expect(saved.source, isA<ReceiptEntrySource>());
+      },
+    );
+
+    testWidgets(
+      'shows Saved to Month snackbar and updates selectedMonthProvider when View tapped',
+      (tester) async {
+        final analysis = ReceiptAnalysisResult(
+          merchant: 'Old Receipt Co',
+          location: '',
+          currencyCode: 'USD',
+          items: const [],
+          total: 25.00,
+          date: DateTime(2026, 9, 15, 14, 30),
+          category: Category(id: 1, name: 'Food & Drinks'),
+        );
+
+        final formatter = CurrencyFormatter(
+          locale: const Locale('en', 'US'),
+          currencyCode: 'USD',
+          currencyFormatter: NumberFormat.simpleCurrency(
+            locale: 'en_US',
+            name: 'USD',
+          ),
+        );
+
+        late ProviderContainer rootContainer;
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              currencyFormatterProvider.overrideWithValue(formatter),
+              entitlementProvider.overrideWith(() => _StubEntitlementNotifier()),
+              userStreamProvider.overrideWith((ref) => Stream.value(null)),
+            ],
+            child: MaterialApp(
+              theme: AppTheme.light(),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: Scaffold(
+                body: Builder(
+                  builder: (context) {
+                    rootContainer = ProviderScope.containerOf(context);
+                    return ElevatedButton(
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => ReceiptConfirmationScreen(
+                              receiptAnalysisResult: analysis,
+                              imagePath: '',
+                              imageInBytes: Uint8List(0),
+                            ),
+                          ),
+                        );
+                      },
+                      child: const Text('Open'),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('Open'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byKey(const ValueKey('confirm_receipt_button')));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Saved to September 2026'), findsOneWidget);
+        expect(find.text('View'), findsOneWidget);
+
+        await tester.tap(find.text('View'));
+        await tester.pumpAndSettle();
+
+        expect(rootContainer.read(selectedMonthProvider), DateTime(2026, 9));
       },
     );
   });

@@ -157,6 +157,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get noEntriesThisMonth => 'Bu ay henüz kayıt yok';
 
   @override
+  String get noEntriesShort => 'Kayıt yok';
+
+  @override
   String get noEntriesThisMonthHint =>
       'Saniyeler içinde gider veya gelir eklemek için Ses, Tara veya Ekle düğmesine dokun.';
 
@@ -287,7 +290,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get plusTitle => 'Super Simple Plus';
 
   @override
-  String get plusActiveSubtitle => 'Aktif — Sınırsız YZ ve Bulut Eşitleme';
+  String get plusActiveSubtitle =>
+      'Aktif — Sınırsız Ses, Fiş ve Bulut Eşitleme';
 
   @override
   String get plusInactiveSubtitle =>
@@ -454,7 +458,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get onboardingHeroSubtitle =>
-      'Harcadıklarını doğalca söyle — yapay zeka tutarı, kategoriyi ve tarihi saniyeler içinde kaydetsin.';
+      'Harcadıklarını doğalca söyle — tutar, kategori ve tarih saniyeler içinde kaydedilsin.';
 
   @override
   String get onboardingVoiceSampleQuote =>
@@ -471,14 +475,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get captureOptionsTitle => 'Kayıt Ekle';
 
   @override
-  String get onboardingFeatureVoiceTitle => 'Sesle Kayıt (YZ)';
+  String get onboardingFeatureVoiceTitle => 'Sesle Kayıt';
 
   @override
   String get onboardingFeatureVoiceSubtitle =>
       'Tek konuşmayla bir veya birden fazla işlem ekle.';
 
   @override
-  String get onboardingFeatureReceiptTitle => 'Yapay Zeka Fiş Tarayıcı';
+  String get onboardingFeatureReceiptTitle => 'Fiş Tarayıcı';
 
   @override
   String get onboardingFeatureReceiptSubtitle =>
@@ -499,7 +503,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Cihazından otomatik algılarız veya aşağıdan seçebilirsin. Ayarlar\'dan her zaman değiştirebilirsin.';
 
   @override
-  String get onboardingTrialTitle => '5 ücretsiz YZ kaydıyla başla.';
+  String get onboardingTrialTitle => 'Saniyeler içinde takibe başla.';
 
   @override
   String get onboardingTrialSubtitle =>
@@ -510,8 +514,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Sınırsız manuel kayıt ve aylık raporlar';
 
   @override
-  String get onboardingTrialBullet2 =>
-      '5 ücretsiz sesli kayıt veya fiş tarama hakkı';
+  String get onboardingTrialBullet2 => 'Sesle kayıt ve fiş tarama dahil';
 
   @override
   String get onboardingTrialBullet3 =>
@@ -525,6 +528,17 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String plusFreeQuotaSubtitle(int remaining, int limit) {
-    return '$limit ücretsiz YZ hakkından $remaining kaldı';
+    return '$limit ücretsiz ses ve fiş kaydından $remaining kaldı';
   }
+
+  @override
+  String get manualEntryAction => 'Manuel Giriş';
+
+  @override
+  String savedToMonthMessage(String month) {
+    return '$month ayına kaydedildi';
+  }
+
+  @override
+  String get viewAction => 'Görüntüle';
 }

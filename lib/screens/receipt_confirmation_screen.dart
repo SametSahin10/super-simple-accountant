@@ -16,6 +16,7 @@ import 'package:super_simple_accountant/repositories/file_storage_repository.dar
 import 'package:super_simple_accountant/state/entitlement_notifier.dart';
 import 'package:super_simple_accountant/state/entries_state_notifier.dart';
 import 'package:super_simple_accountant/state/providers.dart';
+import 'package:super_simple_accountant/state/selected_month_notifier.dart';
 import 'package:super_simple_accountant/theme/app_theme.dart';
 import 'package:super_simple_accountant/widgets/category_chips.dart';
 import 'package:uuid/uuid.dart';
@@ -274,6 +275,11 @@ class _ReceiptConfirmationScreenState
 
     if (!mounted) return;
 
+    showSavedToDifferentMonthSnackBar(
+      context: context,
+      ref: ref,
+      savedDate: entry.createdAt,
+    );
     Navigator.of(context).pop();
   }
 }

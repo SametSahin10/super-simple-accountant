@@ -34,7 +34,14 @@ Future<void> main() async {
     return true;
   };
 
-  await FirebaseAppCheck.instance.activate();
+  await FirebaseAppCheck.instance.activate(
+    androidProvider: kDebugMode
+        ? AndroidProvider.debug
+        : AndroidProvider.playIntegrity,
+    appleProvider: kDebugMode
+        ? AppleProvider.debug
+        : AppleProvider.deviceCheck,
+  );
 
   if (kDebugMode) {
     FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(false);

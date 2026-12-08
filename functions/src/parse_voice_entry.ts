@@ -110,9 +110,17 @@ export const parseVoiceEntry = onCall(
         throw error;
       }
 
+      const errorDetails = axios.isAxiosError(error)
+        ? {
+            status: error.response?.status,
+            data: error.response?.data,
+            message: error.message,
+          }
+        : { message: String(error) };
+
       logger.error("Failed to parse voice entry", {
         uid,
-        error: String(error),
+        ...errorDetails,
       });
       throw new HttpsError(
         "internal",
@@ -129,8 +137,8 @@ async function callGeminiVoiceParser(params: {
   timezone: string;
   defaultCurrency: string;
 }): Promise<{ transcript: string; entries: ParsedVoiceEntry[] }> {
-  const apiKey = GOOGLE_API_KEY.value();
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+  const apiKey = GOOGLE_API_KEY.value().trim();
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`;
 
   const prompt = [
     "Transcribe this audio and extract all financial transactions mentioned.",
@@ -150,8 +158,8 @@ async function callGeminiVoiceParser(params: {
         parts: [
           { text: prompt },
           {
-            inline_data: {
-              mime_type: params.mimeType,
+            inlineData: {
+              mimeType: params.mimeType,
               data: params.audioBase64,
             },
           },

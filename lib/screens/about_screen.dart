@@ -124,7 +124,7 @@ class AboutScreen extends ConsumerWidget {
                         subtitle: Text(context.l10n.contact_subtitle),
                         onTap: () {
                           _logEvent(AnalyticsEvents.aboutScreenEmailTapped);
-                          launchUrl(Uri.parse('mailto:supersimpleacc10@gmail.com'));
+                          launchUrl(Uri.parse('mailto:contact@apricuslabs.dev'));
                         },
                       ),
                       Divider(height: 1, indent: 56, color: colors.border),
@@ -216,7 +216,7 @@ class AboutScreen extends ConsumerWidget {
   }
 
   Future<void> _openPaywall(WidgetRef ref) async {
-    final result = await RevenueCatUI.presentPaywall();
+    final result = await RevenueCatUI.presentPaywall(displayCloseButton: true);
 
     if (result == PaywallResult.purchased || result == PaywallResult.restored) {
       await ref.read(entitlementProvider.notifier).refreshEntitlement();

@@ -63,7 +63,7 @@ Privacy Policy & Terms of Use available inside the app and on our support page.
 ### What's New (Version 1.1.0 / Build Review Notes)
 ```
 The biggest update to Super Simple Accountant yet:
-• Brand-new calm Emerald Ledger design with full Light & Dark mode
+• Brand-new calm Royal Purple design with full Light & Dark mode
 • Voice-to-Entry AI: speak naturally to log one or multiple expenses at once
 • Revamped AI Receipt Scanner with smart category detection & line items
 • Upgraded Reports with trend charts, category breakdowns, and multi-page PDF + CSV exports
@@ -92,7 +92,7 @@ Ad-free voice & receipt budget tracker. Log expenses in 2 seconds—just talk.
 
 1. **Slide 1 — Talk to Track**: `"Talk to track."` / `"Speak one or multiple expenses."` (`VoiceConfirmationSheet` over `HomeScreen`)
 2. **Slide 2 — Snap Any Receipt**: `"Snap any receipt."` / `"Smart totals & categories."` (`ReceiptConfirmationScreen` with realistic cafe/market receipt)
-3. **Slide 3 — Clean Monthly Dashboard**: `"See every dollar."` / `"Clear balance & quick capture."` (`MainScreen` Home tab with Emerald Ledger summary card & quick dock)
+3. **Slide 3 — Clean Monthly Dashboard**: `"See every dollar."` / `"Clear balance & quick capture."` (`MainScreen` Home tab with Royal Purple summary card & quick dock)
 4. **Slide 4 — Visual Reports**: `"Know where it goes."` / `"Trends & category breakdowns."` (`ReportsScreen` with Income vs Expenses chart & donut breakdown)
 5. **Slide 5 — Export & Plus**: `"Export & go further."` / `"Multi-page PDF & CSV anytime."` (`ReportsScreen` with PDF/CSV export sheet)
-6. **Slide 6 — Zero Ads & Dark Mode**: `"Calm by design."` / `"Ad-free, local-first & Dark Mode."` (`HomeScreen` in Emerald Dark theme)
+6. **Slide 6 — Zero Ads & Dark Mode**: `"Calm by design."` / `"Ad-free, local-first & Dark Mode."` (`HomeScreen` in Dark theme)

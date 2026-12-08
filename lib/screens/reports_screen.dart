@@ -59,7 +59,7 @@ class ReportsScreen extends ConsumerWidget {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 640),
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 104),
                   children: [
                     IncomeExpenseTrendCard(
                       entries: entries,

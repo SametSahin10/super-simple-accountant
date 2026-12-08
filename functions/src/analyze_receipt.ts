@@ -98,7 +98,18 @@ export const analyzeReceipt = onCall(
         throw error;
       }
 
-      logger.error("Failed to analyze receipt", { uid, error: String(error) });
+      const errorDetails = axios.isAxiosError(error)
+        ? {
+            status: error.response?.status,
+            data: error.response?.data,
+            message: error.message,
+          }
+        : { message: String(error) };
+
+      logger.error("Failed to analyze receipt", {
+        uid,
+        ...errorDetails,
+      });
       throw new HttpsError("internal", "Could not analyze receipt image.");
     }
   },
@@ -108,8 +119,8 @@ async function callGeminiReceiptParser(params: {
   imageBase64: string;
   localDate: string;
 }): Promise<Omit<AnalyzeReceiptResponse, "quota">> {
-  const apiKey = GOOGLE_API_KEY.value();
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+  const apiKey = GOOGLE_API_KEY.value().trim();
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`;
 
   const prompt = [
     "Analyze this receipt image and extract structured transaction data.",
@@ -126,8 +137,8 @@ async function callGeminiReceiptParser(params: {
         parts: [
           { text: prompt },
           {
-            inline_data: {
-              mime_type: "image/jpeg",
+            inlineData: {
+              mimeType: "image/jpeg",
               data: params.imageBase64,
             },
           },

@@ -69,7 +69,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 350));
       await tester.pump(const Duration(milliseconds: 350));
 
-      expect(find.text('Try 5 AI logs free.'), findsOneWidget);
+      expect(find.text('Start tracking in seconds.'), findsOneWidget);
       expect(find.text('Start Free'), findsNothing);
 
       await tester.tap(find.byKey(const ValueKey('onboarding_continue_button')));

@@ -127,15 +127,15 @@ def _build_slide_html(
     subtitle = slide.subtitles[locale]
 
     if is_dark_backdrop:
-        scrim = "linear-gradient(180deg, rgba(10,18,15,0.88) 0%, rgba(10,18,15,0.68) 34%, rgba(10,18,15,0.12) 60%, rgba(10,18,15,0.22) 100%)"
+        scrim = "linear-gradient(180deg, rgba(13,17,23,0.90) 0%, rgba(13,17,23,0.72) 34%, rgba(13,17,23,0.14) 60%, rgba(13,17,23,0.24) 100%)"
         title_color = "#F9FAFB"
-        accent_color = "#18B88F"
+        accent_color = "#8B74FF"
         sub_color = "#CBD5E1"
         screen_bg = "#0D1117"
     else:
-        scrim = "linear-gradient(180deg, rgba(248,247,244,0.92) 0%, rgba(248,247,244,0.74) 34%, rgba(248,247,244,0.10) 62%, rgba(248,247,244,0.18) 100%)"
+        scrim = "linear-gradient(180deg, rgba(247,248,250,0.94) 0%, rgba(247,248,250,0.76) 34%, rgba(247,248,250,0.12) 62%, rgba(247,248,250,0.20) 100%)"
         title_color = "#101828"
-        accent_color = "#0F8B6D"
+        accent_color = "#6344E8"
         sub_color = "#475467"
         screen_bg = "#F7F8FA"
 
@@ -290,7 +290,7 @@ body {{
 .scrim {{
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(9,20,16,0.90) 0%, rgba(9,20,16,0.72) 55%, rgba(9,20,16,0.18) 100%);
+  background: linear-gradient(90deg, rgba(16,13,34,0.92) 0%, rgba(16,13,34,0.76) 55%, rgba(16,13,34,0.24) 100%);
 }}
 .content {{
   position: relative;
@@ -329,7 +329,7 @@ body {{
 }}
 .tagline .accent {{
   display: block;
-  color: #18B88F;
+  color: #8B74FF;
 }}
 </style>
 </head>

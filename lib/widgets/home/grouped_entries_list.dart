@@ -7,28 +7,33 @@ import 'package:super_simple_accountant/widgets/entry_list_tile.dart';
 class GroupedEntriesList extends StatelessWidget {
   final List<Entry> entries;
   final VoidCallback onAddFirstEntry;
+  final VoidCallback? onViewAllEntries;
 
   const GroupedEntriesList({
     super.key,
     required this.entries,
     required this.onAddFirstEntry,
+    this.onViewAllEntries,
   });
 
   @override
   Widget build(BuildContext context) {
     if (entries.isEmpty) {
-      return _EmptyMonthState(onAddFirstEntry: onAddFirstEntry);
+      return const _EmptyMonthState();
     }
 
-    final groupedEntries = _groupEntriesByDate(entries);
+    final groupedEntries = _groupEntriesByDate(entries).entries.toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final group in groupedEntries.entries) ...[
-          _DateSectionHeader(label: _formatSectionDate(context, group.key)),
+        for (var index = 0; index < groupedEntries.length; index++) ...[
+          _DateSectionHeader(
+            label: _formatSectionDate(context, groupedEntries[index].key),
+            onViewAllEntries: index == 0 ? onViewAllEntries : null,
+          ),
           const SizedBox(height: 8),
-          _GroupedEntriesCard(entries: group.value),
+          _GroupedEntriesCard(entries: groupedEntries[index].value),
           const SizedBox(height: 16),
         ],
       ],
@@ -68,21 +73,61 @@ class GroupedEntriesList extends StatelessWidget {
 
 class _DateSectionHeader extends StatelessWidget {
   final String label;
+  final VoidCallback? onViewAllEntries;
 
-  const _DateSectionHeader({required this.label});
+  const _DateSectionHeader({
+    required this.label,
+    this.onViewAllEntries,
+  });
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final primaryColor = Theme.of(context).colorScheme.primary;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: colors.textSecondary,
-              fontWeight: FontWeight.w600,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: colors.textSecondary,
+                    fontWeight: FontWeight.w600,
+                  ),
             ),
+          ),
+          if (onViewAllEntries != null)
+            InkWell(
+              key: const ValueKey('view_all_entries_button'),
+              borderRadius: BorderRadius.circular(8),
+              onTap: onViewAllEntries,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      context.l10n.allEntries,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: primaryColor,
+                      ),
+                    ),
+                    const SizedBox(width: 2),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      size: 18,
+                      color: primaryColor,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -120,58 +165,29 @@ class _GroupedEntriesCard extends StatelessWidget {
 }
 
 class _EmptyMonthState extends StatelessWidget {
-  final VoidCallback onAddFirstEntry;
-
-  const _EmptyMonthState({required this.onAddFirstEntry});
+  const _EmptyMonthState();
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final theme = Theme.of(context);
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 36),
-      decoration: BoxDecoration(
-        color: colors.card,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: colors.border),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 44),
       child: Column(
         children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              color: colors.primarySoft,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Icon(
-              Icons.receipt_long_rounded,
-              color: theme.colorScheme.primary,
-              size: 26,
-            ),
+          Icon(
+            Icons.receipt_long_outlined,
+            color: colors.textSecondary.withValues(alpha: 0.7),
+            size: 36,
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 10),
           Text(
-            context.l10n.noEntriesThisMonth,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: colors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            context.l10n.noEntriesThisMonthHint,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium?.copyWith(
+            context.l10n.noEntriesShort,
+            style: theme.textTheme.bodyLarge?.copyWith(
               color: colors.textSecondary,
+              fontWeight: FontWeight.w500,
             ),
-          ),
-          const SizedBox(height: 16),
-          OutlinedButton.icon(
-            onPressed: onAddFirstEntry,
-            icon: const Icon(Icons.add_rounded, size: 18),
-            label: Text(context.l10n.addEntry),
           ),
         ],
       ),

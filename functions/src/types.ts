@@ -12,6 +12,7 @@ export interface AiQuotaStatus {
   remaining: number;
   limit: number;
   isPlus: boolean;
+  previewGated?: boolean;
 }
 
 export interface ParseVoiceEntryResponse {

@@ -5,6 +5,7 @@ import { HttpsError } from "firebase-functions/v2/https";
 import { AiQuotaStatus } from "./types";
 
 export const FREE_AI_QUOTA_LIMIT = 5;
+const PREVIEW_COOLDOWN_MS = 60 * 60 * 1000;
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 10;
 const PLUS_ENTITLEMENT_ID = "plus";
@@ -84,7 +85,33 @@ export async function consumeAiQuota(
     }
 
     if (!isPlus && usedCount >= FREE_AI_QUOTA_LIMIT) {
-      throw new HttpsError("resource-exhausted", "free_quota_exceeded");
+      const lastGatedPreviewAt =
+        typeof data.lastGatedPreviewAt === "number"
+          ? data.lastGatedPreviewAt
+          : 0;
+
+      if (nowMs - lastGatedPreviewAt < PREVIEW_COOLDOWN_MS) {
+        throw new HttpsError("resource-exhausted", "free_quota_exceeded");
+      }
+
+      const nextTimestamps = [...recentTimestamps, nowMs];
+
+      txn.set(
+        docRef,
+        {
+          lastGatedPreviewAt: nowMs,
+          recentTimestamps: nextTimestamps,
+          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        },
+        { merge: true },
+      );
+
+      return {
+        remaining: 0,
+        limit: FREE_AI_QUOTA_LIMIT,
+        isPlus: false,
+        previewGated: true,
+      };
     }
 
     const nextUsedCount = isPlus ? usedCount : usedCount + 1;
@@ -106,6 +133,7 @@ export async function consumeAiQuota(
         : Math.max(0, FREE_AI_QUOTA_LIMIT - nextUsedCount),
       limit: FREE_AI_QUOTA_LIMIT,
       isPlus,
+      previewGated: false,
     };
   });
 }

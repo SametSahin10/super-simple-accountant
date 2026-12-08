@@ -392,6 +392,12 @@ abstract class AppLocalizations {
   /// **'No entries this month'**
   String get noEntriesThisMonth;
 
+  /// No description provided for @noEntriesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries'**
+  String get noEntriesShort;
+
   /// No description provided for @noEntriesThisMonthHint.
   ///
   /// In en, this message translates to:
@@ -623,13 +629,13 @@ abstract class AppLocalizations {
   /// No description provided for @plusActiveSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Active — Unlimited AI & Cloud Sync'**
+  /// **'Active — Unlimited Voice, Receipts & Sync'**
   String get plusActiveSubtitle;
 
   /// No description provided for @plusInactiveSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Unlock unlimited AI voice, receipts & sync'**
+  /// **'Unlock unlimited voice, receipts & cloud sync'**
   String get plusInactiveSubtitle;
 
   /// No description provided for @cloudSyncAccountTitle.
@@ -941,7 +947,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingHeroSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Say what you spent in plain words — AI logs every amount, category, and date in seconds.'**
+  /// **'Say what you spent in plain words — we log every amount, category, and date in seconds.'**
   String get onboardingHeroSubtitle;
 
   /// No description provided for @onboardingVoiceSampleQuote.
@@ -971,7 +977,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingFeatureVoiceTitle.
   ///
   /// In en, this message translates to:
-  /// **'Voice-to-Entry AI'**
+  /// **'Voice-to-Entry'**
   String get onboardingFeatureVoiceTitle;
 
   /// No description provided for @onboardingFeatureVoiceSubtitle.
@@ -983,7 +989,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingFeatureReceiptTitle.
   ///
   /// In en, this message translates to:
-  /// **'AI Receipt Scanner'**
+  /// **'Receipt Scanner'**
   String get onboardingFeatureReceiptTitle;
 
   /// No description provided for @onboardingFeatureReceiptSubtitle.
@@ -1019,7 +1025,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingTrialTitle.
   ///
   /// In en, this message translates to:
-  /// **'Try 5 AI logs free.'**
+  /// **'Start tracking in seconds.'**
   String get onboardingTrialTitle;
 
   /// No description provided for @onboardingTrialSubtitle.
@@ -1037,7 +1043,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingTrialBullet2.
   ///
   /// In en, this message translates to:
-  /// **'5 free AI voice logs or receipt scans included'**
+  /// **'Voice logging and receipt scanning included'**
   String get onboardingTrialBullet2;
 
   /// No description provided for @onboardingTrialBullet3.
@@ -1061,8 +1067,26 @@ abstract class AppLocalizations {
   /// No description provided for @plusFreeQuotaSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'{remaining} of {limit} free AI logs left'**
+  /// **'{remaining} of {limit} free voice & receipt entries left'**
   String plusFreeQuotaSubtitle(int remaining, int limit);
+
+  /// No description provided for @manualEntryAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual Entry'**
+  String get manualEntryAction;
+
+  /// No description provided for @savedToMonthMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to {month}'**
+  String savedToMonthMessage(String month);
+
+  /// No description provided for @viewAction.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get viewAction;
 }
 
 class _AppLocalizationsDelegate
