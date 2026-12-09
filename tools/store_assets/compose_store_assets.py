@@ -103,6 +103,13 @@ def _status_bar_html(chrome_type: str, dark_screen: bool, locale: str, scale: fl
   </div>
 </div>"""
 
+    if chrome_type == "android_tablet_bezel":
+        return f"""
+<div class="status-bar" style="height:{bar_h}px;padding:0 {pad_x}px;color:{fg};font-size:{font_sz}px;">
+  <span style="font-weight:600;">9:41</span>
+  <div style="display:flex;align-items:center;gap:{int(7*scale)}px;">{signal_svg}{wifi_svg}{battery_svg}</div>
+</div>"""
+
     # android_punch_hole
     dot_sz = int(round(18 * scale))
     return f"""
@@ -141,9 +148,10 @@ def _build_slide_html(
 
     scale = (target.width * target.device_width_ratio) / 430.0
     frame_w = int(round(target.width * target.device_width_ratio))
-    bezel = int(round((14 if target.chrome != "ipad_bezel" else 18) * scale))
-    outer_radius = int(round((54 if target.chrome != "ipad_bezel" else 34) * scale))
-    inner_radius = int(round((40 if target.chrome != "ipad_bezel" else 22) * scale))
+    is_tablet = target.chrome in ("ipad_bezel", "android_tablet_bezel")
+    bezel = int(round((18 if is_tablet else 14) * scale))
+    outer_radius = int(round((34 if is_tablet else 54) * scale))
+    inner_radius = int(round((22 if is_tablet else 40) * scale))
 
     status_bar = _status_bar_html(
         chrome_type=target.chrome,

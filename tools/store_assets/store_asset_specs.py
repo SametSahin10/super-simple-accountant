@@ -59,6 +59,32 @@ PLATFORM_TARGETS: Dict[str, PlatformTarget] = {
         device_top_px=330,
         device_width_ratio=0.64,
     ),
+    "android_tablet7": PlatformTarget(
+        key="android_tablet7",
+        width=1200,
+        height=1600,
+        chrome="android_tablet_bezel",
+        raw_dir="raw_ipad",
+        output_subdir="android_tablet7",
+        headline_px=74,
+        subtitle_px=28,
+        header_top_px=64,
+        device_top_px=296,
+        device_width_ratio=0.79,
+    ),
+    "android_tablet10": PlatformTarget(
+        key="android_tablet10",
+        width=1600,
+        height=2134,
+        chrome="android_tablet_bezel",
+        raw_dir="raw_ipad",
+        output_subdir="android_tablet10",
+        headline_px=98,
+        subtitle_px=36,
+        header_top_px=86,
+        device_top_px=396,
+        device_width_ratio=0.79,
+    ),
 }
 
 
@@ -94,7 +120,7 @@ SLIDES: List[SlideSpec] = [
             "tr": ("Fişini çek,", "otomatik işle."),
         },
         subtitles={
-            "en": "AI detects merchant, category, date & line items",
+            "en": "Detects merchant, category, date & line items",
             "tr": "Mağaza, kategori, tarih ve kalemler otomatik",
         },
     ),
@@ -146,8 +172,8 @@ SLIDES: List[SlideSpec] = [
             "tr": ("Reklamsız", "Karanlık Mod."),
         },
         subtitles={
-            "en": "Local-first speed, 5 free AI logs & optional sync",
-            "tr": "Cihaz öncelikli hız, 5 ücretsiz YZ işlemi ve yedekleme",
+            "en": "Local-first speed, 5 free smart logs & optional sync",
+            "tr": "Cihaz öncelikli hız, 5 ücretsiz akıllı kayıt ve yedekleme",
         },
     ),
 ]
@@ -157,10 +183,10 @@ FEATURE_GRAPHIC_COPY: Dict[str, Tuple[str, str, str]] = {
     "en": (
         "Super Simple Accountant",
         "Talk or snap.",
-        "Budget tracked—zero ads.",
+        "Budget tracked. Zero ads.",
     ),
     "tr": (
-        "Süper Basit Muhasebe",
+        "Kolay Muhasebe",
         "Konuş veya çek.",
         "Bütçen kontrol altında.",
     ),
