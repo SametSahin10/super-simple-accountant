@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
+import 'package:super_simple_accountant/analytics/analytics_providers.dart';
+import 'package:super_simple_accountant/analytics_events.dart';
 import 'package:super_simple_accountant/enums.dart';
 import 'package:super_simple_accountant/extensions.dart';
 import 'package:super_simple_accountant/models/entry_capture_action.dart';
@@ -86,6 +88,11 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> {
       if (!mounted) return;
 
       _recordingPath = filePath;
+      unawaited(
+        ref.read(analyticsServiceProvider).track(
+              AnalyticsEvents.voiceCaptureStarted,
+            ),
+      );
 
       _amplitudeSub = _recorder
           .onAmplitudeChanged(const Duration(milliseconds: 80))

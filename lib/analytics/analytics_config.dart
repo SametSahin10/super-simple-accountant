@@ -4,15 +4,19 @@ class AnalyticsConfig {
   final String mixpanelToken;
   final String? mixpanelServerUrl;
   final bool isDebugTrackingEnabled;
+  final bool isMixpanelDisabled;
   final bool isDebug;
 
   const AnalyticsConfig({
     required this.mixpanelToken,
     required this.mixpanelServerUrl,
     required this.isDebugTrackingEnabled,
+    this.isMixpanelDisabled = false,
     required this.isDebug,
   });
 
+  /// Reads Mixpanel configuration with `--dart-define` taking precedence
+  /// over values loaded from `environment/.env`.
   factory AnalyticsConfig.fromEnvironment({
     Map<String, String> env = const {},
     bool isDebug = kDebugMode,
@@ -32,14 +36,21 @@ class AnalyticsConfig {
     final envDebugTracking =
         (env['MIXPANEL_DEBUG_TRACKING'] ?? '').trim().toLowerCase() == 'true';
 
+    const defineDisabled = bool.fromEnvironment('MIXPANEL_DISABLED');
+    final envDisabled =
+        (env['MIXPANEL_DISABLED'] ?? '').trim().toLowerCase() == 'true';
+
     return AnalyticsConfig(
       mixpanelToken: token,
       mixpanelServerUrl: serverUrl,
       isDebugTrackingEnabled: defineDebugTracking || envDebugTracking,
+      isMixpanelDisabled: defineDisabled || envDisabled,
       isDebug: isDebug,
     );
   }
 
   bool get isMixpanelEnabled =>
-      mixpanelToken.isNotEmpty && (!isDebug || isDebugTrackingEnabled);
+      !isMixpanelDisabled &&
+      mixpanelToken.isNotEmpty &&
+      (!isDebug || isDebugTrackingEnabled);
 }

@@ -43,7 +43,7 @@ Subscriptions (**Super Simple Plus**) are billed through the Apple App Store or 
 To keep the App reliable and prevent abuse:
 - **Firebase App Check** (Apple App Attest / DeviceCheck and Google Play Integrity) verifies that backend requests come from genuine instances of the App.
 - **Firebase Crashlytics** collects crash logs, stack traces, and basic device/OS metadata when errors occur.
-- **Firebase Analytics** collects aggregated, non-sensitive app interaction events (such as screen views and feature taps) in production builds to help us improve the App.
+- **Firebase Analytics** and **Mixpanel** collect aggregated, non-sensitive app interaction events (such as screen views, feature taps, and selected currency/theme settings) and device/platform metadata to help us improve the App. Financial amounts, entry descriptions, voice audio, and receipt images are never sent to analytics.
 
 ---
 
@@ -64,6 +64,7 @@ We use your information strictly to:
 
 We rely on the following trusted infrastructure providers to operate the Service:
 - **Google Firebase** (Authentication, Cloud Firestore, Cloud Storage, Cloud Functions, Crashlytics, Analytics, App Check) — hosting, sync, diagnostics, and security.
+- **Mixpanel** — privacy-safe product usage analytics (interaction events and device/app metadata without financial entry contents).
 - **Google Gemini API** — transient processing of voice recordings and receipt images when you trigger voice or receipt capture.
 - **RevenueCat** — subscription and entitlement verification.
 - **Apple App Store / Google Play** — payment processing and sign-in authentication.

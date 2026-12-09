@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -7,6 +8,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
 import 'package:super_simple_accountant/analytics/analytics_environment.dart';
 import 'package:super_simple_accountant/analytics/analytics_providers.dart';
+import 'package:super_simple_accountant/analytics/analytics_service.dart';
 import 'package:super_simple_accountant/analytics_events.dart';
 import 'package:super_simple_accountant/assets.dart';
 import 'package:super_simple_accountant/enums.dart';
@@ -105,9 +107,8 @@ class AboutScreen extends ConsumerWidget {
                         ),
                         trailing: (user != null && !user.isAnonymous)
                             ? TextButton(
-                                onPressed: () => _handleSignOut(
-                                  ref: ref,
-                                  entitlement: entitlement,
+                                onPressed: () => handleSignOut(
+                                  analytics: ref.read(analyticsServiceProvider),
                                   preferences: preferences,
                                 ),
                                 child: Text(context.l10n.signOutLabel),
@@ -230,19 +231,33 @@ class AboutScreen extends ConsumerWidget {
       ),
     );
 
-    final result = await RevenueCatUI.presentPaywall(displayCloseButton: true);
-    unawaited(
-      analytics.track(
-        AnalyticsEvents.paywallResult,
-        properties: {
-          AnalyticsParameters.source: 'settings',
-          AnalyticsParameters.result: result.name,
-        },
-      ),
-    );
+    try {
+      final result = await RevenueCatUI.presentPaywall(displayCloseButton: true);
+      unawaited(
+        analytics.track(
+          AnalyticsEvents.paywallResult,
+          properties: {
+            AnalyticsParameters.source: 'settings',
+            AnalyticsParameters.result: result.name,
+          },
+        ),
+      );
 
-    if (result == PaywallResult.purchased || result == PaywallResult.restored) {
-      await ref.read(entitlementProvider.notifier).refreshEntitlement();
+      if (result == PaywallResult.purchased ||
+          result == PaywallResult.restored) {
+        await ref.read(entitlementProvider.notifier).refreshEntitlement();
+      }
+    } catch (_) {
+      unawaited(
+        analytics.track(
+          AnalyticsEvents.paywallResult,
+          properties: {
+            AnalyticsParameters.source: 'settings',
+            AnalyticsParameters.result: 'error',
+          },
+        ),
+      );
+      rethrow;
     }
   }
 
@@ -259,23 +274,26 @@ class AboutScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _handleSignOut({
-    required WidgetRef ref,
-    required Entitlement entitlement,
+  static Future<void> handleSignOut({
+    required AnalyticsService analytics,
     required AppPreferences preferences,
+    Future<void> Function()? signOut,
+    Duration flushTimeout = const Duration(seconds: 2),
   }) async {
-    final analytics = ref.read(analyticsServiceProvider);
     await analytics.track(AnalyticsEvents.signOutCompleted);
-    await analytics.flush();
+    await analytics.flush().timeout(
+      flushTimeout,
+      onTimeout: () {},
+    );
     await analytics.reset();
     await analytics.registerSuperProperties(
       buildBaselineSuperProperties(
-        subscriptionTier: entitlement.name,
+        languageCode: PlatformDispatcher.instance.locale.languageCode,
         currencyCode: preferences.currencyCode ?? 'auto',
         themeMode: preferences.themeMode.name,
       ),
     );
-    await FirebaseAuth.instance.signOut();
+    await (signOut ?? FirebaseAuth.instance.signOut)();
   }
 
   Future<void> _showCurrencyPicker(

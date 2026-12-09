@@ -34,12 +34,14 @@ class EntryCaptureController {
 
   const EntryCaptureController({required this.context, required this.ref});
 
-  void openManualEntry() {
-    unawaited(
-      ref.read(analyticsServiceProvider).track(
-            AnalyticsEvents.addEntryButtonPressed,
-          ),
-    );
+  void openManualEntry({bool trackEvent = true}) {
+    if (trackEvent) {
+      unawaited(
+        ref.read(analyticsServiceProvider).track(
+              AnalyticsEvents.addEntryButtonPressed,
+            ),
+      );
+    }
 
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => const AddEntryScreen()),
@@ -47,12 +49,6 @@ class EntryCaptureController {
   }
 
   Future<void> startVoiceCapture() async {
-    unawaited(
-      ref.read(analyticsServiceProvider).track(
-            AnalyticsEvents.voiceCaptureStarted,
-          ),
-    );
-
     final outcome = await showModalBottomSheet<VoiceCaptureOutcome>(
       context: context,
       isScrollControlled: true,
@@ -69,7 +65,7 @@ class EntryCaptureController {
     }
 
     if (outcome.switchToAction == EntryCaptureAction.manualEntry) {
-      openManualEntry();
+      openManualEntry(trackEvent: false);
       return;
     }
 
@@ -400,27 +396,40 @@ class EntryCaptureController {
       ),
     );
 
-    final paywallResult = await RevenueCatUI.presentPaywall(
-      displayCloseButton: true,
-    );
-    unawaited(
-      analytics.track(
-        AnalyticsEvents.paywallResult,
-        properties: {
-          AnalyticsParameters.source: 'ai_quota',
-          AnalyticsParameters.result: paywallResult.name,
-        },
-      ),
-    );
+    try {
+      final paywallResult = await RevenueCatUI.presentPaywall(
+        displayCloseButton: true,
+      );
+      unawaited(
+        analytics.track(
+          AnalyticsEvents.paywallResult,
+          properties: {
+            AnalyticsParameters.source: 'ai_quota',
+            AnalyticsParameters.result: paywallResult.name,
+          },
+        ),
+      );
 
-    final unlocked = paywallResult == PaywallResult.purchased ||
-        paywallResult == PaywallResult.restored;
+      final unlocked = paywallResult == PaywallResult.purchased ||
+          paywallResult == PaywallResult.restored;
 
-    if (unlocked) {
-      await ref.read(entitlementProvider.notifier).refreshEntitlement();
+      if (unlocked) {
+        await ref.read(entitlementProvider.notifier).refreshEntitlement();
+      }
+
+      return unlocked;
+    } catch (_) {
+      unawaited(
+        analytics.track(
+          AnalyticsEvents.paywallResult,
+          properties: {
+            AnalyticsParameters.source: 'ai_quota',
+            AnalyticsParameters.result: 'error',
+          },
+        ),
+      );
+      rethrow;
     }
-
-    return unlocked;
   }
 }
 

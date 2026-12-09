@@ -17,10 +17,15 @@ enum ExportFormat { pdf, csv }
 class ExportEntriesController {
   final CurrencyFormatter currencyFormatter;
   final AnalyticsService? analyticsService;
+  final Future<ShareResult> Function(
+    List<XFile> files, {
+    List<String>? fileNameOverrides,
+  })? shareFiles;
 
   const ExportEntriesController({
     required this.currencyFormatter,
     this.analyticsService,
+    this.shareFiles,
   });
 
   Future<void> showExportFormatSheet(
@@ -121,14 +126,25 @@ class ExportEntriesController {
       final dateSlug = DateTime.now().toIso8601String().split('T')[0];
       final fileName = 'entries_$dateSlug.$extension';
 
+      var exported = true;
+
       if (kIsWeb) {
         _handleWebExport(bytes, fileName, mimeType);
       } else {
         final file = XFile.fromData(bytes, name: fileName, mimeType: mimeType);
-        await Share.shareXFiles([file], fileNameOverrides: [fileName]);
+        final shareFn = shareFiles ??
+            (files, {fileNameOverrides}) => Share.shareXFiles(
+                  files,
+                  fileNameOverrides: fileNameOverrides,
+                );
+        final shareResult = await shareFn(
+          [file],
+          fileNameOverrides: [fileName],
+        );
+        exported = shareResult.status != ShareResultStatus.dismissed;
       }
 
-      if (analyticsService != null) {
+      if (exported && analyticsService != null) {
         unawaited(
           analyticsService!.track(
             AnalyticsEvents.entriesExported,

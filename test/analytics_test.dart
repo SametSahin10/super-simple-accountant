@@ -4,21 +4,28 @@ import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:mixpanel_flutter/mixpanel_flutter.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:super_simple_accountant/analytics/analytics_bootstrap.dart';
 import 'package:super_simple_accountant/analytics/analytics_config.dart';
 import 'package:super_simple_accountant/analytics/analytics_environment.dart';
 import 'package:super_simple_accountant/analytics/analytics_providers.dart';
+import 'package:super_simple_accountant/analytics/analytics_route_observer.dart';
 import 'package:super_simple_accountant/analytics/analytics_service.dart';
 import 'package:super_simple_accountant/analytics/composite_analytics_service.dart';
 import 'package:super_simple_accountant/analytics/firebase_analytics_sink.dart';
 import 'package:super_simple_accountant/analytics/mixpanel_analytics_holder.dart';
 import 'package:super_simple_accountant/analytics/mixpanel_analytics_sink.dart';
 import 'package:super_simple_accountant/analytics_events.dart';
+import 'package:super_simple_accountant/controllers/export_entries_controller.dart';
+import 'package:super_simple_accountant/currency_formatter.dart';
 import 'package:super_simple_accountant/l10n/generated/app_localizations.dart';
+import 'package:super_simple_accountant/models/app_preferences.dart';
+import 'package:super_simple_accountant/screens/about_screen.dart';
 import 'package:super_simple_accountant/screens/onboarding_screen.dart';
 import 'package:super_simple_accountant/theme/app_theme.dart';
 
@@ -31,8 +38,12 @@ class _MockFirebaseAnalytics extends Mock implements FirebaseAnalytics {}
 class _RecordingAnalyticsService implements AnalyticsService {
   final List<String> calls = [];
   final bool shouldThrow;
+  final bool hangFlush;
 
-  _RecordingAnalyticsService({this.shouldThrow = false});
+  _RecordingAnalyticsService({
+    this.shouldThrow = false,
+    this.hangFlush = false,
+  });
 
   @override
   Future<void> track(
@@ -68,6 +79,10 @@ class _RecordingAnalyticsService implements AnalyticsService {
   @override
   Future<void> flush() async {
     if (shouldThrow) throw StateError('flush boom');
+
+    if (hangFlush) {
+      await Completer<void>().future;
+    }
 
     calls.add('flush');
   }
@@ -112,13 +127,23 @@ void main() {
       expect(releaseEnabled.isMixpanelEnabled, isTrue);
     });
 
-    test('disables Mixpanel when token is empty even in release', () {
+    test('disables Mixpanel when token is empty or MIXPANEL_DISABLED is true',
+        () {
       final emptyConfig = AnalyticsConfig.fromEnvironment(
         env: const {},
         isDebug: false,
       );
-
       expect(emptyConfig.isMixpanelEnabled, isFalse);
+
+      final disabledInRelease = AnalyticsConfig.fromEnvironment(
+        env: {
+          'MIXPANEL_TOKEN': 'token_123',
+          'MIXPANEL_DISABLED': 'true',
+        },
+        isDebug: false,
+      );
+      expect(disabledInRelease.isMixpanelDisabled, isTrue);
+      expect(disabledInRelease.isMixpanelEnabled, isFalse);
     });
   });
 
@@ -282,6 +307,33 @@ void main() {
       ).called(1);
     });
 
+    test('sanitizes event names and parameter names for Firebase limits',
+        () async {
+      final mockAnalytics = _MockFirebaseAnalytics();
+      final sink = FirebaseAnalyticsSink(analytics: mockAnalytics);
+
+      when(
+        () => mockAnalytics.logEvent(
+          name: any(named: 'name'),
+          parameters: any(named: 'parameters'),
+        ),
+      ).thenAnswer((_) async {});
+
+      await sink.track(
+        '123_very_long_event_name_with_spaces_exceeding_forty_chars',
+        properties: {
+          '0_param_exceeding_twenty_four_chars': 'ok',
+        },
+      );
+
+      verify(
+        () => mockAnalytics.logEvent(
+          name: 'p_123_very_long_event_name_with_spaces_e',
+          parameters: {'p_0_param_exceeding_twen': 'ok'},
+        ),
+      ).called(1);
+    });
+
     test('truncates user property keys to 24 chars and isolates failures',
         () async {
       final mockAnalytics = _MockFirebaseAnalytics();
@@ -319,7 +371,8 @@ void main() {
       ).called(1);
     });
 
-    test('runs resetAnalyticsData and setDefaultEventParameters(null) independently',
+    test(
+        'runs resetAnalyticsData and setDefaultEventParameters(null) independently',
         () async {
       final mockAnalytics = _MockFirebaseAnalytics();
       final sink = FirebaseAnalyticsSink(analytics: mockAnalytics);
@@ -365,9 +418,11 @@ void main() {
       expect(holder.client, isNull);
     });
 
-    test('populates holder on successful init and survives timeout', () async {
+    test('populates holder, invokes onInitialized, and survives timeout',
+        () async {
       final holder = MixpanelAnalyticsHolder();
       final mockClient = _MockMixpanel();
+      var onInitializedCalled = false;
 
       await AnalyticsBootstrap.initialize(
         config: const AnalyticsConfig(
@@ -377,6 +432,9 @@ void main() {
           isDebug: true,
         ),
         holder: holder,
+        onInitialized: () async {
+          onInitializedCalled = true;
+        },
         initMixpanel: (
           token, {
           required trackAutomaticEvents,
@@ -392,6 +450,7 @@ void main() {
       );
 
       expect(holder.client, same(mockClient));
+      expect(onInitializedCalled, isTrue);
 
       final timedOutHolder = MixpanelAnalyticsHolder();
 
@@ -416,6 +475,114 @@ void main() {
       );
 
       expect(timedOutHolder.client, isNull);
+    });
+  });
+
+  group('AnalyticsRouteObserver', () {
+    test('tracks named PageRoute pushes and pops through AnalyticsService', () {
+      final recording = _RecordingAnalyticsService();
+      final observer = AnalyticsRouteObserver(analytics: recording);
+
+      final homeRoute = MaterialPageRoute<void>(
+        settings: const RouteSettings(name: '/'),
+        builder: (_) => const SizedBox(),
+      );
+      final detailsRoute = MaterialPageRoute<void>(
+        settings: const RouteSettings(name: '/details'),
+        builder: (_) => const SizedBox(),
+      );
+      final unnamedRoute = MaterialPageRoute<void>(
+        builder: (_) => const SizedBox(),
+      );
+
+      observer.didPush(homeRoute, null);
+      observer.didPush(detailsRoute, homeRoute);
+      observer.didPush(unnamedRoute, detailsRoute);
+      observer.didPop(detailsRoute, homeRoute);
+
+      expect(recording.calls, [
+        'track:${AnalyticsEvents.screenViewed}:{screen_name: /}',
+        'track:${AnalyticsEvents.screenViewed}:{screen_name: /details}',
+        'track:${AnalyticsEvents.screenViewed}:{screen_name: /}',
+      ]);
+    });
+  });
+
+  group('AboutScreen sign-out ordering', () {
+    test('tracks sign_out_completed, bounds flush timeout, resets, and re-registers without subscription_tier',
+        () async {
+      final recording = _RecordingAnalyticsService(hangFlush: true);
+      var signedOut = false;
+
+      await AboutScreen.handleSignOut(
+        analytics: recording,
+        preferences: const AppPreferences(
+          currencyCode: 'EUR',
+          themeMode: ThemeMode.dark,
+        ),
+        flushTimeout: const Duration(milliseconds: 10),
+        signOut: () async {
+          signedOut = true;
+        },
+      );
+
+      expect(signedOut, isTrue);
+      expect(recording.calls.length, 3);
+      expect(
+        recording.calls[0],
+        'track:${AnalyticsEvents.signOutCompleted}:{}',
+      );
+      expect(recording.calls[1], 'reset');
+      expect(recording.calls[2], contains('currency_code: EUR'));
+      expect(recording.calls[2], contains('theme_mode: dark'));
+      expect(recording.calls[2], isNot(contains('subscription_tier')));
+    });
+  });
+
+  group('ExportEntriesController analytics', () {
+    testWidgets('tracks entries_exported only when share is not dismissed',
+        (tester) async {
+      final recording = _RecordingAnalyticsService();
+      final formatter = CurrencyFormatter(
+        locale: const Locale('en', 'US'),
+        currencyFormatter: NumberFormat.simpleCurrency(locale: 'en_US'),
+      );
+
+      late BuildContext capturedContext;
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) {
+              capturedContext = context;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+
+      await ExportEntriesController(
+        currencyFormatter: formatter,
+        analyticsService: recording,
+        shareFiles: (files, {fileNameOverrides}) async =>
+            const ShareResult('', ShareResultStatus.dismissed),
+      ).exportCsv(capturedContext, const []);
+      await tester.pump();
+
+      expect(recording.calls, isEmpty);
+
+      await ExportEntriesController(
+        currencyFormatter: formatter,
+        analyticsService: recording,
+        shareFiles: (files, {fileNameOverrides}) async =>
+            const ShareResult('app', ShareResultStatus.success),
+      ).exportCsv(capturedContext, const []);
+      await tester.pump();
+
+      expect(recording.calls, [
+        'track:${AnalyticsEvents.entriesExported}:{export_format: csv, entry_count: 0}',
+      ]);
     });
   });
 

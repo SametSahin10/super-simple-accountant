@@ -30,6 +30,7 @@ class AnalyticsEvents {
   static const themeChanged = 'theme_changed';
   static const signInCompleted = 'sign_in_completed';
   static const signOutCompleted = 'sign_out_completed';
+  static const screenViewed = 'screen_viewed';
 }
 
 class AnalyticsParameters {
@@ -47,4 +48,5 @@ class AnalyticsParameters {
   static const themeMode = 'theme_mode';
   static const authProvider = 'auth_provider';
   static const subscriptionTier = 'subscription_tier';
+  static const screenName = 'screen_name';
 }

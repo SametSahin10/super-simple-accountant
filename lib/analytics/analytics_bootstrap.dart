@@ -12,6 +12,8 @@ class AnalyticsBootstrap {
     required AnalyticsConfig config,
     required MixpanelAnalyticsHolder holder,
     Duration timeout = const Duration(seconds: 5),
+    Map<String, Object>? superProperties,
+    Future<void> Function()? onInitialized,
     MixpanelInitFn? initMixpanel,
   }) async {
     if (!config.isMixpanelEnabled) return;
@@ -22,11 +24,15 @@ class AnalyticsBootstrap {
       final client = await initFn(
         config.mixpanelToken,
         trackAutomaticEvents: false,
-        superProperties: buildBaselineSuperProperties(),
+        superProperties: superProperties ?? buildBaselineSuperProperties(),
         serverURL: config.mixpanelServerUrl,
       ).timeout(timeout);
 
       holder.client = client;
+
+      if (onInitialized != null) {
+        await onInitialized();
+      }
     } on TimeoutException {
       debugPrint(
         'Mixpanel initialization timed out after ${timeout.inSeconds}s.',

@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:super_simple_accountant/analytics/analytics_service.dart';
 
 class FirebaseAnalyticsSink implements AnalyticsService {
+  static const int _maxEventNameLength = 40;
+  static const int _maxEventParamCount = 25;
   static const int _maxPropertyNameLength = 24;
   static const int _maxPropertyValueLength = 36;
 
@@ -35,15 +37,19 @@ class FirebaseAnalyticsSink implements AnalyticsService {
 
     if (analytics == null) return;
 
+    final sanitizedName = _sanitizeIdentifier(eventName, _maxEventNameLength);
+
+    if (sanitizedName.isEmpty) return;
+
     try {
       final sanitized = _sanitizeEventParameters(properties);
 
       await analytics.logEvent(
-        name: eventName,
+        name: sanitizedName,
         parameters: sanitized == null || sanitized.isEmpty ? null : sanitized,
       );
     } catch (error) {
-      debugPrint('Firebase track failed for $eventName: $error');
+      debugPrint('Firebase track failed for $sanitizedName: $error');
     }
   }
 
@@ -91,7 +97,7 @@ class FirebaseAnalyticsSink implements AnalyticsService {
     for (final entry in properties.entries) {
       if (entry.value == null) continue;
 
-      final name = _sanitizeUserPropertyName(entry.key);
+      final name = _sanitizeIdentifier(entry.key, _maxPropertyNameLength);
 
       if (name.isEmpty) continue;
 
@@ -105,6 +111,8 @@ class FirebaseAnalyticsSink implements AnalyticsService {
     }
   }
 
+  /// Firebase Analytics batches and dispatches events natively on app
+  /// lifecycle transitions, so no explicit client-side flush call is needed.
   @override
   Future<void> flush() async {}
 
@@ -137,31 +145,43 @@ class FirebaseAnalyticsSink implements AnalyticsService {
     final sanitized = <String, Object>{};
 
     for (final entry in properties.entries) {
+      if (sanitized.length >= _maxEventParamCount) break;
+
       final value = entry.value;
 
       if (value == null) continue;
 
+      final key = _sanitizeIdentifier(entry.key, _maxPropertyNameLength);
+
+      if (key.isEmpty) continue;
+
       if (value is String || value is num) {
-        sanitized[entry.key] = value;
+        sanitized[key] = value;
       } else if (value is bool) {
-        sanitized[entry.key] = value ? 'true' : 'false';
+        sanitized[key] = value ? 'true' : 'false';
       } else {
-        sanitized[entry.key] = value.toString();
+        sanitized[key] = value.toString();
       }
     }
 
     return sanitized;
   }
 
-  String _sanitizeUserPropertyName(String rawName) {
-    final normalized = rawName
+  String _sanitizeIdentifier(String rawName, int maxLength) {
+    var normalized = rawName
         .trim()
         .toLowerCase()
         .replaceAll(RegExp(r'[^a-z0-9_]'), '_');
 
-    if (normalized.length <= _maxPropertyNameLength) return normalized;
+    if (normalized.isEmpty) return '';
 
-    return normalized.substring(0, _maxPropertyNameLength);
+    if (RegExp(r'^[0-9_]').hasMatch(normalized)) {
+      normalized = 'p_$normalized';
+    }
+
+    if (normalized.length <= maxLength) return normalized;
+
+    return normalized.substring(0, maxLength);
   }
 
   String _sanitizeUserPropertyValue(Object rawValue) {

@@ -176,6 +176,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         await ref.read(entitlementProvider.notifier).refreshEntitlement();
       }
     } catch (_) {
+      unawaited(
+        analytics.track(
+          AnalyticsEvents.paywallResult,
+          properties: {
+            AnalyticsParameters.source: 'onboarding',
+            AnalyticsParameters.result: 'error',
+          },
+        ),
+      );
       // Proceed cleanly even if store billing is unavailable (e.g., emulator).
     } finally {
       if (mounted) {

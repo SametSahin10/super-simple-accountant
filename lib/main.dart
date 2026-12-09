@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
@@ -12,6 +13,7 @@ import 'package:super_simple_accountant/analytics/analytics_bootstrap.dart';
 import 'package:super_simple_accountant/analytics/analytics_config.dart';
 import 'package:super_simple_accountant/analytics/analytics_environment.dart';
 import 'package:super_simple_accountant/analytics/analytics_providers.dart';
+import 'package:super_simple_accountant/analytics/analytics_route_observer.dart';
 import 'package:super_simple_accountant/analytics/analytics_service.dart';
 import 'package:super_simple_accountant/analytics/composite_analytics_service.dart';
 import 'package:super_simple_accountant/analytics/firebase_analytics_sink.dart';
@@ -63,29 +65,47 @@ Future<void> main() async {
   }
 
   final mixpanelHolder = MixpanelAnalyticsHolder();
-  final analyticsConfig = AnalyticsConfig.fromEnvironment(env: dotenv.env);
-  await AnalyticsBootstrap.initialize(
-    config: analyticsConfig,
-    holder: mixpanelHolder,
+  final analyticsService = CompositeAnalyticsService([
+    MixpanelAnalyticsSink(mixpanelHolder),
+    FirebaseAnalyticsSink(),
+  ]);
+  final baselineProperties = buildBaselineSuperProperties(
+    languageCode: PlatformDispatcher.instance.locale.languageCode,
   );
 
   final userId = await AuthRepository().signIn();
   await configureRevenueCat(userId: userId);
 
-  final analytics = CompositeAnalyticsService([
-    MixpanelAnalyticsSink(mixpanelHolder),
-    FirebaseAnalyticsSink(),
-  ]);
-  await analytics.registerSuperProperties(buildBaselineSuperProperties());
+  await analyticsService.registerSuperProperties(baselineProperties);
 
   if (userId != null && userId.isNotEmpty) {
-    await analytics.identify(userId);
+    await analyticsService.identify(userId);
   }
+
+  final analyticsConfig = AnalyticsConfig.fromEnvironment(env: dotenv.env);
+  unawaited(
+    AnalyticsBootstrap.initialize(
+      config: analyticsConfig,
+      holder: mixpanelHolder,
+      superProperties: baselineProperties,
+      onInitialized: () async {
+        final mixpanelSink = MixpanelAnalyticsSink(mixpanelHolder);
+        await mixpanelSink.registerSuperProperties(baselineProperties);
+
+        final currentUid = FirebaseAuth.instance.currentUser?.uid;
+
+        if (currentUid != null && currentUid.isNotEmpty) {
+          await mixpanelSink.identify(currentUid);
+        }
+      },
+    ),
+  );
 
   runApp(
     ProviderScope(
       overrides: [
         mixpanelAnalyticsHolderProvider.overrideWithValue(mixpanelHolder),
+        analyticsServiceProvider.overrideWithValue(analyticsService),
       ],
       child: const MyApp(),
     ),
@@ -103,6 +123,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   String? _lastSyncedTier;
   String? _lastSyncedCurrency;
   String? _lastSyncedTheme;
+  String? _lastObservedUserId;
 
   @override
   void initState() {
@@ -128,6 +149,16 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final preferences = ref.watch(appPreferencesProvider);
+    final analytics = ref.read(analyticsServiceProvider);
+
+    ref.listen<AsyncValue<User?>>(userStreamProvider, (previous, next) {
+      final uid = next.value?.uid;
+
+      if (uid != _lastObservedUserId) {
+        _lastObservedUserId = uid;
+        _lastSyncedTier = null;
+      }
+    });
 
     ref.listen<Entitlement>(entitlementProvider, (previous, next) {
       unawaited(_syncEntitlementProperties(next));
@@ -147,7 +178,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
       debugShowCheckedModeBanner: false,
       home: const MainScreen(),
       navigatorObservers: [
-        FirebaseAnalyticsObserver(analytics: FirebaseAnalytics.instance),
+        AnalyticsRouteObserver(analytics: analytics),
       ],
       builder: (context, child) => _CurrencyScopeBuilder(
         currencyCode: preferences.currencyCode,
