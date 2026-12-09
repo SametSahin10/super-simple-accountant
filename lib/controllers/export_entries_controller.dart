@@ -141,7 +141,7 @@ class ExportEntriesController {
           [file],
           fileNameOverrides: [fileName],
         );
-        exported = shareResult.status != ShareResultStatus.dismissed;
+        exported = shareResult.status == ShareResultStatus.success;
       }
 
       if (exported && analyticsService != null) {

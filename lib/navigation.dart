@@ -5,6 +5,7 @@ import 'package:super_simple_accountant/screens/auth_screen.dart';
 Future<String?> pushAuthScreen(NavigatorState navigator) {
   return navigator.push<String>(
     MaterialPageRoute(
+      settings: const RouteSettings(name: '/auth'),
       builder: (context) => const AuthScreen(),
     ),
   );

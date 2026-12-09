@@ -49,7 +49,10 @@ class ReportsScreen extends ConsumerWidget {
             tooltip: context.l10n.settingsNavLabel,
             onPressed: () {
               Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const AboutScreen()),
+                MaterialPageRoute(
+                  settings: const RouteSettings(name: '/settings'),
+                  builder: (_) => const AboutScreen(),
+                ),
               );
             },
           ),

@@ -12,70 +12,69 @@ class MixpanelAnalyticsSink implements AnalyticsService {
     String eventName, {
     Map<String, Object?>? properties,
   }) async {
-    final client = _holder.client;
+    final cleaned = _cleanProperties(properties);
 
-    if (client == null) return;
-
-    try {
-      final cleaned = _cleanProperties(properties);
-
-      await client.track(
-        eventName,
-        properties: cleaned == null || cleaned.isEmpty ? null : cleaned,
-      );
-    } catch (error) {
-      debugPrint('Mixpanel track failed for $eventName: $error');
-    }
+    await _holder.runOrBuffer((client) async {
+      try {
+        await client.track(
+          eventName,
+          properties: cleaned == null || cleaned.isEmpty ? null : cleaned,
+        );
+      } catch (error) {
+        debugPrint('Mixpanel track failed for $eventName: $error');
+      }
+    });
   }
 
   @override
   Future<void> identify(String userId) async {
-    final client = _holder.client;
     final trimmedUserId = userId.trim();
 
-    if (client == null || trimmedUserId.isEmpty) return;
+    if (trimmedUserId.isEmpty) return;
 
-    try {
-      await client.identify(trimmedUserId);
-    } catch (error) {
-      debugPrint('Mixpanel identify failed: $error');
-    }
+    await _holder.runOrBuffer((client) async {
+      try {
+        await client.identify(trimmedUserId);
+      } catch (error) {
+        debugPrint('Mixpanel identify failed: $error');
+      }
+    });
   }
 
   @override
   Future<void> registerSuperProperties(Map<String, Object?> properties) async {
-    final client = _holder.client;
-
-    if (client == null) return;
-
     final cleaned = _cleanProperties(properties);
 
     if (cleaned == null || cleaned.isEmpty) return;
 
-    try {
-      await client.registerSuperProperties(cleaned);
-    } catch (error) {
-      debugPrint('Mixpanel registerSuperProperties failed: $error');
-    }
+    await _holder.runOrBuffer((client) async {
+      try {
+        await client.registerSuperProperties(cleaned);
+      } catch (error) {
+        debugPrint('Mixpanel registerSuperProperties failed: $error');
+      }
+    });
   }
 
   @override
   Future<void> setUserProperties(Map<String, Object?> properties) async {
-    final client = _holder.client;
+    final cleaned = _cleanProperties(properties);
 
-    if (client == null) return;
+    if (cleaned == null || cleaned.isEmpty) return;
 
-    final people = client.getPeople();
+    await _holder.runOrBuffer((client) async {
+      final people = client.getPeople();
 
-    for (final entry in properties.entries) {
-      if (entry.value == null) continue;
-
-      try {
-        people.set(entry.key, entry.value);
-      } catch (error) {
-        debugPrint('Mixpanel setUserProperties failed for ${entry.key}: $error');
+      for (final entry in cleaned.entries) {
+        try {
+          people.set(entry.key, entry.value);
+        } catch (error) {
+          debugPrint(
+            'Mixpanel setUserProperties failed for ${entry.key}: $error',
+          );
+        }
       }
-    }
+    });
   }
 
   @override
@@ -93,6 +92,7 @@ class MixpanelAnalyticsSink implements AnalyticsService {
 
   @override
   Future<void> reset() async {
+    _holder.clearPending();
     final client = _holder.client;
 
     if (client == null) return;

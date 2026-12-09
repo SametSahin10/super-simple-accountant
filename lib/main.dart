@@ -88,16 +88,6 @@ Future<void> main() async {
       config: analyticsConfig,
       holder: mixpanelHolder,
       superProperties: baselineProperties,
-      onInitialized: () async {
-        final mixpanelSink = MixpanelAnalyticsSink(mixpanelHolder);
-        await mixpanelSink.registerSuperProperties(baselineProperties);
-
-        final currentUid = FirebaseAuth.instance.currentUser?.uid;
-
-        if (currentUid != null && currentUid.isNotEmpty) {
-          await mixpanelSink.identify(currentUid);
-        }
-      },
     ),
   );
 
@@ -124,6 +114,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   String? _lastSyncedCurrency;
   String? _lastSyncedTheme;
   String? _lastObservedUserId;
+  bool _hasObservedUser = false;
 
   @override
   void initState() {
@@ -152,7 +143,15 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
     final analytics = ref.read(analyticsServiceProvider);
 
     ref.listen<AsyncValue<User?>>(userStreamProvider, (previous, next) {
+      if (!next.hasValue) return;
+
       final uid = next.value?.uid;
+
+      if (!_hasObservedUser) {
+        _hasObservedUser = true;
+        _lastObservedUserId = uid;
+        return;
+      }
 
       if (uid != _lastObservedUserId) {
         _lastObservedUserId = uid;

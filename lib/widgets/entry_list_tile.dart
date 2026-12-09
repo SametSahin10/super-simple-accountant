@@ -125,6 +125,7 @@ class EntryListTile extends ConsumerWidget {
 
     Navigator.of(context).push(
       MaterialPageRoute(
+        settings: const RouteSettings(name: '/edit_entry'),
         builder: (_) => AddEntryScreen(existingEntry: entry),
       ),
     );

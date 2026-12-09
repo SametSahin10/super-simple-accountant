@@ -38,7 +38,10 @@ class HomeScreen extends ConsumerWidget {
             tooltip: context.l10n.settingsNavLabel,
             onPressed: () {
               Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const AboutScreen()),
+                MaterialPageRoute(
+                  settings: const RouteSettings(name: '/settings'),
+                  builder: (_) => const AboutScreen(),
+                ),
               );
             },
           ),
@@ -53,7 +56,10 @@ class HomeScreen extends ConsumerWidget {
         onAddEntry: captureController.openManualEntry,
         onViewAllEntries: () {
           Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const AllEntriesScreen()),
+            MaterialPageRoute(
+              settings: const RouteSettings(name: '/all_entries'),
+              builder: (_) => const AllEntriesScreen(),
+            ),
           );
         },
       ),

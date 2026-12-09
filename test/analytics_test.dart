@@ -25,6 +25,7 @@ import 'package:super_simple_accountant/controllers/export_entries_controller.da
 import 'package:super_simple_accountant/currency_formatter.dart';
 import 'package:super_simple_accountant/l10n/generated/app_localizations.dart';
 import 'package:super_simple_accountant/models/app_preferences.dart';
+import 'package:super_simple_accountant/navigation.dart';
 import 'package:super_simple_accountant/screens/about_screen.dart';
 import 'package:super_simple_accountant/screens/onboarding_screen.dart';
 import 'package:super_simple_accountant/theme/app_theme.dart';
@@ -221,15 +222,63 @@ void main() {
   });
 
   group('MixpanelAnalyticsSink', () {
-    test('is a safe no-op when holder client is null', () async {
-      final sink = MixpanelAnalyticsSink(MixpanelAnalyticsHolder());
+    test('buffers calls before late init and replays them in order on attach',
+        () async {
+      final holder = MixpanelAnalyticsHolder();
+      final sink = MixpanelAnalyticsSink(holder);
 
-      await sink.track('event_name');
+      await sink.registerSuperProperties({'subscription_tier': 'plus'});
+      await sink.setUserProperties({'currency_code': 'TRY'});
+      await sink.identify('user_42');
+      await sink.track('screen_viewed', properties: {'screen_name': '/'});
+
+      expect(holder.pendingOperationCount, 4);
+
+      final mockClient = _MockMixpanel();
+      final mockPeople = _MockPeople();
+      when(() => mockClient.getPeople()).thenReturn(mockPeople);
+      when(() => mockClient.registerSuperProperties(any()))
+          .thenAnswer((_) async {});
+      when(() => mockClient.identify(any())).thenAnswer((_) async {});
+      when(
+        () => mockClient.track(
+          any(),
+          properties: any(named: 'properties'),
+        ),
+      ).thenAnswer((_) async {});
+
+      await holder.attach(mockClient);
+
+      expect(holder.pendingOperationCount, 0);
+      verifyInOrder([
+        () => mockClient.registerSuperProperties({'subscription_tier': 'plus'}),
+        () => mockPeople.set('currency_code', 'TRY'),
+        () => mockClient.identify('user_42'),
+        () => mockClient.track(
+              'screen_viewed',
+              properties: {'screen_name': '/'},
+            ),
+      ]);
+    });
+
+    test('clears buffer and becomes a no-op when marked unavailable', () async {
+      final holder = MixpanelAnalyticsHolder();
+      final sink = MixpanelAnalyticsSink(holder);
+
+      await sink.track('queued_before_disable');
+      expect(holder.pendingOperationCount, 1);
+
+      holder.markUnavailable();
+      expect(holder.pendingOperationCount, 0);
+
+      await sink.track('after_disable');
       await sink.identify('user_1');
       await sink.registerSuperProperties({'a': 1});
       await sink.setUserProperties({'b': 2});
       await sink.flush();
       await sink.reset();
+
+      expect(holder.pendingOperationCount, 0);
     });
 
     test('delegates calls and filters null values when client is set', () async {
@@ -322,14 +371,18 @@ void main() {
       await sink.track(
         '123_very_long_event_name_with_spaces_exceeding_forty_chars',
         properties: {
-          '0_param_exceeding_twenty_four_chars': 'ok',
+          '0_param_between_25_and_40_chars': 'ok',
+          'param_exceeding_forty_characters_should_truncate': 'ok2',
         },
       );
 
       verify(
         () => mockAnalytics.logEvent(
           name: 'p_123_very_long_event_name_with_spaces_e',
-          parameters: {'p_0_param_exceeding_twen': 'ok'},
+          parameters: {
+            'p_0_param_between_25_and_40_chars': 'ok',
+            'param_exceeding_forty_characters_should_': 'ok2',
+          },
         ),
       ).called(1);
     });
@@ -506,6 +559,39 @@ void main() {
         'track:${AnalyticsEvents.screenViewed}:{screen_name: /}',
       ]);
     });
+
+    testWidgets('real navigation pushAuthScreen emits /auth screen_viewed',
+        (tester) async {
+      final recording = _RecordingAnalyticsService();
+      final navigatorKey = GlobalKey<NavigatorState>();
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            analyticsServiceProvider.overrideWithValue(recording),
+          ],
+          child: MaterialApp(
+            navigatorKey: navigatorKey,
+            navigatorObservers: [
+              AnalyticsRouteObserver(analytics: recording),
+            ],
+            home: const SizedBox(),
+          ),
+        ),
+      );
+
+      unawaited(pushAuthScreen(navigatorKey.currentState!));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(
+        recording.calls,
+        containsAllInOrder([
+          'track:${AnalyticsEvents.screenViewed}:{screen_name: /}',
+          'track:${AnalyticsEvents.screenViewed}:{screen_name: /auth}',
+        ]),
+      );
+    });
   });
 
   group('AboutScreen sign-out ordering', () {
@@ -567,6 +653,14 @@ void main() {
         analyticsService: recording,
         shareFiles: (files, {fileNameOverrides}) async =>
             const ShareResult('', ShareResultStatus.dismissed),
+      ).exportCsv(capturedContext, const []);
+      await tester.pump();
+
+      await ExportEntriesController(
+        currencyFormatter: formatter,
+        analyticsService: recording,
+        shareFiles: (files, {fileNameOverrides}) async =>
+            const ShareResult('', ShareResultStatus.unavailable),
       ).exportCsv(capturedContext, const []);
       await tester.pump();
 

@@ -32,6 +32,9 @@ class AddEntryFab extends ConsumerWidget {
 void pushAddEntryScreen(BuildContext context) async {
   Navigator.push(
     context,
-    MaterialPageRoute(builder: (_) => const AddEntryScreen()),
+    MaterialPageRoute(
+      settings: const RouteSettings(name: '/add_entry'),
+      builder: (_) => const AddEntryScreen(),
+    ),
   );
 }

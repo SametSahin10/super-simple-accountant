@@ -1,7 +1,7 @@
 # Privacy Policy — Super Simple Accountant
 
 **Effective Date:** December 8, 2026  
-**Last Updated:** December 8, 2026  
+**Last Updated:** December 10, 2026  
 
 Super Simple Accountant ("we," "our," or "us") builds tools that make personal expense and income tracking simple. This Privacy Policy explains what information is collected, how it is processed, and the choices you have when using the Super Simple Accountant mobile application ("App") and related services ("Service").
 
@@ -43,7 +43,7 @@ Subscriptions (**Super Simple Plus**) are billed through the Apple App Store or 
 To keep the App reliable and prevent abuse:
 - **Firebase App Check** (Apple App Attest / DeviceCheck and Google Play Integrity) verifies that backend requests come from genuine instances of the App.
 - **Firebase Crashlytics** collects crash logs, stack traces, and basic device/OS metadata when errors occur.
-- **Firebase Analytics** and **Mixpanel** collect aggregated, non-sensitive app interaction events (such as screen views, feature taps, and selected currency/theme settings) and device/platform metadata to help us improve the App. Financial amounts, entry descriptions, voice audio, and receipt images are never sent to analytics.
+- **Firebase Analytics** and **Mixpanel** collect aggregated, non-sensitive app interaction events (such as screen views, feature taps, feature usage counts like exported/saved entry counts, and selected currency/theme settings), a pseudonymous distinct identifier, and device/platform metadata in production builds to help us improve the App. Financial amounts, entry descriptions, voice audio, and receipt images are never sent to analytics.
 
 ---
 
@@ -75,7 +75,7 @@ We rely on the following trusted infrastructure providers to operate the Service
 
 - **Local Data:** Entries stored locally stay on your device until you delete individual entries in the App, clear App data, or uninstall the App.
 - **Permissions:** You can revoke Microphone, Camera, or Photo Library access anytime in your device settings.
-- **Account & Cloud Data Deletion:** You may delete entries individually in the App or request deletion of your synced Cloud Firestore entries, Cloud Storage receipt images, usage records, and authentication account by emailing **contact@apricuslabs.dev**. We will process verified deletion requests promptly (and within 30 days).
+- **Account & Cloud Data Deletion:** You may delete entries individually in the App or request deletion of your synced Cloud Firestore entries, Cloud Storage receipt images, usage records, analytics profile data (including Mixpanel / Firebase identifiers), and authentication account by emailing **contact@apricuslabs.dev**. We will process verified deletion requests promptly (and within 30 days).
 
 ---
 
@@ -87,7 +87,7 @@ Super Simple Accountant is not intended for children under the age of 13 (or the
 
 ## 6. International Transfers & Legal Rights
 
-Because we use cloud infrastructure (Firebase / Google Cloud), your information may be processed in regions outside your country of residence with appropriate safeguards. Depending on your location (including the EEA, UK, and California), you may have rights to access, correct, export, or delete your personal data by contacting **contact@apricuslabs.dev**.
+Because we use cloud infrastructure (Firebase / Google Cloud and Mixpanel in the United States), your information may be processed in regions outside your country of residence with appropriate safeguards. Depending on your location (including the EEA, UK, and California), you may have rights to access, correct, export, or delete your personal data by contacting **contact@apricuslabs.dev**.
 
 ---
 

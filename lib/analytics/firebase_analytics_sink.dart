@@ -5,6 +5,7 @@ import 'package:super_simple_accountant/analytics/analytics_service.dart';
 
 class FirebaseAnalyticsSink implements AnalyticsService {
   static const int _maxEventNameLength = 40;
+  static const int _maxEventParamNameLength = 40;
   static const int _maxEventParamCount = 25;
   static const int _maxPropertyNameLength = 24;
   static const int _maxPropertyValueLength = 36;
@@ -151,7 +152,7 @@ class FirebaseAnalyticsSink implements AnalyticsService {
 
       if (value == null) continue;
 
-      final key = _sanitizeIdentifier(entry.key, _maxPropertyNameLength);
+      final key = _sanitizeIdentifier(entry.key, _maxEventParamNameLength);
 
       if (key.isEmpty) continue;
 

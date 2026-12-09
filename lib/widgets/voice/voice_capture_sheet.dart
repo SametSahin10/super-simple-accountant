@@ -36,6 +36,7 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> {
   bool _permissionDenied = false;
   bool _isRecording = false;
   bool _isAnalyzing = false;
+  bool _hasTrackedCaptureStart = false;
   int _elapsedSeconds = 0;
   String? _recordingPath;
   String? _errorMessage;
@@ -88,11 +89,15 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> {
       if (!mounted) return;
 
       _recordingPath = filePath;
-      unawaited(
-        ref.read(analyticsServiceProvider).track(
-              AnalyticsEvents.voiceCaptureStarted,
-            ),
-      );
+
+      if (!_hasTrackedCaptureStart) {
+        _hasTrackedCaptureStart = true;
+        unawaited(
+          ref.read(analyticsServiceProvider).track(
+                AnalyticsEvents.voiceCaptureStarted,
+              ),
+        );
+      }
 
       _amplitudeSub = _recorder
           .onAmplitudeChanged(const Duration(milliseconds: 80))

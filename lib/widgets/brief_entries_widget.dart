@@ -59,6 +59,7 @@ class _ShowMoreWidget extends ConsumerWidget {
         Navigator.push(
           context,
           MaterialPageRoute(
+            settings: const RouteSettings(name: '/all_entries'),
             builder: (_) => const AllEntriesScreen(),
           ),
         );

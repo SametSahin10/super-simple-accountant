@@ -164,6 +164,9 @@ class AboutScreen extends ConsumerWidget {
                         onTap: () {
                           Navigator.of(context).push(
                             MaterialPageRoute(
+                              settings: const RouteSettings(
+                                name: '/attributions',
+                              ),
                               builder: (_) => const AttributionsScreen(),
                             ),
                           );

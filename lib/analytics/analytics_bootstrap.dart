@@ -16,7 +16,10 @@ class AnalyticsBootstrap {
     Future<void> Function()? onInitialized,
     MixpanelInitFn? initMixpanel,
   }) async {
-    if (!config.isMixpanelEnabled) return;
+    if (!config.isMixpanelEnabled) {
+      holder.markUnavailable();
+      return;
+    }
 
     final initFn = initMixpanel ?? _defaultInitMixpanel;
 
@@ -28,16 +31,18 @@ class AnalyticsBootstrap {
         serverURL: config.mixpanelServerUrl,
       ).timeout(timeout);
 
-      holder.client = client;
+      await holder.attach(client);
 
       if (onInitialized != null) {
         await onInitialized();
       }
     } on TimeoutException {
+      holder.markUnavailable();
       debugPrint(
         'Mixpanel initialization timed out after ${timeout.inSeconds}s.',
       );
     } catch (error) {
+      holder.markUnavailable();
       debugPrint('Mixpanel initialization failed: $error');
     }
   }

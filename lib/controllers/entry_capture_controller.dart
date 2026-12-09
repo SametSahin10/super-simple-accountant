@@ -44,7 +44,10 @@ class EntryCaptureController {
     }
 
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const AddEntryScreen()),
+      MaterialPageRoute(
+        settings: const RouteSettings(name: '/add_entry'),
+        builder: (_) => const AddEntryScreen(),
+      ),
     );
   }
 
@@ -241,6 +244,7 @@ class EntryCaptureController {
 
       navigator.push(
         MaterialPageRoute(
+          settings: const RouteSettings(name: '/receipt_confirmation'),
           builder: (_) => ReceiptConfirmationScreen(
             receiptAnalysisResult: receiptData,
             imagePath: image!.path,
@@ -315,6 +319,7 @@ class EntryCaptureController {
 
       navigator.push(
         MaterialPageRoute(
+          settings: const RouteSettings(name: '/receipt_confirmation'),
           builder: (_) => ReceiptConfirmationScreen(
             receiptAnalysisResult: receiptData,
             imagePath: imagePath,
