@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -6,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:super_simple_accountant/analytics/analytics_providers.dart';
+import 'package:super_simple_accountant/analytics_events.dart';
 import 'package:super_simple_accountant/default_categories.dart';
 import 'package:super_simple_accountant/enums.dart';
 import 'package:super_simple_accountant/extensions.dart';
@@ -272,6 +275,12 @@ class _ReceiptConfirmationScreenState
     );
 
     ref.read(entriesStateProvider.notifier).addEntry(entry);
+
+    unawaited(
+      ref.read(analyticsServiceProvider).track(
+            AnalyticsEvents.receiptEntrySaved,
+          ),
+    );
 
     if (!mounted) return;
 

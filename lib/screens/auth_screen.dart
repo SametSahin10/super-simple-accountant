@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:super_simple_accountant/analytics/analytics_providers.dart';
+import 'package:super_simple_accountant/analytics_events.dart';
 import 'package:super_simple_accountant/exceptions.dart';
 import 'package:super_simple_accountant/extensions.dart';
 import 'package:super_simple_accountant/repositories/auth/auth_repository.dart';
@@ -49,6 +52,7 @@ class AuthScreen extends ConsumerWidget {
                   onPressed: () => _performSignIn(
                     context: context,
                     ref: ref,
+                    providerName: 'apple',
                     progressMessage: 'Signing in with Apple...',
                     signInAction: (repo, user) => repo.signInWithApple(user),
                   ),
@@ -59,6 +63,7 @@ class AuthScreen extends ConsumerWidget {
                 onPressed: () => _performSignIn(
                   context: context,
                   ref: ref,
+                  providerName: 'google',
                   progressMessage: 'Signing in with Google...',
                   signInAction: (repo, user) => repo.signInWithGoogle(user),
                 ),
@@ -74,6 +79,7 @@ class AuthScreen extends ConsumerWidget {
   Future<void> _performSignIn({
     required BuildContext context,
     required WidgetRef ref,
+    required String providerName,
     required String progressMessage,
     required Future<String?> Function(AuthRepository repo, User? user)
         signInAction,
@@ -108,6 +114,19 @@ class AuthScreen extends ConsumerWidget {
     }
 
     if (result == null) return;
+
+    final analytics = ref.read(analyticsServiceProvider);
+
+    if (result.isNotEmpty) {
+      await analytics.identify(result);
+    }
+
+    unawaited(
+      analytics.track(
+        AnalyticsEvents.signInCompleted,
+        properties: {AnalyticsParameters.authProvider: providerName},
+      ),
+    );
 
     if (navigator.canPop()) {
       navigator.pop(result);

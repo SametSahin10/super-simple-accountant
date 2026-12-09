@@ -1,6 +1,8 @@
-import 'package:firebase_analytics/firebase_analytics.dart';
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:super_simple_accountant/analytics/analytics_providers.dart';
 import 'package:super_simple_accountant/analytics_events.dart';
 import 'package:super_simple_accountant/extensions.dart';
 import 'package:super_simple_accountant/models/entry.dart';
@@ -41,15 +43,17 @@ class BriefEntriesWidget extends ConsumerWidget {
   }
 }
 
-class _ShowMoreWidget extends StatelessWidget {
+class _ShowMoreWidget extends ConsumerWidget {
   const _ShowMoreWidget();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return TextButton(
       onPressed: () {
-        FirebaseAnalytics.instance.logEvent(
-          name: AnalyticsEvents.seeMoreEntriesButtonPressed,
+        unawaited(
+          ref.read(analyticsServiceProvider).track(
+                AnalyticsEvents.seeMoreEntriesButtonPressed,
+              ),
         );
 
         Navigator.push(

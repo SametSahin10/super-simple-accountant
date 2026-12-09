@@ -1,13 +1,18 @@
-import 'package:firebase_analytics/firebase_analytics.dart';
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:super_simple_accountant/analytics/analytics_providers.dart';
 import 'package:super_simple_accountant/analytics_events.dart';
 import 'package:super_simple_accountant/extensions.dart';
 
-class ConfirmDeletingEntryDialog extends StatelessWidget {
+class ConfirmDeletingEntryDialog extends ConsumerWidget {
   const ConfirmDeletingEntryDialog({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final analytics = ref.read(analyticsServiceProvider);
+
     return AlertDialog(
       title: Text(context.l10n.deleteEntryDialogTitle),
       content: Text(
@@ -17,18 +22,14 @@ class ConfirmDeletingEntryDialog extends StatelessWidget {
       actions: <Widget>[
         TextButton(
           onPressed: () {
-            FirebaseAnalytics.instance.logEvent(
-              name: AnalyticsEvents.cancelDeletingEntryDialog,
-            );
+            unawaited(analytics.track(AnalyticsEvents.cancelDeletingEntryDialog));
             Navigator.of(context).pop(false);
           },
           child: Text(context.l10n.cancel),
         ),
         TextButton(
           onPressed: () {
-            FirebaseAnalytics.instance.logEvent(
-              name: AnalyticsEvents.confirmDeletingEntryDialog,
-            );
+            unawaited(analytics.track(AnalyticsEvents.confirmDeletingEntryDialog));
             Navigator.of(context).pop(true);
           },
           child: Text(context.l10n.deleteEntry),

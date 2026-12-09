@@ -1,8 +1,9 @@
-import 'package:firebase_analytics/firebase_analytics.dart';
-import 'package:firebase_core/firebase_core.dart';
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:super_simple_accountant/analytics/analytics_providers.dart';
 import 'package:super_simple_accountant/analytics_events.dart';
 import 'package:super_simple_accountant/enums.dart';
 import 'package:super_simple_accountant/extensions.dart';
@@ -80,7 +81,7 @@ class ChooseImageSourceBottomSheet extends ConsumerWidget {
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: () {
-                      _logSource(AnalyticsParameters.imageSourceGallery);
+                      _logSource(ref, AnalyticsParameters.imageSourceGallery);
                       Navigator.pop(context, ImageSource.gallery);
                     },
                     style: OutlinedButton.styleFrom(
@@ -97,7 +98,7 @@ class ChooseImageSourceBottomSheet extends ConsumerWidget {
                 Expanded(
                   child: FilledButton.icon(
                     onPressed: () {
-                      _logSource(AnalyticsParameters.imageSourceCamera);
+                      _logSource(ref, AnalyticsParameters.imageSourceCamera);
                       Navigator.pop(context, ImageSource.camera);
                     },
                     style: FilledButton.styleFrom(
@@ -118,14 +119,14 @@ class ChooseImageSourceBottomSheet extends ConsumerWidget {
     );
   }
 
-  void _logSource(String sourceName) {
-    if (!Firebase.apps.isNotEmpty) return;
-
-    FirebaseAnalytics.instance.logEvent(
-      name: AnalyticsEvents.imageSourceSelected,
-      parameters: {
-        AnalyticsParameters.imageSource: sourceName,
-      },
+  void _logSource(WidgetRef ref, String sourceName) {
+    unawaited(
+      ref.read(analyticsServiceProvider).track(
+        AnalyticsEvents.imageSourceSelected,
+        properties: {
+          AnalyticsParameters.imageSource: sourceName,
+        },
+      ),
     );
   }
 }

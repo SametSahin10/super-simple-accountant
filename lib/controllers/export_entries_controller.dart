@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:super_simple_accountant/analytics/analytics_service.dart';
+import 'package:super_simple_accountant/analytics_events.dart';
 import 'package:super_simple_accountant/currency_formatter.dart';
 import 'package:super_simple_accountant/extensions.dart';
 import 'package:super_simple_accountant/models/entry.dart';
@@ -12,8 +16,12 @@ enum ExportFormat { pdf, csv }
 
 class ExportEntriesController {
   final CurrencyFormatter currencyFormatter;
+  final AnalyticsService? analyticsService;
 
-  const ExportEntriesController({required this.currencyFormatter});
+  const ExportEntriesController({
+    required this.currencyFormatter,
+    this.analyticsService,
+  });
 
   Future<void> showExportFormatSheet(
     BuildContext context,
@@ -78,6 +86,7 @@ class ExportEntriesController {
       context: context,
       extension: 'pdf',
       mimeType: 'application/pdf',
+      entryCount: entries.length,
       buildBytes: () =>
           PdfCreatorService(currencyFormatter: currencyFormatter)
               .createPdf(entries),
@@ -89,6 +98,7 @@ class ExportEntriesController {
       context: context,
       extension: 'csv',
       mimeType: 'text/csv',
+      entryCount: entries.length,
       buildBytes: () async => const CsvCreatorService().createCsvBytes(entries),
     );
   }
@@ -97,6 +107,7 @@ class ExportEntriesController {
     required BuildContext context,
     required String extension,
     required String mimeType,
+    required int entryCount,
     required Future<Uint8List> Function() buildBytes,
   }) async {
     final navigator = Navigator.of(context);
@@ -115,6 +126,18 @@ class ExportEntriesController {
       } else {
         final file = XFile.fromData(bytes, name: fileName, mimeType: mimeType);
         await Share.shareXFiles([file], fileNameOverrides: [fileName]);
+      }
+
+      if (analyticsService != null) {
+        unawaited(
+          analyticsService!.track(
+            AnalyticsEvents.entriesExported,
+            properties: {
+              AnalyticsParameters.exportFormat: extension,
+              AnalyticsParameters.entryCount: entryCount,
+            },
+          ),
+        );
       }
 
       if (navigator.canPop()) {

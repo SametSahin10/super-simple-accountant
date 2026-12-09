@@ -1,6 +1,8 @@
-import 'package:firebase_analytics/firebase_analytics.dart';
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:super_simple_accountant/analytics/analytics_providers.dart';
 import 'package:super_simple_accountant/analytics_events.dart';
 import 'package:super_simple_accountant/extensions.dart';
 import 'package:super_simple_accountant/models/entry.dart';
@@ -21,8 +23,10 @@ class DeleteEntryButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return ElevatedButton(
       onPressed: () async {
-        FirebaseAnalytics.instance.logEvent(
-          name: AnalyticsEvents.deleteEntryButtonPressed,
+        unawaited(
+          ref.read(analyticsServiceProvider).track(
+                AnalyticsEvents.deleteEntryButtonPressed,
+              ),
         );
 
         final confirmed = await showConfirmDeletingEntryDialog(context);

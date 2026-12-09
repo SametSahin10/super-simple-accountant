@@ -1,8 +1,9 @@
-import 'package:firebase_analytics/firebase_analytics.dart';
-import 'package:firebase_core/firebase_core.dart';
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:super_simple_accountant/analytics/analytics_providers.dart';
 import 'package:super_simple_accountant/analytics_events.dart';
 import 'package:super_simple_accountant/default_categories.dart';
 import 'package:super_simple_accountant/extensions.dart';
@@ -59,7 +60,7 @@ class EntryListTile extends ConsumerWidget {
         }
       },
       child: InkWell(
-        onTap: () => _openEditEntry(context),
+        onTap: () => _openEditEntry(context, ref),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(
@@ -115,12 +116,12 @@ class EntryListTile extends ConsumerWidget {
     );
   }
 
-  void _openEditEntry(BuildContext context) {
-    if (Firebase.apps.isNotEmpty) {
-      FirebaseAnalytics.instance.logEvent(
-        name: AnalyticsEvents.entryListTileTapped,
-      );
-    }
+  void _openEditEntry(BuildContext context, WidgetRef ref) {
+    unawaited(
+      ref.read(analyticsServiceProvider).track(
+            AnalyticsEvents.entryListTileTapped,
+          ),
+    );
 
     Navigator.of(context).push(
       MaterialPageRoute(

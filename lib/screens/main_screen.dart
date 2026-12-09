@@ -1,7 +1,8 @@
-import 'package:firebase_analytics/firebase_analytics.dart';
-import 'package:firebase_core/firebase_core.dart';
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:super_simple_accountant/analytics/analytics_providers.dart';
 import 'package:super_simple_accountant/analytics_events.dart';
 import 'package:super_simple_accountant/controllers/entry_capture_controller.dart';
 import 'package:super_simple_accountant/extensions.dart';
@@ -78,17 +79,17 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   }
 
   void _logBottomNavBarItemTap(int index) {
-    if (Firebase.apps.isEmpty) return;
-
     final tabNames = ['home', 'reports'];
     final bottomTabName =
         (index >= 0 && index < tabNames.length) ? tabNames[index] : 'unknown';
 
-    FirebaseAnalytics.instance.logEvent(
-      name: AnalyticsEvents.bottomNavigationBarItemTapped,
-      parameters: {
-        AnalyticsParameters.bottomTabName: bottomTabName,
-      },
+    unawaited(
+      ref.read(analyticsServiceProvider).track(
+        AnalyticsEvents.bottomNavigationBarItemTapped,
+        properties: {
+          AnalyticsParameters.bottomTabName: bottomTabName,
+        },
+      ),
     );
   }
 }

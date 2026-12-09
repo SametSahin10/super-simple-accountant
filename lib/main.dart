@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -6,14 +8,27 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:super_simple_accountant/analytics/analytics_bootstrap.dart';
+import 'package:super_simple_accountant/analytics/analytics_config.dart';
+import 'package:super_simple_accountant/analytics/analytics_environment.dart';
+import 'package:super_simple_accountant/analytics/analytics_providers.dart';
+import 'package:super_simple_accountant/analytics/analytics_service.dart';
+import 'package:super_simple_accountant/analytics/composite_analytics_service.dart';
+import 'package:super_simple_accountant/analytics/firebase_analytics_sink.dart';
+import 'package:super_simple_accountant/analytics/mixpanel_analytics_holder.dart';
+import 'package:super_simple_accountant/analytics/mixpanel_analytics_sink.dart';
+import 'package:super_simple_accountant/analytics_events.dart';
 import 'package:super_simple_accountant/currency_formatter.dart';
 import 'package:super_simple_accountant/di/di.dart';
+import 'package:super_simple_accountant/enums.dart';
 import 'package:super_simple_accountant/firebase_options.dart';
 import 'package:super_simple_accountant/l10n/generated/app_localizations.dart';
+import 'package:super_simple_accountant/models/app_preferences.dart';
 import 'package:super_simple_accountant/repositories/auth/auth_repository.dart';
 import 'package:super_simple_accountant/revenue_cat_config.dart';
 import 'package:super_simple_accountant/screens/main_screen.dart';
 import 'package:super_simple_accountant/state/app_preferences_notifier.dart';
+import 'package:super_simple_accountant/state/entitlement_notifier.dart';
 import 'package:super_simple_accountant/state/providers.dart';
 import 'package:super_simple_accountant/theme/app_theme.dart';
 
@@ -47,22 +62,80 @@ Future<void> main() async {
     FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(false);
   }
 
+  final mixpanelHolder = MixpanelAnalyticsHolder();
+  final analyticsConfig = AnalyticsConfig.fromEnvironment(env: dotenv.env);
+  await AnalyticsBootstrap.initialize(
+    config: analyticsConfig,
+    holder: mixpanelHolder,
+  );
+
   final userId = await AuthRepository().signIn();
   await configureRevenueCat(userId: userId);
 
+  final analytics = CompositeAnalyticsService([
+    MixpanelAnalyticsSink(mixpanelHolder),
+    FirebaseAnalyticsSink(),
+  ]);
+  await analytics.registerSuperProperties(buildBaselineSuperProperties());
+
+  if (userId != null && userId.isNotEmpty) {
+    await analytics.identify(userId);
+  }
+
   runApp(
-    const ProviderScope(
-      child: MyApp(),
+    ProviderScope(
+      overrides: [
+        mixpanelAnalyticsHolderProvider.overrideWithValue(mixpanelHolder),
+      ],
+      child: const MyApp(),
     ),
   );
 }
 
-class MyApp extends ConsumerWidget {
+class MyApp extends ConsumerStatefulWidget {
   const MyApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
+  String? _lastSyncedTier;
+  String? _lastSyncedCurrency;
+  String? _lastSyncedTheme;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    Future.microtask(_syncInitialContextProperties);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      unawaited(ref.read(analyticsServiceProvider).flush());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final preferences = ref.watch(appPreferencesProvider);
+
+    ref.listen<Entitlement>(entitlementProvider, (previous, next) {
+      unawaited(_syncEntitlementProperties(next));
+    });
+
+    ref.listen<AppPreferences>(appPreferencesProvider, (previous, next) {
+      unawaited(_syncPreferenceProperties(next));
+    });
 
     return MaterialApp(
       title: 'Super Simple Accountant',
@@ -81,6 +154,52 @@ class MyApp extends ConsumerWidget {
         child: child!,
       ),
     );
+  }
+
+  Future<void> _syncInitialContextProperties() async {
+    if (!mounted) return;
+
+    await _syncEntitlementProperties(ref.read(entitlementProvider));
+    await _syncPreferenceProperties(ref.read(appPreferencesProvider));
+  }
+
+  Future<void> _syncEntitlementProperties(Entitlement entitlement) async {
+    final tier = entitlement.name;
+
+    if (tier == _lastSyncedTier) return;
+
+    _lastSyncedTier = tier;
+    final analytics = ref.read(analyticsServiceProvider);
+    await _applySharedProperties(
+      analytics,
+      {AnalyticsParameters.subscriptionTier: tier},
+    );
+  }
+
+  Future<void> _syncPreferenceProperties(AppPreferences preferences) async {
+    final currency = preferences.currencyCode ?? 'auto';
+    final theme = preferences.themeMode.name;
+
+    if (currency == _lastSyncedCurrency && theme == _lastSyncedTheme) return;
+
+    _lastSyncedCurrency = currency;
+    _lastSyncedTheme = theme;
+    final analytics = ref.read(analyticsServiceProvider);
+    await _applySharedProperties(
+      analytics,
+      {
+        AnalyticsParameters.currencyCode: currency,
+        AnalyticsParameters.themeMode: theme,
+      },
+    );
+  }
+
+  Future<void> _applySharedProperties(
+    AnalyticsService analytics,
+    Map<String, Object> properties,
+  ) async {
+    await analytics.registerSuperProperties(properties);
+    await analytics.setUserProperties(properties);
   }
 }
 
