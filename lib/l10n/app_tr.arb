@@ -58,6 +58,7 @@
   "voiceAnalyzing": "Ses çözümleniyor ve kayıtlar çıkarılıyor...",
   "voicePermissionRequired": "Sesli kayıt için mikrofon izni gereklidir.",
   "voiceParseError": "Kayıt anlaşılamadı. Lütfen tekrar deneyin.",
+  "voiceRecordingStartError": "Mikrofon kaydı başlatılamadı.",
   "voiceNoAmountsDetected": "Tutar algılanamadı. Örnek: \"Öğle yemeği 250 lira\" demeyi deneyin.",
   "reviewVoiceEntrySingle": "Sesli Kaydı İncele",
   "reviewVoiceEntriesCount": "{count} Sesli Kaydı İncele",

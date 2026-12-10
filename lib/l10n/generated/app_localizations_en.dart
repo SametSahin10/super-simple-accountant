@@ -191,6 +191,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not understand the recording. Please try again.';
 
   @override
+  String get voiceRecordingStartError =>
+      'Could not start microphone recording.';
+
+  @override
   String get voiceNoAmountsDetected =>
       'No amounts were detected. Try saying e.g. \"12 dollars for lunch\".';
 

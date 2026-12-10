@@ -452,6 +452,12 @@ abstract class AppLocalizations {
   /// **'Could not understand the recording. Please try again.'**
   String get voiceParseError;
 
+  /// No description provided for @voiceRecordingStartError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start microphone recording.'**
+  String get voiceRecordingStartError;
+
   /// No description provided for @voiceNoAmountsDetected.
   ///
   /// In en, this message translates to:

@@ -190,6 +190,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get voiceParseError => 'Kayıt anlaşılamadı. Lütfen tekrar deneyin.';
 
   @override
+  String get voiceRecordingStartError => 'Mikrofon kaydı başlatılamadı.';
+
+  @override
   String get voiceNoAmountsDetected =>
       'Tutar algılanamadı. Örnek: \"Öğle yemeği 250 lira\" demeyi deneyin.';
 

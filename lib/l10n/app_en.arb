@@ -59,6 +59,7 @@
   "voiceAnalyzing": "Transcribing & extracting entries...",
   "voicePermissionRequired": "Microphone permission is required to record voice entries.",
   "voiceParseError": "Could not understand the recording. Please try again.",
+  "voiceRecordingStartError": "Could not start microphone recording.",
   "voiceNoAmountsDetected": "No amounts were detected. Try saying e.g. \"12 dollars for lunch\".",
   "reviewVoiceEntrySingle": "Review Voice Entry",
   "reviewVoiceEntriesCount": "Review {count} Voice Entries",

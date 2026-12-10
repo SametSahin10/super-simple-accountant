@@ -128,7 +128,7 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> {
       if (!mounted) return;
 
       setState(() {
-        _errorMessage = 'Could not start microphone recording.';
+        _errorMessage = context.l10n.voiceRecordingStartError;
       });
     }
   }
@@ -246,7 +246,7 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> {
 
       setState(() {
         _isAnalyzing = false;
-        _errorMessage = 'Could not understand the recording. Please try again.';
+        _errorMessage = context.l10n.voiceParseError;
       });
     }
   }
