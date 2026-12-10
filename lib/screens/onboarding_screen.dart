@@ -1,8 +1,11 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
+import 'package:super_simple_accountant/analytics/analytics_providers.dart';
+import 'package:super_simple_accountant/analytics_events.dart';
 import 'package:super_simple_accountant/assets.dart';
 import 'package:super_simple_accountant/extensions.dart';
 import 'package:super_simple_accountant/state/entitlement_notifier.dart';
@@ -49,7 +52,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       TextButton(
                         key: const ValueKey('onboarding_skip_button'),
                         onPressed:
-                            _isPresentingPaywall ? null : _completeOnboarding,
+                            _isPresentingPaywall ? null : _skipOnboarding,
                         child: Text(
                           context.l10n.onboardingSkip,
                           style: TextStyle(color: colors.textSecondary),
@@ -122,23 +125,66 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     await _showPaywallAndFinish();
   }
 
+  Future<void> _skipOnboarding() async {
+    unawaited(
+      ref.read(analyticsServiceProvider).track(
+            AnalyticsEvents.onboardingSkipped,
+          ),
+    );
+
+    await ref.read(onboardingProvider.notifier).completeOnboarding();
+  }
+
   Future<void> _completeOnboarding() async {
+    unawaited(
+      ref.read(analyticsServiceProvider).track(
+            AnalyticsEvents.onboardingCompleted,
+          ),
+    );
+
     await ref.read(onboardingProvider.notifier).completeOnboarding();
   }
 
   Future<void> _showPaywallAndFinish() async {
+    final analytics = ref.read(analyticsServiceProvider);
     setState(() => _isPresentingPaywall = true);
 
     try {
+      unawaited(
+        analytics.track(
+          AnalyticsEvents.paywallPresented,
+          properties: {AnalyticsParameters.source: 'onboarding'},
+        ),
+      );
+
       final presentPaywall = widget.onPresentPaywall ??
           () => RevenueCatUI.presentPaywall(displayCloseButton: true);
       final result = await presentPaywall();
+
+      unawaited(
+        analytics.track(
+          AnalyticsEvents.paywallResult,
+          properties: {
+            AnalyticsParameters.source: 'onboarding',
+            AnalyticsParameters.result: result.name,
+          },
+        ),
+      );
 
       if (result == PaywallResult.purchased ||
           result == PaywallResult.restored) {
         await ref.read(entitlementProvider.notifier).refreshEntitlement();
       }
     } catch (_) {
+      unawaited(
+        analytics.track(
+          AnalyticsEvents.paywallResult,
+          properties: {
+            AnalyticsParameters.source: 'onboarding',
+            AnalyticsParameters.result: 'error',
+          },
+        ),
+      );
       // Proceed cleanly even if store billing is unavailable (e.g., emulator).
     } finally {
       if (mounted) {

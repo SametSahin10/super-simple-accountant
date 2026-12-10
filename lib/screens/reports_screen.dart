@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' hide WidgetState;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lottie/lottie.dart';
+import 'package:super_simple_accountant/analytics/analytics_providers.dart';
 import 'package:super_simple_accountant/controllers/export_entries_controller.dart';
 import 'package:super_simple_accountant/enums.dart';
 import 'package:super_simple_accountant/extensions.dart';
@@ -37,8 +38,10 @@ class ReportsScreen extends ConsumerWidget {
               icon: const Icon(Icons.ios_share_rounded),
               tooltip: context.l10n.exportEntries,
               onPressed: () {
-                ExportEntriesController(currencyFormatter: currencyFormatter)
-                    .showExportFormatSheet(context, entries);
+                ExportEntriesController(
+                  currencyFormatter: currencyFormatter,
+                  analyticsService: ref.read(analyticsServiceProvider),
+                ).showExportFormatSheet(context, entries);
               },
             ),
           IconButton(
@@ -46,7 +49,10 @@ class ReportsScreen extends ConsumerWidget {
             tooltip: context.l10n.settingsNavLabel,
             onPressed: () {
               Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const AboutScreen()),
+                MaterialPageRoute(
+                  settings: const RouteSettings(name: '/settings'),
+                  builder: (_) => const AboutScreen(),
+                ),
               );
             },
           ),

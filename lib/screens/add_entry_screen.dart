@@ -1,4 +1,5 @@
-import 'package:firebase_analytics/firebase_analytics.dart';
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_review/in_app_review.dart';
 import 'package:intl/intl.dart';
+import 'package:super_simple_accountant/analytics/analytics_providers.dart';
 import 'package:super_simple_accountant/analytics_events.dart';
 import 'package:super_simple_accountant/constants.dart';
 import 'package:super_simple_accountant/extensions.dart';
@@ -230,13 +232,13 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
     final signedAmount = isExpense ? -parsedAmount.abs() : parsedAmount.abs();
     final description = _descriptionController.text.trim();
 
-    if (Firebase.apps.isNotEmpty) {
-      FirebaseAnalytics.instance.logEvent(
-        name: isExpense
-            ? AnalyticsEvents.decreaseAmountButtonPressed
-            : AnalyticsEvents.increaseAmountButtonPressed,
-      );
-    }
+    unawaited(
+      ref.read(analyticsServiceProvider).track(
+            isExpense
+                ? AnalyticsEvents.decreaseAmountButtonPressed
+                : AnalyticsEvents.increaseAmountButtonPressed,
+          ),
+    );
 
     final notifier = ref.read(entriesStateProvider.notifier);
 

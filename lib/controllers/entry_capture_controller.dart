@@ -1,14 +1,14 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:firebase_analytics/firebase_analytics.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
+import 'package:super_simple_accountant/analytics/analytics_providers.dart';
 import 'package:super_simple_accountant/analytics_events.dart';
 import 'package:super_simple_accountant/enums.dart';
 import 'package:super_simple_accountant/extensions.dart';
@@ -34,15 +34,20 @@ class EntryCaptureController {
 
   const EntryCaptureController({required this.context, required this.ref});
 
-  void openManualEntry() {
-    if (Firebase.apps.isNotEmpty) {
-      FirebaseAnalytics.instance.logEvent(
-        name: AnalyticsEvents.addEntryButtonPressed,
+  void openManualEntry({bool trackEvent = true}) {
+    if (trackEvent) {
+      unawaited(
+        ref.read(analyticsServiceProvider).track(
+              AnalyticsEvents.addEntryButtonPressed,
+            ),
       );
     }
 
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const AddEntryScreen()),
+      MaterialPageRoute(
+        settings: const RouteSettings(name: '/add_entry'),
+        builder: (_) => const AddEntryScreen(),
+      ),
     );
   }
 
@@ -63,7 +68,7 @@ class EntryCaptureController {
     }
 
     if (outcome.switchToAction == EntryCaptureAction.manualEntry) {
-      openManualEntry();
+      openManualEntry(trackEvent: false);
       return;
     }
 
@@ -164,11 +169,11 @@ class EntryCaptureController {
     final receiptScanErrorText = context.l10n.receiptScanError;
     final isPlus = ref.read(entitlementProvider) == Entitlement.plus;
 
-    if (Firebase.apps.isNotEmpty) {
-      FirebaseAnalytics.instance.logEvent(
-        name: AnalyticsEvents.scanReceiptButtonPressed,
-      );
-    }
+    unawaited(
+      ref.read(analyticsServiceProvider).track(
+            AnalyticsEvents.scanReceiptButtonPressed,
+          ),
+    );
 
     if (!context.mounted) return;
 
@@ -239,6 +244,7 @@ class EntryCaptureController {
 
       navigator.push(
         MaterialPageRoute(
+          settings: const RouteSettings(name: '/receipt_confirmation'),
           builder: (_) => ReceiptConfirmationScreen(
             receiptAnalysisResult: receiptData,
             imagePath: image!.path,
@@ -313,6 +319,7 @@ class EntryCaptureController {
 
       navigator.push(
         MaterialPageRoute(
+          settings: const RouteSettings(name: '/receipt_confirmation'),
           builder: (_) => ReceiptConfirmationScreen(
             receiptAnalysisResult: receiptData,
             imagePath: imagePath,
@@ -339,6 +346,13 @@ class EntryCaptureController {
     );
 
     if (!context.mounted || savedCount == null || savedCount == 0) return;
+
+    unawaited(
+      ref.read(analyticsServiceProvider).track(
+        AnalyticsEvents.voiceEntriesSaved,
+        properties: {AnalyticsParameters.entryCount: savedCount},
+      ),
+    );
 
     final selectedMonth = ref.read(selectedMonthProvider);
     final firstDate =
@@ -379,17 +393,48 @@ class EntryCaptureController {
   }
 
   Future<bool> _presentPaywallAndRefresh() async {
-    final paywallResult = await RevenueCatUI.presentPaywall(
-      displayCloseButton: true,
+    final analytics = ref.read(analyticsServiceProvider);
+    unawaited(
+      analytics.track(
+        AnalyticsEvents.paywallPresented,
+        properties: {AnalyticsParameters.source: 'ai_quota'},
+      ),
     );
-    final unlocked = paywallResult == PaywallResult.purchased ||
-        paywallResult == PaywallResult.restored;
 
-    if (unlocked) {
-      await ref.read(entitlementProvider.notifier).refreshEntitlement();
+    try {
+      final paywallResult = await RevenueCatUI.presentPaywall(
+        displayCloseButton: true,
+      );
+      unawaited(
+        analytics.track(
+          AnalyticsEvents.paywallResult,
+          properties: {
+            AnalyticsParameters.source: 'ai_quota',
+            AnalyticsParameters.result: paywallResult.name,
+          },
+        ),
+      );
+
+      final unlocked = paywallResult == PaywallResult.purchased ||
+          paywallResult == PaywallResult.restored;
+
+      if (unlocked) {
+        await ref.read(entitlementProvider.notifier).refreshEntitlement();
+      }
+
+      return unlocked;
+    } catch (_) {
+      unawaited(
+        analytics.track(
+          AnalyticsEvents.paywallResult,
+          properties: {
+            AnalyticsParameters.source: 'ai_quota',
+            AnalyticsParameters.result: 'error',
+          },
+        ),
+      );
+      rethrow;
     }
-
-    return unlocked;
   }
 }
 

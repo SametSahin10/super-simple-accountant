@@ -1,10 +1,14 @@
-import 'package:firebase_analytics/firebase_analytics.dart';
+import 'dart:async';
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
+import 'package:super_simple_accountant/analytics/analytics_environment.dart';
+import 'package:super_simple_accountant/analytics/analytics_providers.dart';
+import 'package:super_simple_accountant/analytics/analytics_service.dart';
 import 'package:super_simple_accountant/analytics_events.dart';
 import 'package:super_simple_accountant/assets.dart';
 import 'package:super_simple_accountant/enums.dart';
@@ -103,7 +107,10 @@ class AboutScreen extends ConsumerWidget {
                         ),
                         trailing: (user != null && !user.isAnonymous)
                             ? TextButton(
-                                onPressed: () => FirebaseAuth.instance.signOut(),
+                                onPressed: () => handleSignOut(
+                                  analytics: ref.read(analyticsServiceProvider),
+                                  preferences: preferences,
+                                ),
                                 child: Text(context.l10n.signOutLabel),
                               )
                             : const Icon(Icons.chevron_right_rounded),
@@ -123,7 +130,7 @@ class AboutScreen extends ConsumerWidget {
                         title: Text(context.l10n.contact_title),
                         subtitle: Text(context.l10n.contact_subtitle),
                         onTap: () {
-                          _logEvent(AnalyticsEvents.aboutScreenEmailTapped);
+                          _logEvent(ref, AnalyticsEvents.aboutScreenEmailTapped);
                           launchUrl(Uri.parse('mailto:contact@apricuslabs.dev'));
                         },
                       ),
@@ -133,7 +140,7 @@ class AboutScreen extends ConsumerWidget {
                         title: Text(context.l10n.twitter_title),
                         subtitle: Text(context.l10n.twitter_handle),
                         onTap: () {
-                          _logEvent(AnalyticsEvents.aboutScreenTwitterTapped);
+                          _logEvent(ref, AnalyticsEvents.aboutScreenTwitterTapped);
                           launchUrl(Uri.parse('https://twitter.com/accountantapp'));
                         },
                       ),
@@ -143,7 +150,7 @@ class AboutScreen extends ConsumerWidget {
                         title: Text(context.l10n.instagram_title),
                         subtitle: Text(context.l10n.instagram_handle),
                         onTap: () {
-                          _logEvent(AnalyticsEvents.aboutScreenInstagramTapped);
+                          _logEvent(ref, AnalyticsEvents.aboutScreenInstagramTapped);
                           launchUrl(
                             Uri.parse('https://instagram.com/supersimpleaccountant'),
                           );
@@ -157,6 +164,9 @@ class AboutScreen extends ConsumerWidget {
                         onTap: () {
                           Navigator.of(context).push(
                             MaterialPageRoute(
+                              settings: const RouteSettings(
+                                name: '/attributions',
+                              ),
                               builder: (_) => const AttributionsScreen(),
                             ),
                           );
@@ -167,7 +177,7 @@ class AboutScreen extends ConsumerWidget {
                   const SizedBox(height: 20),
                   GestureDetector(
                     onTap: () {
-                      _logEvent(AnalyticsEvents.aboutScreenWebsiteTapped);
+                      _logEvent(ref, AnalyticsEvents.aboutScreenWebsiteTapped);
                       launchUrl(Uri.parse('https://simpleaccountant.app'));
                     },
                     child: Text(
@@ -216,17 +226,77 @@ class AboutScreen extends ConsumerWidget {
   }
 
   Future<void> _openPaywall(WidgetRef ref) async {
-    final result = await RevenueCatUI.presentPaywall(displayCloseButton: true);
+    final analytics = ref.read(analyticsServiceProvider);
+    unawaited(
+      analytics.track(
+        AnalyticsEvents.paywallPresented,
+        properties: {AnalyticsParameters.source: 'settings'},
+      ),
+    );
 
-    if (result == PaywallResult.purchased || result == PaywallResult.restored) {
-      await ref.read(entitlementProvider.notifier).refreshEntitlement();
+    try {
+      final result = await RevenueCatUI.presentPaywall(displayCloseButton: true);
+      unawaited(
+        analytics.track(
+          AnalyticsEvents.paywallResult,
+          properties: {
+            AnalyticsParameters.source: 'settings',
+            AnalyticsParameters.result: result.name,
+          },
+        ),
+      );
+
+      if (result == PaywallResult.purchased ||
+          result == PaywallResult.restored) {
+        await ref.read(entitlementProvider.notifier).refreshEntitlement();
+      }
+    } catch (_) {
+      unawaited(
+        analytics.track(
+          AnalyticsEvents.paywallResult,
+          properties: {
+            AnalyticsParameters.source: 'settings',
+            AnalyticsParameters.result: 'error',
+          },
+        ),
+      );
+      rethrow;
     }
   }
 
-  void _logEvent(String eventName) {
-    if (Firebase.apps.isNotEmpty) {
-      FirebaseAnalytics.instance.logEvent(name: eventName);
-    }
+  void _logEvent(
+    WidgetRef ref,
+    String eventName, {
+    Map<String, Object?>? properties,
+  }) {
+    unawaited(
+      ref.read(analyticsServiceProvider).track(
+            eventName,
+            properties: properties,
+          ),
+    );
+  }
+
+  static Future<void> handleSignOut({
+    required AnalyticsService analytics,
+    required AppPreferences preferences,
+    Future<void> Function()? signOut,
+    Duration flushTimeout = const Duration(seconds: 2),
+  }) async {
+    await analytics.track(AnalyticsEvents.signOutCompleted);
+    await analytics.flush().timeout(
+      flushTimeout,
+      onTimeout: () {},
+    );
+    await analytics.reset();
+    await analytics.registerSuperProperties(
+      buildBaselineSuperProperties(
+        languageCode: PlatformDispatcher.instance.locale.languageCode,
+        currencyCode: preferences.currencyCode ?? 'auto',
+        themeMode: preferences.themeMode.name,
+      ),
+    );
+    await (signOut ?? FirebaseAuth.instance.signOut)();
   }
 
   Future<void> _showCurrencyPicker(
@@ -260,6 +330,11 @@ class AboutScreen extends ConsumerWidget {
                   ref
                       .read(appPreferencesProvider.notifier)
                       .setCurrencyCode(null);
+                  _logEvent(
+                    ref,
+                    AnalyticsEvents.currencyChanged,
+                    properties: {AnalyticsParameters.currencyCode: 'auto'},
+                  );
                   Navigator.of(sheetContext).pop();
                 },
               ),
@@ -280,6 +355,13 @@ class AboutScreen extends ConsumerWidget {
                     ref
                         .read(appPreferencesProvider.notifier)
                         .setCurrencyCode(option.code);
+                    _logEvent(
+                      ref,
+                      AnalyticsEvents.currencyChanged,
+                      properties: {
+                        AnalyticsParameters.currencyCode: option.code,
+                      },
+                    );
                     Navigator.of(sheetContext).pop();
                   },
                 ),
@@ -323,6 +405,11 @@ class AboutScreen extends ConsumerWidget {
                     ref
                         .read(appPreferencesProvider.notifier)
                         .setThemeMode(mode);
+                    _logEvent(
+                      ref,
+                      AnalyticsEvents.themeChanged,
+                      properties: {AnalyticsParameters.themeMode: mode.name},
+                    );
                     Navigator.of(sheetContext).pop();
                   },
                 ),
