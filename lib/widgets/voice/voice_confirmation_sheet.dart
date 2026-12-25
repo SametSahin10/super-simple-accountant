@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -9,6 +11,8 @@ import 'package:super_simple_accountant/extensions.dart';
 import 'package:super_simple_accountant/models/category.dart';
 import 'package:super_simple_accountant/models/entry.dart';
 import 'package:super_simple_accountant/models/voice_parse_result.dart';
+import 'package:super_simple_accountant/services/review_prompt_service.dart';
+import 'package:super_simple_accountant/services/review_prompt_types.dart';
 import 'package:super_simple_accountant/state/entries_state_notifier.dart';
 import 'package:super_simple_accountant/state/providers.dart';
 import 'package:super_simple_accountant/theme/app_colors.dart';
@@ -265,6 +269,15 @@ class _VoiceConfirmationSheetState
       );
       return;
     }
+
+    final totalEntryCount = ref.read(entriesStateProvider).entries.length;
+
+    unawaited(
+      ref.read(reviewPromptServiceProvider).evaluateAndRequestReview(
+            totalEntryCount: totalEntryCount,
+            source: ReviewPromptSource.voice,
+          ),
+    );
 
     Navigator.of(context).pop(savedCount);
   }
