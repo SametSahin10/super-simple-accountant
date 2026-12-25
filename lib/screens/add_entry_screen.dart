@@ -5,14 +5,14 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:in_app_review/in_app_review.dart';
 import 'package:intl/intl.dart';
 import 'package:super_simple_accountant/analytics/analytics_providers.dart';
 import 'package:super_simple_accountant/analytics_events.dart';
-import 'package:super_simple_accountant/constants.dart';
 import 'package:super_simple_accountant/extensions.dart';
 import 'package:super_simple_accountant/models/category.dart';
 import 'package:super_simple_accountant/models/entry.dart';
+import 'package:super_simple_accountant/services/review_prompt_service.dart';
+import 'package:super_simple_accountant/services/review_prompt_types.dart';
 import 'package:super_simple_accountant/state/entries_state_notifier.dart';
 import 'package:super_simple_accountant/state/providers.dart';
 import 'package:super_simple_accountant/state/selected_month_notifier.dart';
@@ -260,9 +260,6 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
       return;
     }
 
-    final currentCount = ref.read(entriesStateProvider).entries.length;
-    final askForInAppReview = currentCount == entryThresholdToRequestInAppReview;
-
     final userId = Firebase.apps.isNotEmpty
         ? FirebaseAuth.instance.currentUser?.uid
         : null;
@@ -278,24 +275,22 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
     );
 
     notifier.addEntry(newEntry);
+
+    final totalEntryCount = ref.read(entriesStateProvider).entries.length;
+
+    unawaited(
+      ref.read(reviewPromptServiceProvider).evaluateAndRequestReview(
+            totalEntryCount: totalEntryCount,
+            source: ReviewPromptSource.manual,
+          ),
+    );
+
     showSavedToDifferentMonthSnackBar(
       context: context,
       ref: ref,
       savedDate: _selectedDate,
     );
     Navigator.of(context).pop();
-
-    if (askForInAppReview) _requestInAppReviewAfterDelay();
-  }
-
-  void _requestInAppReviewAfterDelay() {
-    Future.delayed(const Duration(seconds: 2), () async {
-      final inAppReview = InAppReview.instance;
-
-      if (await inAppReview.isAvailable()) {
-        inAppReview.requestReview();
-      }
-    });
   }
 }
 

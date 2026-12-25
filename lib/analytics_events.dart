@@ -31,6 +31,7 @@ class AnalyticsEvents {
   static const signInCompleted = 'sign_in_completed';
   static const signOutCompleted = 'sign_out_completed';
   static const screenViewed = 'screen_viewed';
+  static const reviewPromptEvaluated = 'review_prompt_evaluated';
 }
 
 class AnalyticsParameters {

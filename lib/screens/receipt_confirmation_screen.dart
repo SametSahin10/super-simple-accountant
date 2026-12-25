@@ -16,6 +16,8 @@ import 'package:super_simple_accountant/models/category.dart';
 import 'package:super_simple_accountant/models/entry.dart';
 import 'package:super_simple_accountant/models/receipt/receipt_analysis_result.dart';
 import 'package:super_simple_accountant/repositories/file_storage_repository.dart';
+import 'package:super_simple_accountant/services/review_prompt_service.dart';
+import 'package:super_simple_accountant/services/review_prompt_types.dart';
 import 'package:super_simple_accountant/state/entitlement_notifier.dart';
 import 'package:super_simple_accountant/state/entries_state_notifier.dart';
 import 'package:super_simple_accountant/state/providers.dart';
@@ -275,6 +277,15 @@ class _ReceiptConfirmationScreenState
     );
 
     ref.read(entriesStateProvider.notifier).addEntry(entry);
+
+    final totalEntryCount = ref.read(entriesStateProvider).entries.length;
+
+    unawaited(
+      ref.read(reviewPromptServiceProvider).evaluateAndRequestReview(
+            totalEntryCount: totalEntryCount,
+            source: ReviewPromptSource.receipt,
+          ),
+    );
 
     unawaited(
       ref.read(analyticsServiceProvider).track(
